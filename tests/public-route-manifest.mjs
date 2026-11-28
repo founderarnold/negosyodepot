@@ -19,6 +19,7 @@ export const hashRoutes = [
   preserved("/post", "Put your negosyo in front of future partners."),
   preserved("/dashboard", "Your next business move starts here."),
   preserved("/profile", "Tell people what your business does."),
+  preserved("/profile-sync", "Sync selected details from FLAME PH."),
   preserved("/install", "Add NegosyoDepot to your device."),
   { path: "/login", heading: "Join the ecosystem. Start free.", disposition: "preserved with conditional redirect", replacement: "FLAME PH SSO via /auth/flame/start when enabled" },
   preserved("/resources", "Resources for your next business step"),

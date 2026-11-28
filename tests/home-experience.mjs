@@ -51,11 +51,17 @@ try {
       assert(sizes.every(size => size.font >= 13), `${width}px: mobile dock text is still too small`);
       const iconSizes = await page.locator(".mobile-dock .dock-symbol").evaluateAll(items => items.map(item => item.getBoundingClientRect().width));
       assert(iconSizes.every(size => size >= 48), `${width}px: mobile dock icons are still too small`);
+      const iconImages = await page.locator(".mobile-dock .dock-symbol").evaluateAll(items => items.map(item => getComputedStyle(item).backgroundImage));
+      assert(iconImages.every(image => image.includes("mobile-nav-") && image !== "none"), `${width}px: a mobile dock icon image is missing`);
       const footerSizes = await page.locator(".footer a").evaluateAll(items => items.filter(item => item.getClientRects().length).map(item => Number.parseFloat(getComputedStyle(item).fontSize)));
       assert(footerSizes.every(size => size >= 16), `${width}px: footer links are still too small`);
       const buttonSizes = await page.locator(".btn").evaluateAll(items => items.filter(item => item.getClientRects().length).map(item => Number.parseFloat(getComputedStyle(item).fontSize)));
       assert(buttonSizes.every(size => size === 16), `${width}px: visible action buttons do not share the 16px size`);
     }
+    const pitchButton = page.getByRole("link", { name: "Open the pitch-deck workshop", exact: true });
+    assert(await pitchButton.isVisible(), `${width}px: pitch-deck button label is not visible`);
+    const pitchStyle = await pitchButton.evaluate(element => ({ color: getComputedStyle(element).color, opacity: getComputedStyle(element).opacity, text: element.textContent.trim() }));
+    assert(pitchStyle.text.length > 0 && pitchStyle.opacity === "1" && pitchStyle.color !== "rgba(0, 0, 0, 0)", `${width}px: pitch-deck button text has no visible color`);
     assert(!errors.length, `${width}px: ${errors.join("; ")}`);
     await context.close();
   }

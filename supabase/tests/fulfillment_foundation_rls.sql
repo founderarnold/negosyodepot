@@ -134,13 +134,20 @@ values (
   'Disposable RLS test reviewer'
 );
 
+insert into public.application_review_assignments
+  (application_id, reviewer_user_id, review_scope, assigned_by)
+values
+  ('a1111111-1111-4111-8111-111111111111', '33333333-3333-4333-8333-333333333333', 'application', '33333333-3333-4333-8333-333333333333'),
+  ('a1111111-1111-4111-8111-111111111111', '33333333-3333-4333-8333-333333333333', 'service_area', '33333333-3333-4333-8333-333333333333'),
+  ('a1111111-1111-4111-8111-111111111111', '33333333-3333-4333-8333-333333333333', 'evidence', '33333333-3333-4333-8333-333333333333');
+
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '33333333-3333-4333-8333-333333333333', true);
 
 do $$
 begin
-  if (select count(*) from public.fulfillment_applications) <> 3 then
-    raise exception 'reviewer cannot see all applications';
+  if (select count(*) from public.fulfillment_applications) <> 1 then
+    raise exception 'reviewer can see an application outside assigned scope';
   end if;
   if not exists (select 1 from storage.objects where id = 'ea111111-1111-4111-8111-111111111111') then
     raise exception 'reviewer cannot see application evidence';

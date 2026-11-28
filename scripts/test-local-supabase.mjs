@@ -15,6 +15,8 @@ run(process.execPath, ["node_modules/supabase/dist/supabase.js", "db", "reset"])
 for (const path of [
   "supabase/tests/fulfillment_foundation_structural.sql",
   "supabase/tests/fulfillment_foundation_rls.sql",
+  "supabase/tests/operations_contract_structural.sql",
+  "supabase/tests/operations_contract_rls.sql",
 ]) {
   run(
     "docker",

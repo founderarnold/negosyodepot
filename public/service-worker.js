@@ -1,4 +1,4 @@
-const CACHE_NAME = "negosyodepot-shell-v10";
+const CACHE_NAME = "negosyodepot-shell-v11";
 const SHELL = [
   "/",
   "/index.html",
@@ -15,6 +15,9 @@ const SHELL = [
   "/home-experience.js?v=1",
   "/senior-friendly-theme.css?v=1",
   "/senior-friendly.js?v=1",
+  "/profile-sync.css?v=1",
+  "/profile-sync-layout-fix.css?v=1",
+  "/profile-sync.js?v=1",
   "/pwa.js?v=2",
   "/ecosystem-footer.js?v=1",
   "/ecosystem-footer.css?v=1",
@@ -24,13 +27,18 @@ const SHELL = [
   "/assets/negosyodepot-logo.png",
   "/assets/negosyodepot-mark.png",
   "/assets/business-paths-atlas.webp",
-  "/assets/mobile-nav-icons-v2.webp"
+  "/assets/mobile-nav-home.webp",
+  "/assets/mobile-nav-find.webp",
+  "/assets/mobile-nav-fulfillment.webp",
+  "/assets/mobile-nav-workspace.webp",
+  "/assets/mobile-nav-more.webp"
 ];
 const STATIC_PATHS = new Set([
   "/", "/index.html", "/styles-fulfillment.css", "/design-system.css",
-  "/app-fulfillment.js", "/extras-fulfillment.js", "/redesign.js", "/fulfillment-by-msmes.css", "/fulfillment-by-msmes.js", "/franchise-guides.js", "/information-architecture.js", "/home-experience.css", "/home-experience.js", "/senior-friendly-theme.css", "/senior-friendly.js", "/pwa.js", "/ecosystem-footer.js", "/ecosystem-footer.css",
+  "/app-fulfillment.js", "/extras-fulfillment.js", "/redesign.js", "/fulfillment-by-msmes.css", "/fulfillment-by-msmes.js", "/franchise-guides.js", "/information-architecture.js", "/home-experience.css", "/home-experience.js", "/senior-friendly-theme.css", "/senior-friendly.js", "/profile-sync.css", "/profile-sync-layout-fix.css", "/profile-sync.js", "/pwa.js", "/ecosystem-footer.js", "/ecosystem-footer.css",
   "/manifest.webmanifest", "/assets/app-icon-192.png", "/assets/app-icon-512.png",
-  "/assets/negosyodepot-logo.png", "/assets/negosyodepot-mark.png", "/assets/business-paths-atlas.webp", "/assets/mobile-nav-icons-v2.webp"
+  "/assets/negosyodepot-logo.png", "/assets/negosyodepot-mark.png", "/assets/business-paths-atlas.webp",
+  "/assets/mobile-nav-home.webp", "/assets/mobile-nav-find.webp", "/assets/mobile-nav-fulfillment.webp", "/assets/mobile-nav-workspace.webp", "/assets/mobile-nav-more.webp"
 ]);
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
