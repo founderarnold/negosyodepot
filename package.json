@@ -17,6 +17,8 @@
     "test:brand-owner-api-local": "node tests/brand-owner-api-local.mjs",
     "test:hub-operator": "node tests/hub-operator-journey.mjs",
     "test:hub-operator-api-local": "node tests/hub-operator-api-local.mjs",
+    "test:logistics": "node tests/logistics-journey.mjs",
+    "test:logistics-api-local": "node tests/logistics-api-local.mjs",
     "local:supabase:start": "supabase start",
     "local:supabase:stop": "supabase stop",
     "local:supabase:reset": "supabase db reset",
