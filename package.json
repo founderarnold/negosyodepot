@@ -13,6 +13,8 @@
     "test:home": "node tests/home-experience.mjs",
     "test:profile-sync": "node tests/profile-sync-contract.mjs && node tests/profile-sync.mjs",
     "test:profile-sync-api-local": "node tests/profile-sync-api-local.mjs",
+    "test:brand-owner": "node tests/brand-owner-journey.mjs",
+    "test:brand-owner-api-local": "node tests/brand-owner-api-local.mjs",
     "local:supabase:start": "supabase start",
     "local:supabase:stop": "supabase stop",
     "local:supabase:reset": "supabase db reset",

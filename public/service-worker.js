@@ -1,4 +1,4 @@
-const CACHE_NAME = "negosyodepot-shell-v12";
+const CACHE_NAME = "negosyodepot-shell-v13";
 const SHELL = [
   "/",
   "/index.html",
@@ -20,6 +20,8 @@ const SHELL = [
   "/profile-sync.js?v=1",
   "/official-branding.css?v=1",
   "/official-branding.js?v=1",
+  "/brand-owner-journey.css?v=1",
+  "/brand-owner-journey.js?v=1",
   "/pwa.js?v=2",
   "/ecosystem-footer.js?v=1",
   "/ecosystem-footer.css?v=1",
@@ -39,7 +41,7 @@ const SHELL = [
 ];
 const STATIC_PATHS = new Set([
   "/", "/index.html", "/styles-fulfillment.css", "/design-system.css",
-  "/app-fulfillment.js", "/extras-fulfillment.js", "/redesign.js", "/fulfillment-by-msmes.css", "/fulfillment-by-msmes.js", "/franchise-guides.js", "/information-architecture.js", "/home-experience.css", "/home-experience.js", "/senior-friendly-theme.css", "/senior-friendly.js", "/profile-sync.css", "/profile-sync-layout-fix.css", "/profile-sync.js", "/official-branding.css", "/official-branding.js", "/pwa.js", "/ecosystem-footer.js", "/ecosystem-footer.css",
+  "/app-fulfillment.js", "/extras-fulfillment.js", "/redesign.js", "/fulfillment-by-msmes.css", "/fulfillment-by-msmes.js", "/franchise-guides.js", "/information-architecture.js", "/home-experience.css", "/home-experience.js", "/senior-friendly-theme.css", "/senior-friendly.js", "/profile-sync.css", "/profile-sync-layout-fix.css", "/profile-sync.js", "/official-branding.css", "/official-branding.js", "/brand-owner-journey.css", "/brand-owner-journey.js", "/pwa.js", "/ecosystem-footer.js", "/ecosystem-footer.css",
   "/manifest.webmanifest", "/assets/app-icon-192.png", "/assets/app-icon-512.png",
   "/assets/negosyodepot-logo.png", "/assets/negosyodepot-mark.png", "/assets/business-paths-atlas.webp", "/assets/flameph-logo.webp", "/assets/flameph-icon.webp",
   "/assets/mobile-nav-home.webp", "/assets/mobile-nav-find.webp", "/assets/mobile-nav-fulfillment.webp", "/assets/mobile-nav-workspace.webp", "/assets/mobile-nav-more.webp"
