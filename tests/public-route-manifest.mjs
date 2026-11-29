@@ -72,7 +72,10 @@ export const hashRoutes = [
 ];
 
 export const directRoutes = [
+  { path: "/fulfillment", disposition: "intentional redirect", destinationHash: "#/fulfillmentbymsmes", heading: "Fulfillment by MSMEs, built around clear roles." },
   { path: "/fulfillment/start", disposition: "intentional redirect", destinationHash: "#/fulfillmentbymsmes", heading: "Fulfillment by MSMEs, built around clear roles." },
+  { path: "/fulfillment/pricing", disposition: "intentional redirect", destinationHash: "#/fulfillment/pricing", heading: "Fulfillment service pricing" },
+  { path: "/fulfillment/guides", disposition: "intentional redirect", destinationHash: "#/fulfillment/guides", heading: "Fulfillment guides" },
   { path: "/fulfillmentbymsmes/providers", disposition: "intentional redirect", destinationHash: "#/fulfillmentbymsmes/providers", heading: "Show what your business can reliably provide." },
 ];
 

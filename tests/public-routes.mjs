@@ -89,6 +89,18 @@ async function verifyHashRoutes(browser) {
     }
     const heading = page.getByRole("heading", { level: 1, name: route.heading, exact: true });
     await heading.waitFor({ state: "visible", timeout: 5000 });
+    const officialLogo = page.locator('.site-header img[src="/assets/negosyodepot-logo.png"][alt="NegosyoDepot.com"]');
+    assert(await officialLogo.count() === 1 && await officialLogo.isVisible(), `${route.path}: official NegosyoDepot logo is missing from the shared shell`);
+    assert(await officialLogo.evaluate(image => image.naturalWidth > 0 && image.naturalHeight > 0), `${route.path}: NegosyoDepot logo asset failed to load`);
+    if (route.path === "/fulfillmentbymsmes") {
+      const expectedRoles = ["MSME Brand Owner", "Micro-Fulfillment Hub Operator", "Logistics/Mobility Partner", "Maker/Supplier/B2B Provider"];
+      const roleLabels = await page.locator(".fbm-role-card strong").allTextContents();
+      assert(JSON.stringify(roleLabels) === JSON.stringify(expectedRoles), `Fulfillment role paths do not match the approved owner labels: ${roleLabels.join(", ")}`);
+      const flameLogo = page.locator('.fbm-program-attribution img[src="/assets/flameph-logo.webp"]');
+      assert(await flameLogo.isVisible() && await flameLogo.getAttribute("alt"), "Official FLAME PH program attribution logo is missing or inaccessible");
+      assert(await flameLogo.evaluate(image => image.naturalWidth > 0 && image.naturalHeight > 0), "FLAME PH logo asset failed to load");
+      assert(await page.getByText(/applications, accreditation, stock movement, and payments are not yet active/i).isVisible(), "Fulfillment pilot disclaimer is missing");
+    }
     const renderedHashPath = await page.evaluate(() => location.hash.slice(1).split("?")[0] || "/");
     assert(renderedHashPath === route.path, `${route.path} unexpectedly changed to ${renderedHashPath}`);
     assert(!errors.length, `${route.path} raised a page error: ${errors.splice(0).join("; ")}`);

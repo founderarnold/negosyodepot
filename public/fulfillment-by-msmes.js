@@ -5,7 +5,7 @@
 (function () {
   const journeys = {
     brands: {
-      kicker: "For MSME brand owners",
+      kicker: "For MSME Brand Owners",
       title: "Reach more markets without duplicating your product catalog.",
       intro: "Prepare your brand for approved hubs, local distribution, storage, packing, dispatch, and qualified B2B connections.",
       outcomes: [
@@ -17,7 +17,7 @@
       next: "Sign in to prepare a brand application",
     },
     hubs: {
-      kicker: "For micro-fulfillment hub operators",
+      kicker: "For Micro-Fulfillment Hub Operators",
       title: "Present real operating capacity for review.",
       intro: "Describe a facility's coverage, capacity, equipment, staffing, controls, safety practices, and service commitments without claiming approval before review.",
       outcomes: [
@@ -29,7 +29,7 @@
       next: "Sign in to prepare a hub application",
     },
     logistics: {
-      kicker: "For logistics and mobility providers",
+      kicker: "For Logistics/Mobility Partners",
       title: "Offer B2B fulfillment capacity with clear lanes and constraints.",
       intro: "Independent couriers, delivery companies, trucking operators, freight providers, and qualified local riders can prepare a capability profile for review.",
       outcomes: [
@@ -41,7 +41,7 @@
       next: "Sign in to prepare a logistics application",
     },
     providers: {
-      kicker: "For B2B providers and professionals",
+      kicker: "For Maker/Supplier/B2B Providers",
       title: "Show what your business can reliably provide.",
       intro: "Build a capability profile for supply, wholesale, manufacturing, packaging, equipment, warehousing, compliance, accounting, legal, technology, marketing, and other enterprise services.",
       outcomes: [
@@ -116,6 +116,10 @@
             <a class="btn btn-outline" href="#/dashboard">Open workspace</a>
           </div>
           <p class="fbm-status"><strong>Pilot foundation:</strong> applications, accreditation, stock movement, and payments are not yet active. Availability will be shown only after review and approval.</p>
+          <div class="fbm-program-attribution">
+            <img src="/assets/flameph-logo.webp" width="640" height="213" alt="FLAME PH — Federation of Leaders Advancing MSME Ecosystem in the Philippines">
+            <span><strong>A FLAME PH ecosystem program</strong>FLAME PH owns identity, membership, community, and approved master-profile fields. NegosyoDepot owns fulfillment applications, capability review, matching, and operations.</span>
+          </div>
         </div>
         <aside class="fbm-boundary-card" aria-label="Ecosystem responsibilities">
           <span>One account, distinct responsibilities</span>
@@ -129,11 +133,12 @@
       <div class="container">
         <div class="section-head"><div><div class="section-kicker">Choose your role</div><h2>Start with the work you need to do.</h2></div><p>Each journey asks only for role-relevant information and will reuse approved information when synchronization becomes available.</p></div>
         <div class="fbm-role-grid">
-          ${roleCard("brands", "▣", "MSME brand owner", "Prepare products, target markets, handling needs, and hub requests.")}
-          ${roleCard("hubs", "⌂", "Micro-fulfillment hub", "Present facilities, coverage, capacity, controls, and availability.")}
-          ${roleCard("logistics", "↗", "Logistics and mobility", "Describe B2B lanes, modes, schedules, constraints, and proof capability.")}
-          ${roleCard("providers", "✦", "B2B provider or professional", "Offer reviewed enterprise capabilities and respond to qualified requests.")}
+          ${roleCard("brands", "▣", "MSME Brand Owner", "Prepare products, target markets, handling needs, and hub requests.")}
+          ${roleCard("hubs", "⌂", "Micro-Fulfillment Hub Operator", "Present facilities, coverage, capacity, controls, and availability.")}
+          ${roleCard("logistics", "↗", "Logistics/Mobility Partner", "Describe B2B lanes, modes, schedules, constraints, and proof capability.")}
+          ${roleCard("providers", "✦", "Maker/Supplier/B2B Provider", "Offer reviewed enterprise capabilities and respond to qualified requests.")}
         </div>
+        <div class="fbm-guide-links"><span><strong>Existing guides remain available.</strong> Use the role paths first, then open the detailed guide you need.</span><div><a href="#/fulfillment/guides">Operational guides</a><a href="#/fulfillment/quote-checklist">Quote checklist</a><a href="#/fulfillment/pricing">Pricing guidance</a></div></div>
       </div>
     </section>
     <section class="section">

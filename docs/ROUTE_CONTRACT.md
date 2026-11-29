@@ -14,8 +14,10 @@ Prompt 2 simplifies discovery without deleting features or renaming URLs. The ex
 - Existing hash routes remain unchanged so bookmarks and route-level analytics continue to receive the same path.
 - `/#/login` remains the local informational login route when SSO is disabled and retains its intentional handoff to the server-side FLAME PH SSO start route when authentication is enabled.
 - `/#/fulfillment` remains an approved compatibility route that renders the Fulfillment by MSMEs overview.
-- Direct Next/Vercel requests under `/fulfillment/*` retain the existing redirect to `/#/fulfillmentbymsmes`.
+- Direct `/fulfillment` and `/fulfillment/start` requests redirect to `/#/fulfillmentbymsmes`.
+- Direct legacy guide requests such as `/fulfillment/pricing` and `/fulfillment/guides` preserve their matching hash guide instead of collapsing to the overview; unknown legacy paths return not found.
 - Direct `/fulfillmentbymsmes/{brands|hubs|logistics|providers}` requests retain their existing journey-preserving redirects.
+- The shared shell uses the official NegosyoDepot image asset on every route. The Fulfillment by MSMEs attribution uses the official FLAME PH logo asset with accessible alternative text.
 - No new alias or redirect was added in Prompt 2.
 
 ## Automated gate
