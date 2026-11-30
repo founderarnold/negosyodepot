@@ -1,0 +1,28 @@
+import { spawn } from "node:child_process";
+import { chromium } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+const port=3227,target=`http://127.0.0.1:${port}`,chromePath=process.env.CHROME_PATH||"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),assert=(c,m)=>{if(!c)throw new Error(m)};
+const bin=import.meta.resolve("next/dist/bin/next").replace(/^file:\/\//,"").replace(/^\/(.:\/)/,"$1");
+const server=spawn(process.execPath,[bin,"dev","--hostname","127.0.0.1","--port",String(port)],{cwd:process.cwd(),env:{...process.env,NEXT_TELEMETRY_DISABLED:"1"},stdio:"ignore"});
+for(let i=0;i<150;i++){try{if((await fetch(target)).status<500)break}catch{}await wait(400)}
+const data={ok:true,profile:[{field_name:"display_name",field_value:"Synthetic Provider Owner"}],organizations:[{id:"11111111-1111-4111-8111-111111111111",display_name:"Synthetic Provider"}],applications:[],application:{id:"22222222-2222-4222-8222-222222222222",reference_number:"FBM-B2B-001",status:"draft"},capability:{profile_type:"packaging_provider",capability_summary:"Food-safe packaging preparation",capability_types:["packaging"],industries_served:["Food"],engagement_types:["project"],service_area_summary:"NCR",moq_capacity_bands:"500–2,000 units",lead_time_bands:"2–4 weeks"},evidence:[{id:"e",original_filename:"evidence.pdf",review_status:"pending"}],draft:{current_step:1,draft_version:1},reviews:[],links:[],requestedQuotes:[],incomingQuotes:[],reviewQueue:[],reviewDetail:null,applicationComplete:true};
+const profile={application_id:"33333333-3333-4333-8333-333333333333",display_name:"Reviewed Packaging Cooperative",profile_type:"packaging_provider",capability_summary:"Reviewed packaging capability",capability_types:["packaging"],industries_served:["Food"],engagement_types:["project"],service_area_summary:"NCR",moq_capacity_band:"500–2,000 units",lead_time_band:"2–4 weeks",credential_disclosure:"reviewed",marketplaceLinks:[{link_type:"store",external_id:"store-123",source_system:"marketplaceph",publication_state:"published",last_synced_at:new Date().toISOString()}]};
+const browser=await chromium.launch({executablePath:chromePath,headless:true});
+try{
+ for(const width of[360,1280]){
+  data.application.status="draft";data.draft.current_step=1;
+  const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:"block"}),page=await context.newPage();
+  await page.route("**/api/me",r=>r.fulfill({status:200,contentType:"application/json",body:'{"enabled":true,"signedIn":true}'}));
+  await page.route(/\/api\/fulfillment\/b2b-directory\/public$/,r=>r.fulfill({status:200,contentType:"application/json",body:JSON.stringify({ok:true,profiles:[profile]})}));
+  await page.route(/\/api\/fulfillment\/b2b-directory$/,async r=>{if(r.request().method()==="GET")return r.fulfill({status:200,contentType:"application/json",body:JSON.stringify(data)});const b=r.request().postDataJSON();if(b.action==="saveDraft"){data.draft.current_step=b.currentStep;return r.fulfill({status:200,contentType:"application/json",body:'{"ok":true,"confirmed":true,"nextDraftVersion":2}'})}if(b.action==="requestQuote")return r.fulfill({status:201,contentType:"application/json",body:'{"ok":true,"confirmed":true,"quote":{"public_reference":"RFQ-SAFE123"}}'});if(b.action==="submit"){if(!b.confirmAccurate)return r.fulfill({status:428,contentType:"application/json",body:'{"error":"submission_confirmation_required"}'});data.application.status="submitted";return r.fulfill({status:200,contentType:"application/json",body:'{"ok":true,"confirmed":true,"referenceNumber":"FBM-B2B-001"}'})}return r.fulfill({status:400,body:'{}'})});
+  await page.goto(`${target}/#/fulfillmentbymsmes/providers`,{waitUntil:"domcontentloaded"});
+  await page.getByRole("heading",{level:1,name:"Show what your business can reliably provide."}).waitFor();await page.getByText("Reviewed Packaging Cooperative").waitFor();
+  assert(!await page.getByText(/₱999|five-star consumer review|order #/i).count(),"duplicated MarketplacePH commerce appeared");assert(await page.getByText(/Identifier link only/).count()===1,"identifier-only disclosure missing");assert(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)===0,`${width}px overflow`);
+  const violations=(await new AxeBuilder({page}).analyze()).violations.filter(v=>["serious","critical"].includes(v.impact));assert(!violations.length,`${width}px accessibility ${violations.map(v=>`${v.id}: ${v.nodes.map(n=>n.target.join(" ")).join(";")}`)}`);
+  await page.getByLabel("Search capabilities").fill("nothing matches");assert(await page.locator("#b2bResults .b2b-card:visible").count()===0,"search filter failed");await page.getByLabel("Search capabilities").fill("");
+  await page.locator('[data-b2b-step="5"]').click();const submit=page.getByRole("button",{name:"Submit for review"});await submit.click();await page.getByText(/Submission stopped: Submission Confirmation Required/).waitFor();await page.locator("#b2bConfirm").check();await submit.click();await page.getByText(/Submitted with reference FBM-B2B-001—not approved/).waitFor();
+  await page.getByRole("button",{name:"Request a quote"}).click();await page.getByLabel("What do you need?").fill("Need packaging for a food pilot");await page.getByRole("button",{name:"Send RFQ privately"}).click();await page.getByText(/Sent privately as RFQ-SAFE123/).waitFor();await context.close();
+ }
+ console.log("B2B directory UI passed: reviewed-only profiles, MarketplacePH identifier boundary, private RFQ, confirmation, accessibility, and responsive layouts.");
+}finally{await browser.close();server.kill()}

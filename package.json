@@ -19,6 +19,8 @@
     "test:hub-operator-api-local": "node tests/hub-operator-api-local.mjs",
     "test:logistics": "node tests/logistics-journey.mjs",
     "test:logistics-api-local": "node tests/logistics-api-local.mjs",
+    "test:b2b-directory": "node tests/b2b-directory.mjs",
+    "test:b2b-directory-api-local": "node tests/b2b-directory-api-local.mjs",
     "local:supabase:start": "supabase start",
     "local:supabase:stop": "supabase stop",
     "local:supabase:reset": "supabase db reset",
