@@ -15,8 +15,8 @@
     },
     {
       label: "My Workspace",
-      matches: path => ["/dashboard", "/profile", "/looking-for", "/install", "/login"].includes(path),
-      links: [["Overview", "/dashboard"], ["My Profile", "/profile"], ["Saved & Compare", "/compare"], ["Requests", "/looking-for"], ["My Listings", "/post"], ["Add to Home Screen", "/install"]],
+      matches: path => ["/dashboard", "/transactions", "/profile", "/looking-for", "/install", "/login"].includes(path),
+      links: [["Overview", "/dashboard"], ["Transactions", "/transactions"], ["My Profile", "/profile"], ["Saved & Compare", "/compare"], ["Requests", "/looking-for"], ["My Listings", "/post"], ["Add to Home Screen", "/install"]],
     },
     {
       label: "Funding and partnerships",

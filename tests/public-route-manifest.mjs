@@ -1,4 +1,8 @@
-const preserved = (path, heading) => ({ path, heading, disposition: "preserved" });
+const preserved = (path, heading) => ({
+  path,
+  heading,
+  disposition: "preserved",
+});
 
 export const hashRoutes = [
   preserved("/", "Find New Opportunities. Grow Together."),
@@ -6,24 +10,54 @@ export const hashRoutes = [
   preserved("/find", "What kind of negosyo fits you?"),
   preserved("/compare", "Compare business opportunities."),
   preserved("/grow", "Grow locally with the right partners around you."),
-  preserved("/scale", "Build a path from local strength to global opportunity."),
+  preserved(
+    "/scale",
+    "Build a path from local strength to global opportunity.",
+  ),
   preserved("/buy-franchise", "Buy a franchise with your eyes open."),
-  preserved("/sell-franchise", "Turn a proven business into a responsible franchise."),
+  preserved(
+    "/sell-franchise",
+    "Turn a proven business into a responsible franchise.",
+  ),
   preserved("/sell-business", "Sell your business with clarity."),
   preserved("/buy-business", "Buy a business with informed due diligence."),
   preserved("/pasalo-business", "Pasalo a business with full disclosure."),
   preserved("/funder-finder", "Find the right funder for your next move."),
-  preserved("/investor-funder", "Investors and funders: publish your mandate. MSMEs: find a fit."),
-  { path: "/fulfillment", heading: "Fulfillment by MSMEs, built around clear roles.", disposition: "approved replacement", replacement: "/fulfillmentbymsmes" },
-  preserved("/partners", "Grow your network through real business opportunities."),
+  preserved(
+    "/investor-funder",
+    "Investors and funders: publish your mandate. MSMEs: find a fit.",
+  ),
+  {
+    path: "/fulfillment",
+    heading: "Fulfillment by MSMEs, built around clear roles.",
+    disposition: "approved replacement",
+    replacement: "/fulfillmentbymsmes",
+  },
+  preserved(
+    "/partners",
+    "Grow your network through real business opportunities.",
+  ),
   preserved("/membership", "Start free. Grow when you're ready."),
   preserved("/ai", "Continue to FLAME AI"),
   preserved("/post", "Put your negosyo in front of future partners."),
   preserved("/dashboard", "Your next business move starts here."),
+  preserved(
+    "/transactions",
+    "Manage fulfillment work with every material step on record.",
+  ),
+  preserved(
+    "/fulfillment-admin",
+    "Review fulfillment work within your assigned scope.",
+  ),
   preserved("/profile", "Tell people what your business does."),
   preserved("/profile-sync", "Sync selected details from FLAME PH."),
   preserved("/install", "Add NegosyoDepot to your device."),
-  { path: "/login", heading: "Join the ecosystem. Start free.", disposition: "preserved with conditional redirect", replacement: "FLAME PH SSO via /auth/flame/start when enabled" },
+  {
+    path: "/login",
+    heading: "Join the ecosystem. Start free.",
+    disposition: "preserved with conditional redirect",
+    replacement: "FLAME PH SSO via /auth/flame/start when enabled",
+  },
   preserved("/resources", "Resources for your next business step"),
   preserved("/ecosystem", "One ecosystem. Five engines working together."),
   preserved("/trust", "Trust starts with clear information."),
@@ -33,7 +67,10 @@ export const hashRoutes = [
   preserved("/faq", "Frequently asked questions"),
   preserved("/looking-for", "Looking for the right business connection?"),
   preserved("/fulfillment/start", "Start your fulfillment journey"),
-  preserved("/fulfillment/provider-register", "Register as a fulfillment provider"),
+  preserved(
+    "/fulfillment/provider-register",
+    "Register as a fulfillment provider",
+  ),
   preserved("/fulfillment/provider-list", "List your facility or service"),
   preserved("/fulfillment/order-fulfillment", "Fulfill customer orders"),
   preserved("/fulfillment/partner-onboarding", "Provider onboarding"),
@@ -42,7 +79,10 @@ export const hashRoutes = [
   preserved("/fulfillment/costs", "Compare fulfillment costs"),
   preserved("/fulfillment/cost-estimator", "Estimate order costs"),
   preserved("/fulfillment/optional-services", "Optional fulfillment services"),
-  preserved("/fulfillment/quote-checklist", "What a fulfillment quote should include"),
+  preserved(
+    "/fulfillment/quote-checklist",
+    "What a fulfillment quote should include",
+  ),
   preserved("/fulfillment/brand-profile", "Create a brand profile"),
   preserved("/fulfillment/catalog", "Catalog and product readiness"),
   preserved("/fulfillment/brand-growth", "Grow your MSME brand"),
@@ -50,7 +90,10 @@ export const hashRoutes = [
   preserved("/fulfillment/brand-protection", "Brand protection basics"),
   preserved("/fulfillment/network", "How the local fulfillment network works"),
   preserved("/fulfillment/self-fulfill", "Merchant-managed fulfillment"),
-  preserved("/fulfillment/providers", "Find a provider for the work you need done."),
+  preserved(
+    "/fulfillment/providers",
+    "Find a provider for the work you need done.",
+  ),
   preserved("/fulfillment/b2b", "Fulfillment for business-to-business orders"),
   preserved("/fulfillment/global", "Prepare to reach new markets"),
   preserved("/fulfillment/marketing", "Promotion and market support"),
@@ -60,11 +103,26 @@ export const hashRoutes = [
   preserved("/fulfillment/blog", "MSME insights and articles"),
   preserved("/fulfillment/online-selling", "Online selling basics"),
   preserved("/fulfillment/export-readiness", "Export readiness"),
-  preserved("/fulfillmentbymsmes", "Fulfillment by MSMEs, built around clear roles."),
-  preserved("/fulfillmentbymsmes/brands", "Reach more markets without duplicating your product catalog."),
-  preserved("/fulfillmentbymsmes/hubs", "Present real operating capacity for review."),
-  preserved("/fulfillmentbymsmes/logistics", "Offer B2B fulfillment capacity with clear lanes and constraints."),
-  preserved("/fulfillmentbymsmes/providers", "Show what your business can reliably provide."),
+  preserved(
+    "/fulfillmentbymsmes",
+    "Fulfillment by MSMEs, built around clear roles.",
+  ),
+  preserved(
+    "/fulfillmentbymsmes/brands",
+    "Reach more markets without duplicating your product catalog.",
+  ),
+  preserved(
+    "/fulfillmentbymsmes/hubs",
+    "Present real operating capacity for review.",
+  ),
+  preserved(
+    "/fulfillmentbymsmes/logistics",
+    "Offer B2B fulfillment capacity with clear lanes and constraints.",
+  ),
+  preserved(
+    "/fulfillmentbymsmes/providers",
+    "Show what your business can reliably provide.",
+  ),
   preserved("/opportunity/island-bake", "Island Bake Home Bakery Kit"),
   preserved("/opportunity/daily-brew", "Daily Brew Coffee Cart"),
   preserved("/opportunity/linis-laundry", "Linis Express Laundry Starter"),
@@ -74,15 +132,72 @@ export const hashRoutes = [
 ];
 
 export const directRoutes = [
-  { path: "/fulfillment", disposition: "intentional redirect", destinationHash: "#/fulfillmentbymsmes", heading: "Fulfillment by MSMEs, built around clear roles." },
-  { path: "/fulfillment/start", disposition: "intentional redirect", destinationHash: "#/fulfillmentbymsmes", heading: "Fulfillment by MSMEs, built around clear roles." },
-  { path: "/fulfillment/pricing", disposition: "intentional redirect", destinationHash: "#/fulfillment/pricing", heading: "Fulfillment service pricing" },
-  { path: "/fulfillment/guides", disposition: "intentional redirect", destinationHash: "#/fulfillment/guides", heading: "Fulfillment guides" },
-  { path: "/fulfillmentbymsmes/providers", disposition: "intentional redirect", destinationHash: "#/fulfillmentbymsmes/providers", heading: "Show what your business can reliably provide." },
-  { path: "/buy-business", disposition: "intentional redirect", destinationHash: "#/buy-business", heading: "Buy a business with informed due diligence." },
-  { path: "/sell-business", disposition: "intentional redirect", destinationHash: "#/sell-business", heading: "Sell your business with clarity." },
-  { path: "/pasalo-business", disposition: "intentional redirect", destinationHash: "#/pasalo-business", heading: "Pasalo a business with full disclosure." },
-  { path: "/business-for-assumption", disposition: "intentional redirect", destinationHash: "#/pasalo-business", heading: "Pasalo a business with full disclosure." },
+  {
+    path: "/fulfillment",
+    disposition: "intentional redirect",
+    destinationHash: "#/fulfillmentbymsmes",
+    heading: "Fulfillment by MSMEs, built around clear roles.",
+  },
+  {
+    path: "/fulfillment/start",
+    disposition: "intentional redirect",
+    destinationHash: "#/fulfillmentbymsmes",
+    heading: "Fulfillment by MSMEs, built around clear roles.",
+  },
+  {
+    path: "/fulfillment/pricing",
+    disposition: "intentional redirect",
+    destinationHash: "#/fulfillment/pricing",
+    heading: "Fulfillment service pricing",
+  },
+  {
+    path: "/fulfillment/guides",
+    disposition: "intentional redirect",
+    destinationHash: "#/fulfillment/guides",
+    heading: "Fulfillment guides",
+  },
+  {
+    path: "/fulfillmentbymsmes/providers",
+    disposition: "intentional redirect",
+    destinationHash: "#/fulfillmentbymsmes/providers",
+    heading: "Show what your business can reliably provide.",
+  },
+  {
+    path: "/buy-business",
+    disposition: "intentional redirect",
+    destinationHash: "#/buy-business",
+    heading: "Buy a business with informed due diligence.",
+  },
+  {
+    path: "/sell-business",
+    disposition: "intentional redirect",
+    destinationHash: "#/sell-business",
+    heading: "Sell your business with clarity.",
+  },
+  {
+    path: "/pasalo-business",
+    disposition: "intentional redirect",
+    destinationHash: "#/pasalo-business",
+    heading: "Pasalo a business with full disclosure.",
+  },
+  {
+    path: "/business-for-assumption",
+    disposition: "intentional redirect",
+    destinationHash: "#/pasalo-business",
+    heading: "Pasalo a business with full disclosure.",
+  },
+  {
+    path: "/transactions",
+    disposition: "intentional redirect",
+    destinationHash: "#/transactions",
+    heading: "Manage fulfillment work with every material step on record.",
+  },
+  {
+    path: "/fulfillment-admin",
+    disposition: "intentional redirect",
+    destinationHash: "#/fulfillment-admin",
+    heading: "Review fulfillment work within your assigned scope.",
+  },
 ];
 
 export const primaryNavigation = [
