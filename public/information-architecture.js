@@ -5,8 +5,8 @@
   const contextualNavigation = [
     {
       label: "Business opportunities",
-      matches: path => ["/explore", "/find", "/compare", "/buy-franchise", "/sell-franchise", "/sell-business", "/grow", "/scale", "/post"].includes(path) || path.startsWith("/opportunity/"),
-      links: [["Explore", "/explore"], ["Business Finder", "/find"], ["Compare", "/compare"], ["Buy Franchise", "/buy-franchise"], ["Sell Franchise", "/sell-franchise"], ["Sell or Pasalo", "/sell-business"], ["Post a Business", "/post"]],
+      matches: path => ["/explore", "/find", "/compare", "/buy-business", "/sell-business", "/pasalo-business", "/buy-franchise", "/sell-franchise", "/grow", "/scale", "/post"].includes(path) || path.startsWith("/opportunity/"),
+      links: [["Explore", "/explore"], ["Buy Business", "/buy-business"], ["Sell Business", "/sell-business"], ["Pasalo / Assumption", "/pasalo-business"], ["Buy Franchise", "/buy-franchise"], ["Sell Franchise", "/sell-franchise"], ["Compare", "/compare"], ["Post a Business", "/post"]],
     },
     {
       label: "Fulfillment by MSMEs",

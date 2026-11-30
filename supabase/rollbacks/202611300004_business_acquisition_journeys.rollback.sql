@@ -1,0 +1,10 @@
+drop function if exists public.can_access_business_acquisition_inquiry(uuid);
+drop function if exists public.can_access_business_acquisition_listing(uuid);
+drop table if exists public.business_acquisition_private_documents;
+drop table if exists public.business_acquisition_reports;
+drop table if exists public.business_acquisition_inquiries;
+drop table if exists public.business_acquisition_status_history;
+drop table if exists public.business_acquisition_moderation_actions;
+drop table if exists public.business_acquisition_review_assignments;
+drop table if exists public.business_acquisition_public_profiles;
+drop table if exists public.business_acquisition_listings;

@@ -10,6 +10,8 @@ export const hashRoutes = [
   preserved("/buy-franchise", "Buy a franchise with your eyes open."),
   preserved("/sell-franchise", "Turn a proven business into a responsible franchise."),
   preserved("/sell-business", "Sell your business with clarity."),
+  preserved("/buy-business", "Buy a business with informed due diligence."),
+  preserved("/pasalo-business", "Pasalo a business with full disclosure."),
   preserved("/funder-finder", "Find the right funder for your next move."),
   preserved("/investor-funder", "Investors and funders: publish your mandate. MSMEs: find a fit."),
   { path: "/fulfillment", heading: "Fulfillment by MSMEs, built around clear roles.", disposition: "approved replacement", replacement: "/fulfillmentbymsmes" },
@@ -77,6 +79,10 @@ export const directRoutes = [
   { path: "/fulfillment/pricing", disposition: "intentional redirect", destinationHash: "#/fulfillment/pricing", heading: "Fulfillment service pricing" },
   { path: "/fulfillment/guides", disposition: "intentional redirect", destinationHash: "#/fulfillment/guides", heading: "Fulfillment guides" },
   { path: "/fulfillmentbymsmes/providers", disposition: "intentional redirect", destinationHash: "#/fulfillmentbymsmes/providers", heading: "Show what your business can reliably provide." },
+  { path: "/buy-business", disposition: "intentional redirect", destinationHash: "#/buy-business", heading: "Buy a business with informed due diligence." },
+  { path: "/sell-business", disposition: "intentional redirect", destinationHash: "#/sell-business", heading: "Sell your business with clarity." },
+  { path: "/pasalo-business", disposition: "intentional redirect", destinationHash: "#/pasalo-business", heading: "Pasalo a business with full disclosure." },
+  { path: "/business-for-assumption", disposition: "intentional redirect", destinationHash: "#/pasalo-business", heading: "Pasalo a business with full disclosure." },
 ];
 
 export const primaryNavigation = [

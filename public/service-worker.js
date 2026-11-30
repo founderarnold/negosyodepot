@@ -1,4 +1,4 @@
-const CACHE_NAME = "negosyodepot-shell-v16";
+const CACHE_NAME = "negosyodepot-shell-v17";
 const SHELL = [
   "/",
   "/index.html",
@@ -28,6 +28,8 @@ const SHELL = [
   "/logistics-journey.js?v=1",
   "/b2b-directory.css?v=1",
   "/b2b-directory.js?v=1",
+  "/business-acquisition.css?v=1",
+  "/business-acquisition.js?v=1",
   "/pwa.js?v=2",
   "/ecosystem-footer.js?v=1",
   "/ecosystem-footer.css?v=1",
@@ -47,7 +49,7 @@ const SHELL = [
 ];
 const STATIC_PATHS = new Set([
   "/", "/index.html", "/styles-fulfillment.css", "/design-system.css",
-  "/app-fulfillment.js", "/extras-fulfillment.js", "/redesign.js", "/fulfillment-by-msmes.css", "/fulfillment-by-msmes.js", "/franchise-guides.js", "/information-architecture.js", "/home-experience.css", "/home-experience.js", "/senior-friendly-theme.css", "/senior-friendly.js", "/profile-sync.css", "/profile-sync-layout-fix.css", "/profile-sync.js", "/official-branding.css", "/official-branding.js", "/brand-owner-journey.css", "/brand-owner-journey.js", "/hub-operator-journey.css", "/hub-operator-journey.js", "/logistics-journey.css", "/logistics-journey.js", "/b2b-directory.css", "/b2b-directory.js", "/pwa.js", "/ecosystem-footer.js", "/ecosystem-footer.css",
+  "/app-fulfillment.js", "/extras-fulfillment.js", "/redesign.js", "/fulfillment-by-msmes.css", "/fulfillment-by-msmes.js", "/franchise-guides.js", "/information-architecture.js", "/home-experience.css", "/home-experience.js", "/senior-friendly-theme.css", "/senior-friendly.js", "/profile-sync.css", "/profile-sync-layout-fix.css", "/profile-sync.js", "/official-branding.css", "/official-branding.js", "/brand-owner-journey.css", "/brand-owner-journey.js", "/hub-operator-journey.css", "/hub-operator-journey.js", "/logistics-journey.css", "/logistics-journey.js", "/b2b-directory.css", "/b2b-directory.js", "/business-acquisition.css", "/business-acquisition.js", "/pwa.js", "/ecosystem-footer.js", "/ecosystem-footer.css",
   "/manifest.webmanifest", "/assets/app-icon-192.png", "/assets/app-icon-512.png",
   "/assets/negosyodepot-logo.png", "/assets/negosyodepot-mark.png", "/assets/business-paths-atlas.webp", "/assets/flameph-logo.webp", "/assets/flameph-icon.webp",
   "/assets/mobile-nav-home.webp", "/assets/mobile-nav-find.webp", "/assets/mobile-nav-fulfillment.webp", "/assets/mobile-nav-workspace.webp", "/assets/mobile-nav-more.webp"

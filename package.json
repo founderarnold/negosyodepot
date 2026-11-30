@@ -21,6 +21,8 @@
     "test:logistics-api-local": "node tests/logistics-api-local.mjs",
     "test:b2b-directory": "node tests/b2b-directory.mjs",
     "test:b2b-directory-api-local": "node tests/b2b-directory-api-local.mjs",
+    "test:business-acquisition": "node tests/business-acquisition.mjs",
+    "test:business-acquisition-api-local": "node tests/business-acquisition-api-local.mjs",
     "local:supabase:start": "supabase start",
     "local:supabase:stop": "supabase stop",
     "local:supabase:reset": "supabase db reset",
