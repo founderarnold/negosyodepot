@@ -6,7 +6,7 @@
   const flameIcon =
     '<img class="flame-brand-mark" src="/assets/flameph-icon.webp" width="160" height="160" alt="">';
   const negosyoLogo =
-    '<a class="brand nd-header-brand" href="#/" aria-label="NegosyoDepot home"><img class="brand-image header-logo" src="/assets/negosyodepot-logo-360.webp" width="360" height="214" alt="NegosyoDepot.com" decoding="async"></a>';
+    '<a class="brand nd-header-brand" href="#/" aria-label="NegosyoDepot home"><img class="brand-image header-logo" src="/assets/negosyodepot-logo-360.webp" width="360" height="214" alt="NegosyoDepot.com" decoding="async" fetchpriority="high"></a>';
 
   function officialHeader() {
     return baseHeader()
@@ -45,6 +45,23 @@
     );
     if (!negosyo || !flame)
       headerElement.setAttribute("data-brand-assets-missing", "true");
+    else headerElement.removeAttribute("data-brand-assets-missing");
+
+    ensureFlameContext();
+  }
+
+  function ensureFlameContext() {
+    if (!["/login", "/profile-sync"].includes(current)) return;
+    const hero = document.querySelector(".page-hero .container");
+    if (!hero || hero.querySelector(".flame-context-mark")) return;
+    const context = document.createElement("a");
+    context.className = "flame-context-mark";
+    context.href = "https://www.flameph.org/";
+    context.target = "_blank";
+    context.rel = "noopener noreferrer";
+    context.innerHTML = '<img src="/assets/flameph-logo.webp" width="640" height="213" alt="FLAME PH" decoding="async"><span><strong>FLAME PH account</strong><small>Identity, membership, and approved master profile</small></span>';
+    const breadcrumbs = hero.querySelector(".breadcrumbs");
+    (breadcrumbs || hero.firstChild)?.after(context);
   }
 
   window.header = header = officialHeader;

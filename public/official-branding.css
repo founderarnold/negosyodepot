@@ -1,11 +1,15 @@
 .nd-header-brand .header-logo{display:block;width:110px;height:auto;max-height:none;object-fit:contain}
 .flame-ecosystem-brand .flame-brand-mark{display:block;width:38px;height:38px;object-fit:contain;transform:none}
+.flame-context-mark{display:inline-flex;align-items:center;gap:12px;max-width:420px;margin:10px 0 18px;padding:9px 12px;border:1px solid #cddfd6;border-radius:12px;background:#fff;color:#173a67;text-decoration:none}
+.flame-context-mark:hover{border-color:#087a38;background:#f7fbf8}.flame-context-mark img{display:block;width:112px;height:auto;object-fit:contain}.flame-context-mark span{display:grid;gap:1px}.flame-context-mark strong{font-size:.92rem}.flame-context-mark small{color:#46627d;font-size:.78rem;line-height:1.35}
 .fbm-program-attribution{display:flex;align-items:center;gap:18px;margin-top:24px;padding:18px 20px;border:1px solid #d4e2dc;border-radius:16px;background:#fff}
 .fbm-program-attribution img{display:block;width:clamp(180px,28vw,300px);height:auto;object-fit:contain}
 .fbm-program-attribution span{color:#405a73;line-height:1.55}
 .fbm-program-attribution strong{display:block;color:#173a67}
+.fbm-hero .btn-primary{background:#06783d;border-color:#06783d;color:#fff}
+.fbm-hero .btn-primary:hover{background:#055f31;border-color:#055f31}
 .fbm-guide-links{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:24px;padding:18px 20px;border:1px solid #dbe6e1;border-radius:16px;background:#f7faf8}
 .fbm-guide-links>div{display:flex;flex-wrap:wrap;gap:8px}
 .fbm-guide-links a{display:inline-flex;min-height:44px;align-items:center;padding:0 13px;border:1px solid #c7dacf;border-radius:10px;background:#fff;color:#087a38;font-weight:700}
-@media(max-width:820px){.nd-header-brand .header-logo{width:92px;max-height:none}.flame-ecosystem-brand .flame-brand-mark{width:28px;height:28px}.fbm-program-attribution,.fbm-guide-links{align-items:flex-start;flex-direction:column}.fbm-program-attribution img{width:min(260px,100%)}}
+@media(max-width:820px){.nd-header-brand .header-logo{width:92px;max-height:none}.flame-ecosystem-brand .flame-brand-mark{width:28px;height:28px}.flame-context-mark{margin:8px 0 14px}.flame-context-mark img{width:96px}.fbm-program-attribution,.fbm-guide-links{align-items:flex-start;flex-direction:column}.fbm-program-attribution img{width:min(260px,100%)}}
 @media(max-width:360px){.nd-header-brand .header-logo{width:84px}.flame-ecosystem-brand{display:none}}
