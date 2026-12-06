@@ -3,8 +3,10 @@
 
   const baseHeader = header;
   const baseLayout = layout;
-  const flameIcon = '<img class="flame-brand-mark" src="/assets/flameph-icon.webp" width="160" height="160" alt="">';
-  const negosyoLogo = '<a class="brand nd-header-brand" href="#/" aria-label="NegosyoDepot home"><img class="brand-image header-logo" src="/assets/negosyodepot-logo.png" width="1200" height="713" alt="NegosyoDepot.com"></a>';
+  const flameIcon =
+    '<img class="flame-brand-mark" src="/assets/flameph-icon.webp" width="160" height="160" alt="">';
+  const negosyoLogo =
+    '<a class="brand nd-header-brand" href="#/" aria-label="NegosyoDepot home"><img class="brand-image header-logo" src="/assets/negosyodepot-logo-360.webp" width="360" height="214" alt="NegosyoDepot.com" decoding="async"></a>';
 
   function officialHeader() {
     return baseHeader()
@@ -13,11 +15,36 @@
   }
 
   function verifyBrandAssets() {
+    document
+      .querySelectorAll('img[src="/assets/negosyodepot-logo.png"]')
+      .forEach((image) => {
+        image.src = "/assets/negosyodepot-logo-360.webp";
+        image.width = 360;
+        image.height = 214;
+        image.decoding = "async";
+      });
+    document
+      .querySelectorAll('img[src="/assets/hero-msme-owner.png"]')
+      .forEach((image) => {
+        image.src = "/assets/hero-msme-owner-1200.webp";
+        image.srcset =
+          "/assets/hero-msme-owner-640.webp 640w, /assets/hero-msme-owner-1200.webp 1200w";
+        image.sizes = "(max-width: 640px) 100vw, 50vw";
+        image.width = 1200;
+        image.height = 900;
+        image.decoding = "async";
+        image.fetchPriority = "high";
+      });
     const headerElement = document.querySelector(".site-header");
     if (!headerElement) return;
-    const negosyo = headerElement.querySelector('.nd-header-brand img[src="/assets/negosyodepot-logo.png"]');
-    const flame = headerElement.querySelector('.flame-ecosystem-brand img[src="/assets/flameph-icon.webp"]');
-    if (!negosyo || !flame) headerElement.setAttribute("data-brand-assets-missing", "true");
+    const negosyo = headerElement.querySelector(
+      '.nd-header-brand img[src="/assets/negosyodepot-logo-360.webp"]',
+    );
+    const flame = headerElement.querySelector(
+      '.flame-ecosystem-brand img[src="/assets/flameph-icon.webp"]',
+    );
+    if (!negosyo || !flame)
+      headerElement.setAttribute("data-brand-assets-missing", "true");
   }
 
   window.header = header = officialHeader;

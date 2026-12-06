@@ -25,6 +25,8 @@
     "test:business-acquisition-api-local": "node tests/business-acquisition-api-local.mjs",
     "test:transaction-layer": "node tests/transaction-layer.mjs",
     "test:transaction-layer-api-local": "node tests/transaction-layer-api-local.mjs",
+    "test:mobile-quality": "node scripts/mobile-quality.mjs",
+    "test:mobile-quality:baseline": "node scripts/mobile-quality.mjs --record",
     "local:supabase:start": "supabase start",
     "local:supabase:stop": "supabase stop",
     "local:supabase:reset": "supabase db reset",

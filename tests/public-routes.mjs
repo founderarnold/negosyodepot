@@ -89,7 +89,7 @@ async function verifyHashRoutes(browser) {
     }
     const heading = page.getByRole("heading", { level: 1, name: route.heading, exact: true });
     await heading.waitFor({ state: "visible", timeout: 5000 });
-    const officialLogo = page.locator('.site-header img[src="/assets/negosyodepot-logo.png"][alt="NegosyoDepot.com"]');
+    const officialLogo = page.locator('.site-header img[src="/assets/negosyodepot-logo-360.webp"][alt="NegosyoDepot.com"]');
     assert(await officialLogo.count() === 1 && await officialLogo.isVisible(), `${route.path}: official NegosyoDepot logo is missing from the shared shell`);
     assert(await officialLogo.evaluate(image => image.naturalWidth > 0 && image.naturalHeight > 0), `${route.path}: NegosyoDepot logo asset failed to load`);
     if (route.path === "/fulfillmentbymsmes") {
