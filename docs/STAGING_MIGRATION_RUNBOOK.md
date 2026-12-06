@@ -19,3 +19,9 @@ The rollback is destructive to Prompt 5 staging tables. Export any staging-only 
 ## Release gate
 
 Production stays blocked until backups and restore are proven, hosted environment bindings are checked, privacy/owner review approves the consent contract, and the FLAME PH server profile endpoint passes SSO/security tests.
+
+## Restore rehearsal note — 2026-12-07
+
+The local full-database custom dump restored successfully only when the temporary database was created and restored by the local Supabase platform-owner role. Restoring as the ordinary `postgres` role failed on managed Realtime and Vault objects. The successful drill matched 101 public tables, 125 public policies, and 9 migration records, then removed the temporary restore database.
+
+Do not copy this local role procedure blindly to a hosted project. Use the provider-supported backup/restore workflow and an explicitly authorized operator, verify table/policy/migration counts, record RTO/RPO, and never expose platform-owner credentials in logs or scripts.

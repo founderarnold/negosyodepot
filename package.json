@@ -28,6 +28,8 @@
     "test:mobile-quality": "node scripts/mobile-quality.mjs",
     "test:mobile-quality:baseline": "node scripts/mobile-quality.mjs --record",
     "test:branding": "node tests/branding-orientation.mjs",
+    "test:security-controls": "node --conditions=react-server tests/security-controls.mjs",
+    "test:security-upload": "node tests/security-upload-validation-api-local.mjs",
     "local:supabase:start": "supabase start",
     "local:supabase:stop": "supabase stop",
     "local:supabase:reset": "supabase db reset",
