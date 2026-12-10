@@ -13,6 +13,8 @@ Production changes: none
 
 The approval model is hybrid: source-control, tests, database migrations, preview smoke, and backup/restore are automatic controls for the exact Git SHA; Owner, Security, Privacy, Operations, Accounting, Legal, and Product approvals remain named manual sign-offs. Automatic checks cannot manufacture or replace human consent.
 
+The 2026-12-11 read-only production baseline confirmed HTTPS and required security headers, but the existing live deployment returned HTTP 404 for the fulfillment, transactions, administration, acquisition, and health routes and had no pilot allowlist mode. No deployment was changed, so no rollback was appropriate; these failures confirm that the new candidate has not been promoted and production must remain blocked.
+
 ## Risk register
 
 | ID | Severity | Risk and evidence | Owner | Required remediation / acceptance |

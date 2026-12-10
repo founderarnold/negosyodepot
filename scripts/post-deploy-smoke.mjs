@@ -1,5 +1,6 @@
 const args = process.argv.slice(2);
 const allowHttp = args.includes("--allow-http");
+const baseline = args.includes("--baseline");
 const supplied = args.find((arg) => !arg.startsWith("--")) ?? process.env.PILOT_SMOKE_URL;
 if (!supplied) {
   console.error("Usage: npm run release:pilot:smoke -- https://pilot.example.test");
@@ -59,7 +60,9 @@ if (signIn) {
 
 for (const result of results) console.log(`${result.ok ? "PASS" : "FAIL"}  ${result.name} (${result.detail})`);
 if (failed) {
-  console.error("Post-deployment smoke failed. Execute the documented Vercel/application rollback; do not patch production manually.");
+  console.error(baseline
+    ? "Baseline smoke failed. No deployment was changed; keep promotion blocked and record the missing production capabilities."
+    : "Post-deployment smoke failed. Execute the documented Vercel/application rollback; do not patch production manually.");
   process.exit(1);
 }
 console.log("Public, TLS/header, health, allowlist, unauthenticated-access, and sign-in smoke checks passed.");
