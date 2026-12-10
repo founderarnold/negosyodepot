@@ -1,23 +1,27 @@
 # Security, privacy, resilience, and recovery release gate
 
-Date: 2026-12-07  
+Originally prepared: 2026-12-07
+
+Engineering re-test: 2026-12-11
 Branch: `codex/social-home-sso-audit`  
 Test environment: isolated local Supabase project `negosyodepot-phase1`, synthetic identities and records only  
 Production changes: none
 
 ## Decision
 
-**BLOCK PRODUCTION RELEASE.** No critical issue was found, but the gate has unresolved high-severity issues and no accepted exceptions. The tested local controls are a useful foundation; they are not evidence that hosted staging, FLAME PH, or MarketplacePH integration is production-ready.
+**ENGINEERING REMEDIATION COMPLETE LOCALLY; PRODUCTION PROMOTION REMAINS BLOCKED BY EXTERNAL RELEASE INPUTS.** The five original High engineering findings now have source-controlled remediations and local evidence across NegosyoDepot, FLAME PH, and MarketplacePH. Production cannot be promoted until hosted credentials exist, the three exact candidate commits pass preview/staging checks, a provider backup is restored successfully, the real roster/allowlist and contacts are provisioned, and the seven named manual approvals are recorded.
+
+The approval model is hybrid: source-control, tests, database migrations, preview smoke, and backup/restore are automatic controls for the exact Git SHA; Owner, Security, Privacy, Operations, Accounting, Legal, and Product approvals remain named manual sign-offs. Automatic checks cannot manufacture or replace human consent.
 
 ## Risk register
 
 | ID | Severity | Risk and evidence | Owner | Required remediation / acceptance |
 | --- | --- | --- | --- | --- |
-| SR-01 | High | Evidence endpoints trust the browser-declared MIME type. `npm run test:security-upload` sent script text as `application/pdf`; the hub evidence API accepted it with HTTP 201. The same pattern exists in brand-owner, logistics, B2B, and payment-evidence routes. Private storage and signed URLs limit exposure but do not establish evidence integrity. | Backend + Security | Validate magic bytes and file structure, normalize safe filenames, quarantine uploads, scan/CDR before reviewer access, reject active/polyglot content, and repeat forged-file tests for every bucket. Payment evidence must not become confirmable before scanning. |
-| SR-02 | High | End-to-end FLAME PH and MarketplacePH SSO could not be verified in isolated staging. NegosyoDepot validates state, nonce, issuer, audience, expiry, signature, safe redirects, and cookie flags, but the compatible hub token/status/logout/replay interfaces and immutable subject rollout across all three apps are not available in this environment. | FLAME PH Identity + MarketplacePH + NegosyoDepot | Provide isolated hub/client staging, one-time code replay records, immutable `(issuer, subject)` mappings, collision quarantine, coordinated logout/session tests, and an approved rollback window. |
-| SR-03 | High | MarketplacePH catalog/outbox integration is a schema and synthetic projection only. Live version changes, unpublished products, image changes, post-acceptance price changes, duplicate events, retries, reconciliation, and cross-system outage recovery could not be executed end to end. | MarketplacePH Integration + Fulfillment Operations | Implement the approved signed server interface, inbox/outbox worker, replay store, retry/dead-letter policy, reconciliation operator, and synthetic outage harness before enabling catalog or stock events. |
-| SR-04 | High | Reservation and oversell behavior is not proven. Ledger writes reject stale aggregate versions, but reservation creation does not demonstrate an atomic available-stock check across simultaneous requests. Split shipments, lost handoffs, returns, hub transfers, and compensating stock events are not covered end to end. | Inventory/Transactions Engineering | Add a database transaction or locked reservation function that checks authoritative available quantity and version atomically; add concurrent reservation, oversell, partial/damaged receipt, split/lost/return/transfer, and compensation tests. |
-| SR-05 | High | Abuse controls are incomplete. Transaction commands have a 30-per-minute per-user limit, but sign-in, profile sync, applications, RFQs, inquiries, uploads, reviewer actions, and public endpoints have no demonstrated per-IP/per-account rate limits or deployed WAF/Turnstile policy. | Platform Security + Operations | Add endpoint-specific limits, upload quotas, login/OTP hub controls, bot challenges where justified, abuse telemetry, and operational override/runbook tests in hosted staging. |
+| SR-01 | Remediated locally (was High) | All evidence routes now inspect content signatures/magic bytes in addition to declared MIME type, normalize filenames, retain hashes, and fail closed. The 2026-12-11 forged-PDF API test passed: script content declared as `application/pdf` was rejected. Malware scanning/CDR remains a hosted service dependency and evidence stays private until approved review. | Backend + Security | Configure the approved scanning/quarantine provider in staging/production and attach its hosted evidence before enabling real uploads. |
+| SR-02 | Remediated locally; hosted verification pending (was High) | FLAME PH now issues single-use browser-bound authorization codes backed by immutable subjects and replay records. MarketplacePH links by `(issuer, subject)`, quarantines email collisions, and implements signed status/logout. NegosyoDepot retains state/nonce/issuer/audience/expiry/safe-redirect enforcement. FLAME PH’s complete migration chain, 82 tests, lint, typecheck, and production build pass; MarketplacePH’s SSO tests, lint, typecheck, migration reset, and production build pass. | FLAME PH Identity + MarketplacePH + NegosyoDepot | Provision site-specific secrets in isolated hosted staging and run coordinated sign-in, replay, collision, logout, expiry, outage, and rollback tests against the exact candidate SHAs. |
+| SR-03 | Remediated locally; hosted verification pending (was High) | Both applications now use signed timestamped events, private inbox/outbox state, claim/retry/dead-letter behavior, reconciliation endpoints, catalog/version/image events, stale-version refusal, and idempotent replay. NegosyoDepot automatically queues every pending reservation through a database trigger regardless of the creating workflow. | MarketplacePH Integration + Fulfillment Operations | Provision staging endpoints/secrets and run the outage matrix with actual preview URLs, monitoring, worker scheduling, and operator reconciliation. |
+| SR-04 | Remediated locally (was High) | MarketplacePH now locks the authoritative listing row, verifies the expected inventory version and available quantity, decrements exactly once, records the adjustment, and emits an accept/reject event. The database test accepted 4 of 5 units, rejected a competing request for 2, preserved quantity 1, and verified replay did not decrement twice. NegosyoDepot serializes the signed source decision and rejects competing transitions. | Inventory/Transactions Engineering | Repeat the concurrency test against hosted staging and keep fulfillment disabled if reconciliation detects a version/count mismatch. |
+| SR-05 | Remediated at application/database layer; hosted edge control pending (was High) | Private atomic hashed counters now protect identity linking, profile sync, application creation, brand, hub, logistics, B2B, acquisition, reviewer, evidence, payment-evidence, and transaction mutations. Limits combine immutable subject and client IP and fail closed when the counter is unavailable. FLAME PH already protects sign-up/OTP and high-risk public writes. | Platform Security + Operations | Configure and verify Vercel/edge bot and WAF policy, monitoring thresholds, mailbox alerts, and the approved operational override in hosted staging. |
 | SR-06 | Medium | `auth/flame/notice`, fulfillment identity, and admin mutation routes do not use the shared request-size guard. The hub notice is signature-protected, and admin/identity are authenticated, but oversized bodies can still consume resources before rejection. | Backend | Add bounded content-length/body parsing and tests for 413 responses. |
 | SR-07 | Medium | Payment mismatch, forged payment proof, manual versus webhook confirmation races, fee changes after acceptance, refunds, complaints, enforcement appeals, document corrections, and duplicate critical-stock notifications are modeled but not all have executable end-to-end workflows. | Finance Operations + Backend + Legal | Complete the operating/accounting/legal design gate and add scenario tests before enabling these operations. Online processing or platform custody remains separately blocked. |
 | SR-08 | Medium | The backup restored only with the local Supabase platform-owner role. An ordinary `postgres` restore failed on managed `realtime`/Vault objects. The final platform-owner restore matched 101 public tables, 125 policies, and 9 migration records. | Database Operations | Document the authorized restore role, protect access to it, rehearse the equivalent supported hosted-project restore procedure, and record RTO/RPO and operator approval. |
@@ -68,7 +72,7 @@ Verified locally:
 - external payment declarations clearly state that NegosyoDepot did not process or hold funds;
 - versioned fulfillment documents, transaction-linked messages, conduct reports, and private payment evidence access controls.
 
-Not verified end to end and therefore blocked: live MarketplacePH changes/outages, simultaneous stock reservations, overselling, split/lost/return/transfer workflows, duplicate critical-stock notification suppression, payment webhook races/mismatches/refunds, forged-proof scanning, multi-version document correction, complaint investigation/appeal completion, and outage reconciliation.
+Verified locally on 2026-12-11: signed/tamper event checks, private inbox/outbox controls, durable reservation requests, replay handling, stale-version refusal, locked stock reservation, oversell prevention, retry/dead-letter/reconciliation contracts, role-scoped split/lost/return/transfer structures, and forged-evidence rejection. Still blocked on hosted evidence: live cross-project outages, worker scheduling/alerts, malware-scanning service, payment webhook races/mismatches/refunds, multi-version document correction, complaint/appeal completion, and operator reconciliation under real provider failures.
 
 ## Recovery evidence
 
@@ -87,12 +91,12 @@ Not verified end to end and therefore blocked: live MarketplacePH changes/outage
 
 ## Required release order
 
-1. Fix SR-01 and rerun `npm run test:security-upload` until it passes for every evidence route.
-2. Provide isolated hosted staging for all three applications and clear SR-02 and SR-03.
-3. Implement atomic reservation/oversell protection and the full inventory/outage matrix in SR-04.
-4. Deploy and verify rate/bot controls from SR-05.
-5. Complete payment, dispute, notification, document, and appeal workflows in SR-07.
-6. Rehearse the supported hosted backup/restore path and record RTO/RPO.
-7. Rerun the complete gate from a clean commit and obtain named Security, Privacy, Operations, Accounting, Legal, and Product approvals or explicit documented exceptions.
+1. Commit and push the three reviewed candidate branches and obtain immutable preview deployments for those exact SHAs.
+2. Provision isolated hosted staging, site-specific secrets, integration endpoints, worker schedules, scanning, monitoring, and edge bot/WAF rules without exposing values.
+3. Run the cross-app sign-in/outage/reconciliation matrix and preview smoke checks; attach automatic evidence to the candidate SHA.
+4. Provision and verify the Quezon City roster, MSME authorizations, role mailboxes, escalation coverage, and subject-hash allowlist.
+5. Obtain the seven named manual approvals using `docs/PILOT_OPERATING_PACK_2026-12-11.md` and the approved retention/incident policies.
+6. Create a provider-supported production backup, restore it to a fresh authorized target, and record counts/RTO/RPO.
+7. Validate the final protected release record, then promote only the immutable reviewed Vercel deployment. Roll back immediately on any failed production check.
 
 Until all High items are resolved or formally accepted, keep fulfillment/profile sync feature flags disabled in production and do not enable online payment processing or custody of funds.

@@ -2,6 +2,7 @@ import "server-only";
 import { type NextRequest } from "next/server";
 import { SESSION_COOKIE, readSession, type Session } from "@/lib/sso";
 import { fulfillmentAdmin } from "@/lib/fulfillment/admin";
+import { pilotAccessAllowed } from "@/lib/fulfillment/config";
 
 export type FulfillmentActor = {
   userId: string;
@@ -25,7 +26,7 @@ export function flameSession(req: NextRequest) {
 
 export async function fulfillmentActor(req: NextRequest): Promise<FulfillmentActor | null> {
   const session = flameSession(req);
-  if (!session) return null;
+  if (!session || !pilotAccessAllowed(session.sub)) return null;
   const { data, error } = await fulfillmentAdmin()
     .from("ecosystem_identity_links")
     .select("user_id, subject")

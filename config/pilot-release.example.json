@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "releaseId": "pilot-[fill-in-date]-[fill-in-area]",
+  "releaseStatus": "pending approval",
+  "approvalPolicy": {
+    "mode": "hybrid",
+    "manualRoles": ["owner", "security", "privacy", "operations", "accounting", "legal", "product"],
+    "automaticControls": ["source_control", "tests", "database_migrations", "preview_smoke", "backup_restore"]
+  },
+  "pilot": {
+    "nationwide": false,
+    "geographies": [
+      { "level": "city_or_municipality", "name": "Quezon City", "region": "National Capital Region", "approvalStatus": "proposed" }
+    ],
+    "partnerTypes": ["brand_owner", "hub_operator", "logistics_partner", "b2b_provider"],
+    "recordPolicy": "approved_msmes_and_authorized_or_synthetic_records_only",
+    "accessMode": "allowlist",
+    "approvedSubjectHashes": ["[generate locally; do not commit raw FLAME subject IDs]"]
+  },
+  "operatingPolicy": {
+    "version": "[fill in]",
+    "document": "[fill in approved document location]",
+    "approvedBy": "[fill in]",
+    "approvedAt": "[fill in ISO date]"
+  },
+  "reviewerRoster": [
+    { "name": "[fill in]", "role": "[fill in]", "contact": "[fill in private operational contact]" }
+  ],
+  "supportContacts": {
+    "primary": "[fill in]",
+    "privacy": "[fill in]",
+    "security": "[fill in]"
+  },
+  "privacyRetentionPolicy": {
+    "version": "[fill in]",
+    "document": "[fill in approved document location]",
+    "approvedBy": "[fill in]",
+    "approvedAt": "[fill in ISO date]",
+    "retentionDays": 0
+  },
+  "incidentProcess": {
+    "version": "[fill in]",
+    "document": "[fill in approved document location]",
+    "approvedBy": "[fill in]",
+    "approvedAt": "[fill in ISO date]",
+    "incidentCommander": "[fill in]",
+    "escalationContact": "[fill in]"
+  },
+  "approvals": [
+    { "role": "owner", "method": "manual", "name": "[fill in]", "approvedAt": "[fill in ISO date]", "evidenceRef": "[restricted approval record]" },
+    { "role": "security", "method": "manual", "name": "[fill in]", "approvedAt": "[fill in ISO date]", "evidenceRef": "[restricted approval record]" },
+    { "role": "privacy", "method": "manual", "name": "[fill in]", "approvedAt": "[fill in ISO date]", "evidenceRef": "[restricted approval record]" },
+    { "role": "operations", "method": "manual", "name": "[fill in]", "approvedAt": "[fill in ISO date]", "evidenceRef": "[restricted approval record]" },
+    { "role": "accounting", "method": "manual", "name": "[fill in]", "approvedAt": "[fill in ISO date]", "evidenceRef": "[restricted approval record]" },
+    { "role": "legal", "method": "manual", "name": "[fill in]", "approvedAt": "[fill in ISO date]", "evidenceRef": "[restricted approval record]" },
+    { "role": "product", "method": "manual", "name": "[fill in]", "approvedAt": "[fill in ISO date]", "evidenceRef": "[restricted approval record]" }
+  ],
+  "technicalApprovals": [
+    { "control": "source_control", "method": "automatic", "status": "pending", "gitCommit": "[candidate commit SHA]", "completedAt": "[fill in ISO date]", "evidenceRef": "[CI run URL or immutable artifact]" },
+    { "control": "tests", "method": "automatic", "status": "pending", "gitCommit": "[candidate commit SHA]", "completedAt": "[fill in ISO date]", "evidenceRef": "[CI run URL or immutable artifact]" },
+    { "control": "database_migrations", "method": "automatic", "status": "pending", "gitCommit": "[candidate commit SHA]", "completedAt": "[fill in ISO date]", "evidenceRef": "[CI run URL or immutable artifact]" },
+    { "control": "preview_smoke", "method": "automatic", "status": "pending", "gitCommit": "[candidate commit SHA]", "completedAt": "[fill in ISO date]", "evidenceRef": "[CI run URL or immutable artifact]" },
+    { "control": "backup_restore", "method": "automatic", "status": "pending", "gitCommit": "[candidate commit SHA]", "completedAt": "[fill in ISO date]", "evidenceRef": "[restricted restore evidence]" }
+  ],
+  "deployment": {
+    "productionUrl": "https://www.negosyodepot.com",
+    "vercelProject": "[fill in]",
+    "gitCommit": "[candidate commit SHA]",
+    "rollbackCommit": "[known-good commit SHA]",
+    "backup": {
+      "identifier": "[provider backup identifier]",
+      "createdAt": "[fill in ISO date]",
+      "restoreRehearsed": false,
+      "rollbackTarget": "[fresh verified restore target]"
+    },
+    "migrations": [],
+    "dns": {
+      "changeRequired": false,
+      "currentValuesRecorded": false,
+      "ttlSeconds": 0,
+      "rollbackTarget": "[required only if DNS changes]",
+      "verificationPlan": "[required only if DNS changes]"
+    },
+    "requiredEnvironmentVariables": [
+      "NEXT_PUBLIC_SUPABASE_URL",
+      "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+      "SUPABASE_SERVICE_ROLE_KEY",
+      "SSO_SECRET_NEGOSYODEPOT",
+      "NEXT_PUBLIC_FULFILLMENT_ENABLED",
+      "PILOT_ACCESS_MODE",
+      "PILOT_ALLOWED_SUBJECT_HASHES",
+      "RATE_LIMIT_SALT"
+    ]
+  }
+}

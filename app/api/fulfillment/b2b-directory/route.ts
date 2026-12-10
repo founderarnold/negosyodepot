@@ -7,6 +7,7 @@ import {
   sameOriginWrite,
 } from "@/lib/fulfillment/request";
 import { fulfillmentError, fulfillmentJson } from "@/lib/fulfillment/responses";
+import { enforceMutationRateLimit } from "@/lib/fulfillment/rate-limit";
 import { keyPattern, text, uuidPattern } from "@/lib/fulfillment/brand-owner";
 import { b2bDraft, completeB2bDraft } from "@/lib/fulfillment/b2b";
 const editable = new Set(["draft", "more_information_required"]),
@@ -59,6 +60,8 @@ async function assigned(uid: string, id: string) {
 export async function GET(req: NextRequest) {
   const actor = await fulfillmentActor(req);
   if (!actor) return fulfillmentError("identity_link_required", 401);
+  const limited = await enforceMutationRateLimit(req, "b2b_mutation", actor.subject, 30, 60);
+  if (limited) return limited;
   const admin = fulfillmentAdmin(),
     organizations = await orgs(actor.userId);
   const [{ data: apps }, { data: profile }, { data: queue }] =

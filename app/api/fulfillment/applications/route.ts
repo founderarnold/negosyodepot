@@ -4,6 +4,7 @@ import { fulfillmentAdmin } from "@/lib/fulfillment/admin";
 import { fulfillmentConfig } from "@/lib/fulfillment/config";
 import { fulfillmentActor, requestTooLarge, sameOriginWrite } from "@/lib/fulfillment/request";
 import { fulfillmentError, fulfillmentJson } from "@/lib/fulfillment/responses";
+import { enforceMutationRateLimit } from "@/lib/fulfillment/rate-limit";
 
 const roles = new Set(["brand_owner", "hub_operator", "logistics_provider", "b2b_provider"]);
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -14,6 +15,8 @@ export async function GET(req: NextRequest) {
   if (!config.enabled) return fulfillmentError("fulfillment_disabled", 503);
   const actor = await fulfillmentActor(req);
   if (!actor) return fulfillmentError("identity_link_required", 401);
+  const limited = await enforceMutationRateLimit(req, "application_create", actor.subject, 8, 300);
+  if (limited) return limited;
 
   const { data, error } = await fulfillmentAdmin()
     .from("fulfillment_applications")

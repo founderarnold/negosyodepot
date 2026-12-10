@@ -4,6 +4,7 @@ import { fulfillmentAdmin } from "@/lib/fulfillment/admin";
 import { fulfillmentConfig } from "@/lib/fulfillment/config";
 import { fulfillmentActor, requestTooLarge, sameOriginWrite } from "@/lib/fulfillment/request";
 import { fulfillmentError, fulfillmentJson } from "@/lib/fulfillment/responses";
+import { enforceMutationRateLimit } from "@/lib/fulfillment/rate-limit";
 import { completeBrandDraft, keyPattern, productCategories, services, skuBands, text, textList, uuidPattern, volumeBands } from "@/lib/fulfillment/brand-owner";
 
 const editable = new Set(["draft", "more_information_required"]);
@@ -30,6 +31,8 @@ export async function GET(req: NextRequest) {
   if (!fulfillmentConfig().enabled) return fulfillmentError("fulfillment_disabled", 503);
   const actor = await fulfillmentActor(req);
   if (!actor) return fulfillmentError("identity_link_required", 401);
+  const limited = await enforceMutationRateLimit(req, "brand_owner_mutation", actor.subject, 30, 60);
+  if (limited) return limited;
   const admin = fulfillmentAdmin();
   const [{ data: applications, error }, organizations, { data: profile }] = await Promise.all([
     admin.from("fulfillment_applications").select("id,reference_number,organization_id,status,public_summary,submitted_at,decided_at,created_at,updated_at").eq("created_by", actor.userId).eq("role", "brand_owner").order("updated_at", { ascending: false }),

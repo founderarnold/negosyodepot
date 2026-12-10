@@ -39,6 +39,7 @@ for (const path of [
   "supabase/tests/transaction_layer_rls.sql",
   "supabase/tests/scoped_administration_structural.sql",
   "supabase/tests/scoped_administration_rls.sql",
+  "supabase/tests/security_integration_reservations.sql",
 ]) {
   run(
     "docker",

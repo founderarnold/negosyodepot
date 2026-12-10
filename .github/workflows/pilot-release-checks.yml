@@ -1,0 +1,30 @@
+name: Pilot release checks
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run typecheck
+      - run: npm run test:db-contract
+      - run: npm run test:security-controls
+      - run: npm run test:security-integration
+      - run: npm run test:pilot-release-gate
+      - run: npm run test:routes
+      - run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"

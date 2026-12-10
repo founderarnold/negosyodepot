@@ -748,6 +748,11 @@ export async function POST(req: NextRequest) {
     });
   }
   if (action === "acceptReservation") {
+    // MarketplacePH is authoritative for sellable stock. A browser or an
+    // operations user must never self-approve a reservation: only the signed,
+    // replay-protected integration event may call the atomic database function.
+    return fulfillmentError("marketplace_reservation_decision_required", 409);
+    /* istanbul ignore next -- retained temporarily for rollback comparison
     const gate = await designGate();
     if (!gate.approved)
       return fulfillmentError("design_approval_required", 428, {
@@ -806,6 +811,7 @@ export async function POST(req: NextRequest) {
       status: "accepted",
       sourceInventoryVersion: sourceVersion,
     });
+    */
   }
   if (action === "inventoryEvent") {
     const txId = String(body.transactionId ?? ""),

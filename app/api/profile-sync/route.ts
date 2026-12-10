@@ -3,12 +3,15 @@ import { type NextRequest } from "next/server";
 import { fulfillmentAdmin } from "@/lib/fulfillment/admin";
 import { fulfillmentActor, requestTooLarge, sameOriginWrite } from "@/lib/fulfillment/request";
 import { fulfillmentError, fulfillmentJson } from "@/lib/fulfillment/responses";
+import { enforceMutationRateLimit } from "@/lib/fulfillment/rate-limit";
 import { PROFILE_SYNC_CONSENT_VERSION, PROFILE_SYNC_PURPOSE, fieldDefinition, profileFields, safeValue, validSelection } from "@/lib/profile-sync/contract";
 import { retrieveAuthorizedFlameProfile } from "@/lib/profile-sync/provider";
 
 const compare = async (req: NextRequest) => {
   const actor = await fulfillmentActor(req);
   if (!actor) return fulfillmentError("sign_in_or_identity_link_required", 401);
+  const limited = await enforceMutationRateLimit(req, "profile_sync_mutation", actor.subject, 10, 300);
+  if (limited) return limited;
   const source = await retrieveAuthorizedFlameProfile(actor.session);
   if (!source.ok) return fulfillmentError(source.code, source.status);
   const admin = fulfillmentAdmin();

@@ -6,6 +6,7 @@ import {
   sameOriginWrite,
 } from "@/lib/fulfillment/request";
 import { fulfillmentError, fulfillmentJson } from "@/lib/fulfillment/responses";
+import { enforceMutationRateLimit } from "@/lib/fulfillment/rate-limit";
 import { uuidPattern } from "@/lib/fulfillment/brand-owner";
 import {
   acquisitionDraft,
@@ -64,6 +65,8 @@ async function assigned(userId: string, id: string) {
 export async function GET(req: NextRequest) {
   const actor = await fulfillmentActor(req);
   if (!actor) return fulfillmentError("identity_link_required", 401);
+  const limited = await enforceMutationRateLimit(req, "business_acquisition_mutation", actor.subject, 20, 60);
+  if (limited) return limited;
   const admin = fulfillmentAdmin(),
     orgs = await organizations(actor.userId);
   const [{ data: listings }, { data: assignments }, { data: buyerInquiries }] =

@@ -8,12 +8,8 @@ import {
 } from "@/lib/fulfillment/request";
 import { fulfillmentError, fulfillmentJson } from "@/lib/fulfillment/responses";
 import { text, uuidPattern } from "@/lib/fulfillment/brand-owner";
-const types = new Set([
-  "application/pdf",
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-]);
+import { evidenceTypes, validateEvidenceContent } from "@/lib/fulfillment/upload-validation";
+import { enforceRateLimit } from "@/lib/fulfillment/rate-limit";
 export async function GET(req: NextRequest) {
   const actor = await fulfillmentActor(req);
   if (!actor) return fulfillmentError("identity_link_required", 401);
@@ -77,6 +73,10 @@ export async function POST(req: NextRequest) {
     return fulfillmentError("evidence_too_large", 413);
   const actor = await fulfillmentActor(req);
   if (!actor) return fulfillmentError("identity_link_required", 401);
+  try {
+    const limit = await enforceRateLimit(req, "evidence_upload", 10, 60, actor.subject);
+    if (!limit.allowed) return fulfillmentError("rate_limit_exceeded", 429, { retryAfter: limit.retryAfter });
+  } catch { return fulfillmentError("rate_limit_unavailable", 503); }
   let form: FormData;
   try {
     form = await req.formData();
@@ -90,7 +90,7 @@ export async function POST(req: NextRequest) {
     !uuidPattern.test(applicationId) ||
     !evidenceType ||
     !(file instanceof File) ||
-    !types.has(file.type) ||
+    !evidenceTypes.has(file.type) ||
     file.size < 1 ||
     file.size > 10 * 1024 * 1024
   )
@@ -105,7 +105,10 @@ export async function POST(req: NextRequest) {
       .in("status", ["draft", "more_information_required"])
       .maybeSingle();
   if (!a) return fulfillmentError("application_not_editable", 409);
-  const bytes = Buffer.from(await file.arrayBuffer()),
+  const bytes = Buffer.from(await file.arrayBuffer());
+  const validation = validateEvidenceContent(file, bytes);
+  if (!validation.ok) return fulfillmentError(validation.error, 415);
+  const
     name = file.name.replace(/[^A-Za-z0-9._-]/g, "-").slice(-120) || "evidence",
     path = `${actor.userId}/${applicationId}/${randomUUID()}-${name}`,
     uploaded = await admin.storage

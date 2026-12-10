@@ -3,6 +3,7 @@ import { NextRequest } from "next/server";
 import { fulfillmentActor, sameOriginWrite } from "@/lib/fulfillment/request";
 import { fulfillmentAdmin } from "@/lib/fulfillment/admin";
 import { fulfillmentError, fulfillmentJson } from "@/lib/fulfillment/responses";
+import { enforceMutationRateLimit } from "@/lib/fulfillment/rate-limit";
 import { text } from "@/lib/fulfillment/brand-owner";
 const decisions = new Set([
     "more_information_required",
@@ -83,6 +84,8 @@ async function scopedApplication(userId: string, id: string) {
 export async function GET(req: NextRequest) {
   const actor = await fulfillmentActor(req);
   if (!actor) return fulfillmentError("identity_link_required", 401);
+  const limited = await enforceMutationRateLimit(req, "reviewer_mutation", actor.subject, 40, 60);
+  if (limited) return limited;
   const a = fulfillmentAdmin(),
     auth = await authority(actor.userId);
   if (!auth.reviewer) return fulfillmentError("reviewer_role_required", 403);

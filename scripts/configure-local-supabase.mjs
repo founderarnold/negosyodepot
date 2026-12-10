@@ -49,6 +49,15 @@ values.set("NEXT_PUBLIC_FULFILLMENT_ENABLED", "true");
 if (!values.get("SSO_SECRET_NEGOSYODEPOT")) {
   values.set("SSO_SECRET_NEGOSYODEPOT", randomBytes(32).toString("base64url"));
 }
+if (!values.get("INTEGRATION_EVENT_SIGNING_SECRET")) {
+  values.set("INTEGRATION_EVENT_SIGNING_SECRET", randomBytes(32).toString("base64url"));
+}
+if (!values.get("INTEGRATION_WORKER_SECRET")) {
+  values.set("INTEGRATION_WORKER_SECRET", randomBytes(32).toString("base64url"));
+}
+if (!values.get("RATE_LIMIT_SALT")) {
+  values.set("RATE_LIMIT_SALT", randomBytes(32).toString("base64url"));
+}
 
 const preferred = [
   "NEXT_PUBLIC_SUPABASE_URL",
@@ -56,6 +65,9 @@ const preferred = [
   "SUPABASE_SERVICE_ROLE_KEY",
   "SSO_SECRET_NEGOSYODEPOT",
   "NEXT_PUBLIC_FULFILLMENT_ENABLED",
+  "INTEGRATION_EVENT_SIGNING_SECRET",
+  "INTEGRATION_WORKER_SECRET",
+  "RATE_LIMIT_SALT",
 ];
 const remaining = [...values.keys()].filter((name) => !preferred.includes(name)).sort();
 const names = [...preferred, ...remaining];

@@ -4,6 +4,7 @@ import { fulfillmentAdmin } from "@/lib/fulfillment/admin";
 import { fulfillmentConfig } from "@/lib/fulfillment/config";
 import { fulfillmentActor, requestTooLarge, sameOriginWrite } from "@/lib/fulfillment/request";
 import { fulfillmentError, fulfillmentJson } from "@/lib/fulfillment/responses";
+import { enforceMutationRateLimit } from "@/lib/fulfillment/rate-limit";
 import { keyPattern, text, uuidPattern } from "@/lib/fulfillment/brand-owner";
 import { completeHubDraft, coverageLevels, hubDraft, intendedUses } from "@/lib/fulfillment/hub-operator";
 
@@ -32,6 +33,8 @@ export async function GET(req: NextRequest) {
   if (!fulfillmentConfig().enabled) return fulfillmentError("fulfillment_disabled", 503);
   const actor = await fulfillmentActor(req);
   if (!actor) return fulfillmentError("identity_link_required", 401);
+  const limited = await enforceMutationRateLimit(req, "hub_operator_mutation", actor.subject, 30, 60);
+  if (limited) return limited;
   const admin = fulfillmentAdmin();
   const organizations = await organizationsFor(actor.userId);
   const [{ data: applications }, { data: profile }, { data: assignments }] = await Promise.all([

@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 import { fulfillmentAdmin } from "@/lib/fulfillment/admin";
-import { fulfillmentConfig } from "@/lib/fulfillment/config";
+import { fulfillmentConfig, pilotAccessAllowed } from "@/lib/fulfillment/config";
 import { flameSession, fulfillmentActor, sameOriginWrite } from "@/lib/fulfillment/request";
 import { fulfillmentError, fulfillmentJson } from "@/lib/fulfillment/responses";
+import { enforceMutationRateLimit } from "@/lib/fulfillment/rate-limit";
 
 export async function POST(req: NextRequest) {
   if (!sameOriginWrite(req)) return fulfillmentError("invalid_origin", 403);
@@ -12,6 +13,9 @@ export async function POST(req: NextRequest) {
 
   const session = flameSession(req);
   if (!session) return fulfillmentError("sign_in_required", 401);
+  if (!pilotAccessAllowed(session.sub)) return fulfillmentError("pilot_access_denied", 403);
+  const limited = await enforceMutationRateLimit(req, "identity_link", session.sub, 5, 300);
+  if (limited) return limited;
   const existing = await fulfillmentActor(req);
   if (existing) return fulfillmentJson({ ok: true, identityLinked: true });
 

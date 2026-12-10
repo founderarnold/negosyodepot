@@ -35,6 +35,7 @@ try {
     await loginPage.goto(`${target}/#/login`, { waitUntil: "domcontentloaded" });
     const loginContextMark = loginPage.locator('.flame-context-mark img[alt="FLAME PH"]');
     await loginContextMark.waitFor();
+    await loginPage.waitForFunction(() => document.querySelector('.flame-context-mark img[alt="FLAME PH"]')?.naturalWidth > 0);
     assert(await loginContextMark.evaluate(image => image.naturalWidth > 0), `${width}px /login: FLAME PH identity logo did not load`);
     assert(await loginPage.locator('.site-header .nd-header-brand img[alt="NegosyoDepot.com"]').count() === 1, `${width}px /login: shared header logo missing`);
     if (width === 390) {
@@ -74,6 +75,7 @@ try {
       await page.goto(`${target}/#${route}`, { waitUntil: "domcontentloaded" });
       const contextMark = page.locator('.flame-context-mark img[alt="FLAME PH"]');
       await contextMark.waitFor();
+      await page.waitForFunction(() => document.querySelector('.flame-context-mark img[alt="FLAME PH"]')?.naturalWidth > 0);
       assert(await contextMark.count() === 1, `${width}px ${route}: FLAME PH identity context missing`);
       assert(await contextMark.evaluate(image => image.naturalWidth > 0), `${width}px ${route}: FLAME PH identity logo did not load`);
       assert(await page.locator('.site-header .nd-header-brand img[alt="NegosyoDepot.com"]').count() === 1, `${width}px ${route}: shared header logo missing`);

@@ -1,5 +1,5 @@
 import { spawn, spawnSync } from "node:child_process";
-import { createHmac, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 
@@ -21,7 +21,7 @@ try {
   if (user.error) throw user.error;
   await admin.from("ecosystem_identity_links").insert({ user_id: user.data.user.id, issuer: "flameph", subject, verified_email: email, display_name: "Synthetic Upload Tester", source_version: "security-gate" });
   const nextBin = import.meta.resolve("next/dist/bin/next").replace(/^file:\/\//, "").replace(/^\/(.:\/)/, "$1");
-  server = spawn(process.execPath, [nextBin, "start", "--hostname", "127.0.0.1", "--port", String(port)], { cwd: process.cwd(), env: { ...process.env, ...env, NEXT_TELEMETRY_DISABLED: "1" }, stdio: "ignore" });
+  server = spawn(process.execPath, [nextBin, "start", "--hostname", "127.0.0.1", "--port", String(port)], { cwd: process.cwd(), env: { ...process.env, ...env, NEXT_TELEMETRY_DISABLED: "1", PILOT_ACCESS_MODE: "allowlist", PILOT_ALLOWED_SUBJECT_HASHES: createHash("sha256").update(subject).digest("hex") }, stdio: "ignore" });
   let ready = false;
   for (let attempt = 0; attempt < 100; attempt += 1) { try { if ((await fetch(origin)).status < 500) { ready = true; break; } } catch {} await new Promise(resolve => setTimeout(resolve, 300)); }
   if (!ready) throw new Error("Security upload test server did not start");

@@ -11,6 +11,7 @@ export async function GET(req: NextRequest) {
     ok: true,
     enabled: config.enabled,
     databaseConfigured: config.databaseConfigured,
+    pilotAccessMode: config.pilotAccessMode,
     signedIn,
     identityLinked: !!actor,
   });

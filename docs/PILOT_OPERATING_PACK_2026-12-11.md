@@ -1,0 +1,113 @@
+# Controlled pilot operating pack
+
+Prepared: 2026-12-11  
+Status: **proposed — manual approvals and account provisioning still required**  
+Launch boundary: controlled allowlist pilot only; nationwide launch prohibited
+
+This pack completes the decisions that engineering can responsibly propose. It does not invent a person's consent, create an email mailbox, or grant access to Vercel, Supabase, Namecheap, GitHub, or a third-party staging service.
+
+## Proposed pilot scope
+
+- Geography: **Quezon City, National Capital Region** (`city_or_municipality`). This is the default candidate because it is bounded, operationally legible, and consistent with the NCR city/municipality rollout model. The release record must still show the owner's manual approval.
+- Partner types: brand owner, fulfillment hub, logistics partner, and B2B provider.
+- Access: exact FLAME PH immutable subjects, stored only as SHA-256 allowlist hashes.
+- Records: synthetic records or records with express authorization attached to the restricted release record.
+- Payments: external-payment records only. NegosyoDepot does not process or hold funds in this pilot.
+- MarketplacePH remains authoritative for catalog publication, commercial price, and sellable inventory.
+
+## Minimum pilot roster
+
+Assign one real, reachable person to every row. One person may hold several roles only when the owner accepts the conflict and a backup is named.
+
+| Slot | Minimum count | Scope | Assignment state |
+| --- | ---: | --- | --- |
+| Release owner | 1 | Final scope and promotion decision | required |
+| Operations lead / incident commander | 1 | Daily pilot, queue ownership, incident command | required |
+| Security lead | 1 | Security exceptions, incident escalation, key rotation | required |
+| Privacy lead | 1 | consent, deletion, retention, data-subject requests | required |
+| Accounting reviewer | 1 | external payment records, fees, reconciliation | required |
+| Legal reviewer | 1 | terms, complaints, conduct, partner agreements | required |
+| Product owner | 1 | acceptance criteria and pilot outcomes | required |
+| Application reviewers | 2 | dual coverage for partner applications | required |
+| Support primary | 1 | first response during operating hours | required |
+| Support backup | 1 | absence and incident coverage | required |
+| Approved MSMEs | 3–10 | expressly authorized pilot participants | required |
+| Fulfillment hub | 1–2 | approved Quezon City service area | required |
+| Logistics partner | 1–2 | approved Quezon City lanes only | required |
+
+Raw subject IDs, phone numbers, and personal email addresses belong in the restricted release record, never in Git. Each participant must have an approval state, role, organization, geography, authorization basis, immutable FLAME subject hash, start date, and removal date.
+
+## Contact plan to provision
+
+Use role mailboxes so staff changes do not require code changes. These aliases are naming recommendations, not claims that the mailboxes already exist:
+
+- `pilot-support@negosyodepot.com` — primary support queue
+- `pilot-privacy@negosyodepot.com` — privacy and deletion requests
+- `pilot-security@negosyodepot.com` — vulnerability and incident escalation
+- `pilot-operations@negosyodepot.com` — operating queue and incident commander
+- `pilot-accounting@negosyodepot.com` — fee/payment-record reconciliation
+- `pilot-legal@negosyodepot.com` — legal and complaint escalation
+
+Before approval, verify that each mailbox exists, has at least two authorized recipients where appropriate, supports multi-factor authentication, and has an absence/escalation rule. Store the verified addresses and phone escalation path privately.
+
+## Proposed privacy and retention schedule
+
+This schedule is a conservative operating proposal and requires Privacy and Legal approval before use:
+
+| Data class | Proposed retention | Disposal / exception |
+| --- | ---: | --- |
+| Unsubmitted application drafts | 30 days after last activity | delete unless user resumes or legal hold applies |
+| Rejected/withdrawn application evidence | 90 days after final decision | delete objects and retain minimal audit fact |
+| Approved pilot application evidence | pilot term + 180 days | delete after offboarding unless law/contract requires longer |
+| Operational transaction records | 365 days after closure | retain longer only under approved accounting/legal basis |
+| External payment declarations | 365 days after closure | no card/bank credentials; legal/accounting hold may extend |
+| Security and access logs | 180 days | restrict access; incident hold may extend |
+| Audit events | 730 days | append-only; minimize metadata; incident/legal hold may extend |
+| Integration inbox/outbox payloads | 90 days after success | dead letters retained until resolved, then 90 days |
+| Backups | 35 days rolling | encrypted provider deletion; legal hold documented separately |
+
+Deletion must include primary rows, private storage objects, derived projections where appropriate, and scheduled backup expiry. Audit events retain only safe references and the fact of deletion.
+
+## Incident process
+
+1. Support records the time, reporter, affected role, safe correlation ID, and observed behavior—never passwords, tokens, or raw evidence.
+2. Operations assigns severity and becomes incident commander until the named commander accepts ownership.
+3. Security is paged immediately for unauthorized access, secret exposure, signature/replay failure, malware, or allowlist bypass.
+4. Privacy is paged for unauthorized personal-data access or loss; Legal determines notification obligations and timing.
+5. Disable fulfillment and integration workers, preserve logs/audit evidence, and roll back the immutable deployment when a production gate fails.
+6. Owner decides whether the pilot remains paused. Restart requires a new hybrid approval record tied to the corrected Git commit.
+
+Suggested severity targets: Sev 1 acknowledge in 15 minutes and contain in 60; Sev 2 acknowledge in 30 minutes and contain in 4 hours; Sev 3 acknowledge within one business day. The owner must approve actual coverage hours and escalation numbers.
+
+## Hybrid approval policy
+
+Automatic approvals may attest only to source-control cleanliness, tests, additive migrations, preview smoke checks, and backup/restore evidence for the exact candidate SHA. Owner, Security, Privacy, Operations, Accounting, Legal, and Product approvals are always manual, named, dated, and evidence-linked. A failed automatic control blocks promotion; a passing automatic control never substitutes for a human approval.
+
+## Credential provisioning matrix
+
+| Credential | Provisioning action | Storage | State |
+| --- | --- | --- | --- |
+| FLAME ↔ Negosyo SSO secret | generate 32+ random bytes and set identically in both projects | Vercel encrypted env | account access required |
+| FLAME ↔ Marketplace SSO secret | generate 32+ random bytes and set identically in both projects | Vercel encrypted env | account access required |
+| Integration signing secret | generate 32+ random bytes and set in MarketplacePH and NegosyoDepot | Vercel encrypted env | account access required |
+| Integration worker secrets | unique per application/environment | Vercel encrypted env | account access required |
+| Rate-limit salts | unique per application/environment | Vercel encrypted env | account access required |
+| Supabase URLs/public keys | obtain from each approved hosted project | Vercel env | hosted projects required |
+| Supabase service-role keys | obtain/rotate in each hosted project; server-only | Vercel encrypted env | hosted projects required |
+| Vercel/GitHub access | grant least-privilege deployment/review access | provider accounts | administrator required |
+| Namecheap access | keep with DNS owner; use only if DNS change is approved | provider account + MFA | DNS owner required |
+
+Never place real values in this document, Git, issues, screenshots, CI logs, or chat. After provisioning, record only secret names, owning system, rotation date, and verifier in the restricted release record.
+
+## Approval checklist
+
+- [ ] Owner approves Quezon City and the named roster.
+- [ ] Every MSME/partner provides express authorization and is allowlisted.
+- [ ] Support aliases and escalation phones are tested.
+- [ ] Privacy and Legal approve the retention schedule or replace it with an approved version.
+- [ ] Accounting approves external-payment and fee reconciliation procedures.
+- [ ] Security approves key custody, rotation, monitoring, and incident coverage.
+- [ ] Hosted staging credentials are provisioned without entering source control.
+- [ ] Automatic controls pass for the exact candidate Git SHA.
+- [ ] Production backup identifier and successful isolated restore evidence are attached.
+- [ ] Owner manually changes the release record to `approved` and authorizes the promotion window.

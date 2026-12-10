@@ -5,8 +5,9 @@ import { fulfillmentConfig } from "@/lib/fulfillment/config";
 import { fulfillmentActor, requestTooLarge, sameOriginWrite } from "@/lib/fulfillment/request";
 import { fulfillmentError, fulfillmentJson } from "@/lib/fulfillment/responses";
 import { text, uuidPattern } from "@/lib/fulfillment/brand-owner";
+import { evidenceTypes, validateEvidenceContent } from "@/lib/fulfillment/upload-validation";
+import { enforceRateLimit } from "@/lib/fulfillment/rate-limit";
 
-const allowedTypes = new Set(["application/pdf", "image/jpeg", "image/png", "image/webp"]);
 
 export async function GET(req: NextRequest) {
   if (!fulfillmentConfig().enabled) return fulfillmentError("fulfillment_disabled", 503);
@@ -34,14 +35,21 @@ export async function POST(req: NextRequest) {
   if (!fulfillmentConfig().enabled) return fulfillmentError("fulfillment_disabled", 503);
   const actor = await fulfillmentActor(req);
   if (!actor) return fulfillmentError("identity_link_required", 401);
+  try {
+    const limit = await enforceRateLimit(req, "evidence_upload", 10, 60, actor.subject);
+    if (!limit.allowed) return fulfillmentError("rate_limit_exceeded", 429, { retryAfter: limit.retryAfter });
+  } catch { return fulfillmentError("rate_limit_unavailable", 503); }
   let form: FormData; try { form = await req.formData(); } catch { return fulfillmentError("invalid_form_data", 400); }
   const applicationId = String(form.get("applicationId") ?? ""), evidenceType = text(form.get("evidenceType"), 80), file = form.get("file");
   if (!uuidPattern.test(applicationId) || !evidenceType || !(file instanceof File)) return fulfillmentError("invalid_evidence", 400);
-  if (!allowedTypes.has(file.type) || file.size < 1 || file.size > 10 * 1024 * 1024) return fulfillmentError("unsupported_evidence", 400);
+  if (!evidenceTypes.has(file.type) || file.size < 1 || file.size > 10 * 1024 * 1024) return fulfillmentError("unsupported_evidence", 400);
   const admin = fulfillmentAdmin();
   const { data: application } = await admin.from("fulfillment_applications").select("id,status").eq("id", applicationId).eq("created_by", actor.userId).eq("role", "hub_operator").in("status", ["draft", "more_information_required"]).maybeSingle();
   if (!application) return fulfillmentError("application_not_editable", 409);
-  const bytes = Buffer.from(await file.arrayBuffer()), safeName = file.name.replace(/[^A-Za-z0-9._-]/g, "-").slice(-120) || "evidence";
+  const bytes = Buffer.from(await file.arrayBuffer());
+  const validation = validateEvidenceContent(file, bytes);
+  if (!validation.ok) return fulfillmentError(validation.error, 415);
+  const safeName = file.name.replace(/[^A-Za-z0-9._-]/g, "-").slice(-120) || "evidence";
   const objectPath = `${actor.userId}/${applicationId}/${randomUUID()}-${safeName}`;
   const uploaded = await admin.storage.from("fulfillment-evidence").upload(objectPath, bytes, { contentType: file.type, upsert: false });
   if (uploaded.error) return fulfillmentError("evidence_upload_failed", 500);
