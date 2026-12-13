@@ -60,8 +60,6 @@ async function assigned(uid: string, id: string) {
 export async function GET(req: NextRequest) {
   const actor = await fulfillmentActor(req);
   if (!actor) return fulfillmentError("identity_link_required", 401);
-  const limited = await enforceMutationRateLimit(req, "b2b_mutation", actor.subject, 30, 60);
-  if (limited) return limited;
   const admin = fulfillmentAdmin(),
     organizations = await orgs(actor.userId);
   const [{ data: apps }, { data: profile }, { data: queue }] =
@@ -209,6 +207,8 @@ export async function POST(req: NextRequest) {
     return fulfillmentError("request_too_large", 413);
   const actor = await fulfillmentActor(req);
   if (!actor) return fulfillmentError("identity_link_required", 401);
+  const limited = await enforceMutationRateLimit(req, "b2b_mutation", actor.subject, 30, 60);
+  if (limited) return limited;
   let b: Record<string, unknown>;
   try {
     b = await req.json();

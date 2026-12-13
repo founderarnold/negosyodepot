@@ -33,7 +33,9 @@ try {
     "app/api/profile-sync/route.ts",
     "app/api/business-acquisitions/route.ts",
   ]) {
-    assert.match(readFileSync(route, "utf8"), /enforceMutationRateLimit/, `${route} must enforce shared mutation throttling`);
+    const source = readFileSync(route, "utf8");
+    const post = source.slice(source.indexOf("export async function POST"));
+    assert.match(post, /await enforceMutationRateLimit/, `${route} POST must enforce shared mutation throttling`);
   }
 } finally {
   if (before === undefined) delete process.env.INTEGRATION_EVENT_SIGNING_SECRET;

@@ -9,7 +9,7 @@ Production changes: none
 
 ## Decision
 
-**ENGINEERING REMEDIATION COMPLETE LOCALLY; PRODUCTION PROMOTION REMAINS BLOCKED BY EXTERNAL RELEASE INPUTS.** The five original High engineering findings now have source-controlled remediations and local evidence across NegosyoDepot, FLAME PH, and MarketplacePH. Production cannot be promoted until hosted credentials exist, the three exact candidate commits pass preview/staging checks, a provider backup is restored successfully, the real roster/allowlist and contacts are provisioned, and the seven named manual approvals are recorded.
+**PRODUCTION BLOCKED — ENGINEERING AND HOSTED VERIFICATION INCOMPLETE.** Earlier completion language overstated the evidence. Source-pattern tests do not prove end-to-end outage recovery, and a sequential reservation test does not prove simultaneous concurrency behavior. Review on 2026-12-14 also found mutation throttles in seven GET/read handlers; these have been moved to their POST handlers and require behavioral regression testing. The full cross-app outage matrix, scanning/quarantine integration, dependency advisory resolution, and hosted backup restore remain open. Production requires verified candidate commits, an approved roster and contacts, and named manual approvals.
 
 The approval model is hybrid: source-control, tests, database migrations, preview smoke, and backup/restore are automatic controls for the exact Git SHA; Owner, Security, Privacy, Operations, Accounting, Legal, and Product approvals remain named manual sign-offs. Automatic checks cannot manufacture or replace human consent.
 

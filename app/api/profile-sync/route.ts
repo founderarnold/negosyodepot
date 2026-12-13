@@ -10,8 +10,6 @@ import { retrieveAuthorizedFlameProfile } from "@/lib/profile-sync/provider";
 const compare = async (req: NextRequest) => {
   const actor = await fulfillmentActor(req);
   if (!actor) return fulfillmentError("sign_in_or_identity_link_required", 401);
-  const limited = await enforceMutationRateLimit(req, "profile_sync_mutation", actor.subject, 10, 300);
-  if (limited) return limited;
   const source = await retrieveAuthorizedFlameProfile(actor.session);
   if (!source.ok) return fulfillmentError(source.code, source.status);
   const admin = fulfillmentAdmin();
@@ -52,6 +50,8 @@ export async function POST(req: NextRequest) {
   if (requestTooLarge(req, 32 * 1024)) return fulfillmentError("request_too_large", 413);
   const actor = await fulfillmentActor(req);
   if (!actor) return fulfillmentError("sign_in_or_identity_link_required", 401);
+  const limited = await enforceMutationRateLimit(req, "profile_sync_mutation", actor.subject, 10, 300);
+  if (limited) return limited;
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return fulfillmentError("invalid_json", 400); }
   const admin = fulfillmentAdmin();

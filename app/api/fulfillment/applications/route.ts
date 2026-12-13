@@ -15,8 +15,6 @@ export async function GET(req: NextRequest) {
   if (!config.enabled) return fulfillmentError("fulfillment_disabled", 503);
   const actor = await fulfillmentActor(req);
   if (!actor) return fulfillmentError("identity_link_required", 401);
-  const limited = await enforceMutationRateLimit(req, "application_create", actor.subject, 8, 300);
-  if (limited) return limited;
 
   const { data, error } = await fulfillmentAdmin()
     .from("fulfillment_applications")
@@ -35,6 +33,8 @@ export async function POST(req: NextRequest) {
   if (!config.enabled) return fulfillmentError("fulfillment_disabled", 503);
   const actor = await fulfillmentActor(req);
   if (!actor) return fulfillmentError("identity_link_required", 401);
+  const limited = await enforceMutationRateLimit(req, "application_create", actor.subject, 8, 300);
+  if (limited) return limited;
 
   let body: { role?: unknown; idempotencyKey?: unknown; organizationId?: unknown };
   try {

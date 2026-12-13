@@ -33,8 +33,6 @@ export async function GET(req: NextRequest) {
   if (!fulfillmentConfig().enabled) return fulfillmentError("fulfillment_disabled", 503);
   const actor = await fulfillmentActor(req);
   if (!actor) return fulfillmentError("identity_link_required", 401);
-  const limited = await enforceMutationRateLimit(req, "hub_operator_mutation", actor.subject, 30, 60);
-  if (limited) return limited;
   const admin = fulfillmentAdmin();
   const organizations = await organizationsFor(actor.userId);
   const [{ data: applications }, { data: profile }, { data: assignments }] = await Promise.all([
@@ -106,6 +104,8 @@ export async function POST(req: NextRequest) {
   if (!fulfillmentConfig().enabled) return fulfillmentError("fulfillment_disabled", 503);
   const actor = await fulfillmentActor(req);
   if (!actor) return fulfillmentError("identity_link_required", 401);
+  const limited = await enforceMutationRateLimit(req, "hub_operator_mutation", actor.subject, 30, 60);
+  if (limited) return limited;
   let body: Record<string, unknown>; try { body = await req.json(); } catch { return fulfillmentError("invalid_json", 400); }
   const admin = fulfillmentAdmin();
 

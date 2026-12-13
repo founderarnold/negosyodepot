@@ -84,8 +84,6 @@ async function scopedApplication(userId: string, id: string) {
 export async function GET(req: NextRequest) {
   const actor = await fulfillmentActor(req);
   if (!actor) return fulfillmentError("identity_link_required", 401);
-  const limited = await enforceMutationRateLimit(req, "reviewer_mutation", actor.subject, 40, 60);
-  if (limited) return limited;
   const a = fulfillmentAdmin(),
     auth = await authority(actor.userId);
   if (!auth.reviewer) return fulfillmentError("reviewer_role_required", 403);
@@ -171,6 +169,8 @@ export async function POST(req: NextRequest) {
   if (!sameOriginWrite(req)) return fulfillmentError("invalid_origin", 403);
   const actor = await fulfillmentActor(req);
   if (!actor) return fulfillmentError("identity_link_required", 401);
+  const limited = await enforceMutationRateLimit(req, "reviewer_mutation", actor.subject, 40, 60);
+  if (limited) return limited;
   const body = (await req.json().catch(() => null)) as any;
   if (!body) return fulfillmentError("invalid_json", 400);
   const a = fulfillmentAdmin(),
