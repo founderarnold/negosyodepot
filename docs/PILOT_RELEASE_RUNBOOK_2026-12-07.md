@@ -3,13 +3,13 @@
 Date prepared: 2026-12-07  
 Engineering update: 2026-12-11  
 Production action taken: none  
-Current decision: **ENGINEERING CANDIDATE READY; PRODUCTION BLOCKED UNTIL HOSTED AND MANUAL GATES PASS**
+Current decision: **PRODUCTION BLOCKED; ENGINEERING, HOSTED, AND MANUAL GATES REMAIN OPEN**
 
 This runbook prepares Prompt 18 without treating preparation as approval. It does not authorize a nationwide release, a production migration, real partner data, payment processing, fund custody, DNS changes, or a manual production patch.
 
 ## Why the release is blocked
 
-`docs/SECURITY_RESILIENCE_RELEASE_GATE_2026-12-07.md` blocks production while High risks remain unresolved or unaccepted. The repository also has no completed owner-approved record for the pilot geography, partner scope, operating policy, named reviewers, support contacts, privacy/retention policy, incident process, or final release roster.
+`docs/SECURITY_RESILIENCE_RELEASE_GATE_2026-12-07.md` blocks production while High risks remain unresolved or unaccepted. The owner supplied the regional pilot boundary and role preferences, but the repository has no completed approval record for exact enabled cities/municipalities, named partner scope, operating policy, named reviewers, support contacts, privacy/retention policy, incident process, or final release roster.
 
 Do not proceed until both conditions are true:
 

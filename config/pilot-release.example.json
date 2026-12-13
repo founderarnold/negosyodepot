@@ -10,7 +10,7 @@
   "pilot": {
     "nationwide": false,
     "geographies": [
-      { "level": "city_or_municipality", "name": "Quezon City", "region": "National Capital Region", "approvalStatus": "proposed" }
+      { "level": "city_or_municipality", "name": "[exact owner-approved city or municipality]", "region": "[Metro Manila, CALABARZON, or Central Luzon]", "approvalStatus": "proposed" }
     ],
     "partnerTypes": ["brand_owner", "hub_operator", "logistics_partner", "b2b_provider"],
     "recordPolicy": "approved_msmes_and_authorized_or_synthetic_records_only",

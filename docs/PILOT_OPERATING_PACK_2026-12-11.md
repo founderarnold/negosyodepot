@@ -11,7 +11,7 @@ Launch boundary: controlled allowlist pilot only; nationwide launch prohibited
 - Application review roles: founder and super admin. Assign reachable named people and a backup before opening applications.
 - Support role: admin. Assign a named primary and backup, coverage hours, and an escalation contact.
 - Pilot decision roles supplied: founder, super admin, and admin. These role labels do not establish the separate named Accounting, Legal, Security, Privacy, Operations, and Product approvals required by the release gate.
-- Vercel and Supabase access: owner requested setup assistance; project/account access has not been verified.
+- Vercel and Supabase access: dashboard visibility was verified on 2026-12-14. Vercel lists all three web projects. One Supabase account holds the FLAME PH and MarketplacePH projects; a second holds `Negosyo Depot Web App Dev v1`, which the owner authorized resuming for inspection. This establishes access to inspect, not a provisioned or approved pilot backend.
 
 This pack completes the decisions that engineering can responsibly propose. It does not invent a person's consent, create an email mailbox, or grant access to Vercel, Supabase, Namecheap, GitHub, or a third-party staging service.
 
@@ -110,7 +110,7 @@ Never place real values in this document, Git, issues, screenshots, CI logs, or 
 
 ## Approval checklist
 
-- [ ] Owner approves Quezon City and the named roster.
+- [ ] Owner approves the exact enabled cities/municipalities within Metro Manila, CALABARZON, and Central Luzon, and the named roster.
 - [ ] Every MSME/partner provides express authorization and is allowlisted.
 - [ ] Support aliases and escalation phones are tested.
 - [ ] Privacy and Legal approve the retention schedule or replace it with an approved version.
