@@ -8,6 +8,7 @@ Launch boundary: controlled allowlist pilot only; nationwide launch prohibited
 
 - Proposed service area: Metro Manila, CALABARZON, and cities and municipalities in Central Luzon. Exact enabled locations and operating capacity still need to be listed before launch. Access remains invite-only by named participant and enabled location.
 - Eligible business categories: all types and industries. This is an eligibility rule, not approval of any specific business. Every participating MSME and partner still needs a named authorization record.
+- Invitation roster: **empty by owner instruction**. No MSME or partner may be invited, allowlisted, or enabled until the owner approves that invitation individually. The broad eligibility rule does not approve anyone.
 - Application review roles: founder and super admin. Assign reachable named people and a backup before opening applications.
 - Support role: admin. Assign a named primary and backup, coverage hours, and an escalation contact.
 - Pilot decision roles supplied: founder, super admin, and admin. These role labels do not establish the separate named Accounting, Legal, Security, Privacy, Operations, and Product approvals required by the release gate.
@@ -45,6 +46,8 @@ Assign one real, reachable person to every row. One person may hold several role
 | Logistics partner | 1–2 | exact approved pilot lanes only | required |
 
 Raw subject IDs, phone numbers, and personal email addresses belong in the restricted release record, never in Git. Each participant must have an approval state, role, organization, geography, authorization basis, immutable FLAME subject hash, start date, and removal date.
+
+Current approved participant count: **0**. Keep the allowlist empty until individual approvals are documented. The minimum counts above are launch targets, not permission to create placeholder or automatic invitations.
 
 ## Contact plan to provision
 

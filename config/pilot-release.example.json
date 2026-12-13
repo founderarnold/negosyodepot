@@ -15,7 +15,7 @@
     "partnerTypes": ["brand_owner", "hub_operator", "logistics_partner", "b2b_provider"],
     "recordPolicy": "approved_msmes_and_authorized_or_synthetic_records_only",
     "accessMode": "allowlist",
-    "approvedSubjectHashes": ["[generate locally; do not commit raw FLAME subject IDs]"]
+    "approvedSubjectHashes": []
   },
   "operatingPolicy": {
     "version": "[fill in]",
