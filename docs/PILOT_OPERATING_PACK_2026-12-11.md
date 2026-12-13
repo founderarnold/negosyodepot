@@ -4,11 +4,20 @@ Prepared: 2026-12-11
 Status: **proposed — manual approvals and account provisioning still required**  
 Launch boundary: controlled allowlist pilot only; nationwide launch prohibited
 
+## Owner inputs received 2026-12-14
+
+- Proposed service area: Metro Manila, CALABARZON, and cities and municipalities in Central Luzon. Exact enabled locations and operating capacity still need to be listed before launch. Access remains invite-only by named participant and enabled location.
+- Eligible business categories: all types and industries. This is an eligibility rule, not approval of any specific business. Every participating MSME and partner still needs a named authorization record.
+- Application review roles: founder and super admin. Assign reachable named people and a backup before opening applications.
+- Support role: admin. Assign a named primary and backup, coverage hours, and an escalation contact.
+- Pilot decision roles supplied: founder, super admin, and admin. These role labels do not establish the separate named Accounting, Legal, Security, Privacy, Operations, and Product approvals required by the release gate.
+- Vercel and Supabase access: owner requested setup assistance; project/account access has not been verified.
+
 This pack completes the decisions that engineering can responsibly propose. It does not invent a person's consent, create an email mailbox, or grant access to Vercel, Supabase, Namecheap, GitHub, or a third-party staging service.
 
 ## Proposed pilot scope
 
-- Geography: **Quezon City, National Capital Region** (`city_or_municipality`). This is the default candidate because it is bounded, operationally legible, and consistent with the NCR city/municipality rollout model. The release record must still show the owner's manual approval.
+- Geography: **Metro Manila, CALABARZON, and Central Luzon cities and municipalities**, per the 2026-12-14 owner input. Enable only the exact locations listed in the approved release record. The release record must show the owner's manual approval.
 - Partner types: brand owner, fulfillment hub, logistics partner, and B2B provider.
 - Access: exact FLAME PH immutable subjects, stored only as SHA-256 allowlist hashes.
 - Records: synthetic records or records with express authorization attached to the restricted release record.
@@ -32,8 +41,8 @@ Assign one real, reachable person to every row. One person may hold several role
 | Support primary | 1 | first response during operating hours | required |
 | Support backup | 1 | absence and incident coverage | required |
 | Approved MSMEs | 3–10 | expressly authorized pilot participants | required |
-| Fulfillment hub | 1–2 | approved Quezon City service area | required |
-| Logistics partner | 1–2 | approved Quezon City lanes only | required |
+| Fulfillment hub | 1–2 | exact approved pilot service areas | required |
+| Logistics partner | 1–2 | exact approved pilot lanes only | required |
 
 Raw subject IDs, phone numbers, and personal email addresses belong in the restricted release record, never in Git. Each participant must have an approval state, role, organization, geography, authorization basis, immutable FLAME subject hash, start date, and removal date.
 
