@@ -1,16 +1,16 @@
 import { createHmac } from "node:crypto";
 import { spawn } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const localEnv = Object.fromEntries(
-  readFileSync(".env.local", "utf8")
+  (!process.env.CI && existsSync(".env.local") ? readFileSync(".env.local", "utf8") : "")
     .split(/\r?\n/)
     .filter(line => /^[A-Za-z_][A-Za-z0-9_]*=/.test(line))
     .map(line => { const at = line.indexOf("="); return [line.slice(0, at), line.slice(at + 1)]; }),
 );
 Object.assign(process.env, localEnv);
-const secret = localEnv.SSO_SECRET_NEGOSYODEPOT || localEnv.SSO_SECRET;
-if (!secret || secret.length < 32) throw new Error("Local synthetic SSO secret is not configured");
+const secret = process.env.SSO_SECRET_NEGOSYODEPOT || process.env.SSO_SECRET;
+if (!secret || secret.length < 32) throw new Error("Synthetic SSO secret is not configured");
 
 const { backTo, checkState, nonceMatches, readSession, signSession, signSiteCall } = await import("../lib/sso.ts");
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
