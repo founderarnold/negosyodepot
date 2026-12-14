@@ -13,6 +13,11 @@ do $$ begin
   if has_function_privilege('authenticated','public.apply_marketplace_reservation_decision(uuid,text,text,bigint,text)','EXECUTE') then
     raise exception 'browser can self-approve a reservation';
   end if;
+  if has_table_privilege('authenticated','public.reservation_release_requests','SELECT')
+     or has_function_privilege('authenticated','public.queue_marketplace_reservation_release(uuid,text,uuid)','EXECUTE')
+     or has_function_privilege('authenticated','public.apply_marketplace_reservation_release(uuid,text,text,bigint)','EXECUTE') then
+    raise exception 'browser can inspect or alter reservation release';
+  end if;
 end $$;
 
 do $$ declare r record; begin
@@ -71,6 +76,55 @@ do $$ declare r record; begin
   if (select count(*) from public.inventory_reservation_status_history where reservation_id='ee111111-1111-4111-8111-111111111111') <> 1 then
     raise exception 'reservation decision history is not exactly once';
   end if;
+end $$;
+
+do $$ declare r record; queued integer; begin
+  if not public.queue_marketplace_reservation_release(
+    'ee111111-1111-4111-8111-111111111111','released','e1111111-1111-4111-8111-111111111111') then
+    raise exception 'release request was not queued';
+  end if;
+  if public.queue_marketplace_reservation_release(
+    'ee111111-1111-4111-8111-111111111111','released','e1111111-1111-4111-8111-111111111111') then
+    raise exception 'release request was queued twice';
+  end if;
+  if (select count(*) from public.integration_outbox where event_type='fulfillment.reservation.release_requested') <> 1 then
+    raise exception 'release outbox event is not exactly once';
+  end if;
+  begin
+    insert into public.fulfillment_allocations(transaction_id,reservation_id,sku_link_id,custody_location_id,quantity,status)
+    values('ed111111-1111-4111-8111-111111111111','ee111111-1111-4111-8111-111111111111',
+      'ec111111-1111-4111-8111-111111111111','e3111111-1111-4111-8111-111111111111',1,'planned');
+    raise exception 'allocation succeeded after release request';
+  exception when others then
+    if sqlerrm = 'allocation succeeded after release request' or sqlerrm <> 'reservation_release_pending' then raise; end if;
+  end;
+  select * into r from public.apply_marketplace_reservation_release(
+    'ee111111-1111-4111-8111-111111111111','marketplace-release-0001','released',8);
+  if r.reservation_status <> 'released' or r.duplicate then raise exception 'source release was not applied'; end if;
+  select * into r from public.apply_marketplace_reservation_release(
+    'ee111111-1111-4111-8111-111111111111','marketplace-release-0001','released',8);
+  if not r.duplicate or (select count(*) from public.inventory_reservation_status_history
+    where reservation_id='ee111111-1111-4111-8111-111111111111') <> 2 then
+    raise exception 'source release replay was not idempotent';
+  end if;
+
+  insert into public.inventory_reservations(id,transaction_id,sku_link_id,requested_by,quantity,
+    expected_inventory_version,price_snapshot_minor,price_version,expires_at,idempotency_key)
+  values('ef111111-1111-4111-8111-111111111111','ed111111-1111-4111-8111-111111111111',
+    'ec111111-1111-4111-8111-111111111111','e1111111-1111-4111-8111-111111111111',
+    1,9,10000,4,now()+interval '10 minutes','security-expiry-reservation');
+  perform * from public.apply_marketplace_reservation_decision(
+    'ef111111-1111-4111-8111-111111111111','marketplace-event-0002','accepted',9,'reserved');
+  update public.inventory_reservations set expires_at=now()-interval '1 second'
+    where id='ef111111-1111-4111-8111-111111111111';
+  select public.queue_due_marketplace_reservation_releases(50) into queued;
+  if queued <> 1 or (select reason from public.reservation_release_requests
+    where reservation_id='ef111111-1111-4111-8111-111111111111') <> 'expired' then
+    raise exception 'due expiry was not queued';
+  end if;
+  select * into r from public.apply_marketplace_reservation_release(
+    'ef111111-1111-4111-8111-111111111111','marketplace-expired-0001','expired',10);
+  if r.reservation_status <> 'expired' or r.duplicate then raise exception 'source expiry was not applied'; end if;
 end $$;
 
 rollback;

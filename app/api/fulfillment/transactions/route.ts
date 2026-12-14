@@ -747,6 +747,18 @@ export async function POST(req: NextRequest) {
       decision: body.decision === "rejected" ? "rejected" : "accepted",
     });
   }
+  if (action === "requestReservationRelease") {
+    const gate = await designGate();
+    if (!gate.approved) return fulfillmentError("design_approval_required", 428, { missing: gate.missing });
+    if (!(await isOperations(actor.userId))) return fulfillmentError("operations_assignment_required", 403);
+    const reservationId = String(body.reservationId ?? "");
+    if (!uuidPattern.test(reservationId)) return fulfillmentError("invalid_reservation", 400);
+    const release = await admin.rpc("queue_marketplace_reservation_release", {
+      target_reservation: reservationId, release_reason: "released", actor_user: actor.userId,
+    });
+    if (release.error) return fulfillmentError(release.error.message.slice(0, 120), 409);
+    return done({ reservationId, status: "release_requested", queued: release.data === true });
+  }
   if (action === "acceptReservation") {
     // MarketplacePH is authoritative for sellable stock. A browser or an
     // operations user must never self-approve a reservation: only the signed,

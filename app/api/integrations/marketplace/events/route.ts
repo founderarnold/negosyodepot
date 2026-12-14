@@ -31,10 +31,24 @@ export async function POST(req: NextRequest) {
     aggregate_type: event.type.startsWith("marketplace.catalog") ? "catalog_listing" : "inventory_reservation",
     aggregate_id: aggregateId, aggregate_version: aggregateVersion, payload_sha256: payloadHash, status: "processing",
   }).select("id").single();
+  let inboxId: string;
   if (inserted.error) {
-    if (inserted.error.code === "23505") return fulfillmentJson({ ok: true, confirmed: true, duplicate: true });
+    if (inserted.error.code === "23505") {
+      const existing = await admin.from("integration_inbox").select("id,status,payload_sha256")
+        .eq("source_system", "marketplaceph").eq("source_event_id", eventId).maybeSingle();
+      if (existing.error || !existing.data) return fulfillmentError("inbox_unavailable", 503);
+      if (existing.data.payload_sha256 !== payloadHash) return fulfillmentError("event_id_payload_conflict", 409);
+      if (existing.data.status === "succeeded") return fulfillmentJson({ ok: true, confirmed: true, duplicate: true });
+      if (existing.data.status !== "failed") return fulfillmentError("event_processing", 503);
+      const claimed = await admin.from("integration_inbox").update({ status: "processing", last_error_code: null })
+        .eq("id", existing.data.id).eq("status", "failed").select("id").maybeSingle();
+      if (claimed.error || !claimed.data) return fulfillmentError("event_processing", 503);
+      inboxId = claimed.data.id;
+    } else {
     return fulfillmentError("inbox_unavailable", 503);
-  }
+    }
+  } else if (inserted.data) inboxId = inserted.data.id;
+  else return fulfillmentError("inbox_unavailable", 503);
 
   try {
     if (event.type === "marketplace.reservation.accepted" || event.type === "marketplace.reservation.rejected") {
@@ -46,7 +60,20 @@ export async function POST(req: NextRequest) {
         source_inventory_version: version, response_code: safeText(event.data.responseCode, 80) || null,
       });
       if (error) throw new Error(error.message);
-      await admin.from("integration_inbox").update({ status: "succeeded", processed_at: new Date().toISOString() }).eq("id", inserted.data.id);
+      await admin.from("integration_inbox").update({ status: "succeeded", processed_at: new Date().toISOString() }).eq("id", inboxId);
+      return fulfillmentJson({ ok: true, confirmed: true, reservation: data?.[0] });
+    }
+
+    if (event.type === "marketplace.reservation.released" || event.type === "marketplace.reservation.expired") {
+      const version = positiveVersion(event.data.inventoryVersion);
+      if (!version) throw new Error("invalid_inventory_version");
+      const { data, error } = await admin.rpc("apply_marketplace_reservation_release", {
+        target_reservation: aggregateId, source_event_id: eventId,
+        release_reason: event.type.endsWith("expired") ? "expired" : "released",
+        source_inventory_version: version,
+      });
+      if (error) throw new Error(error.message);
+      await admin.from("integration_inbox").update({ status: "succeeded", processed_at: new Date().toISOString() }).eq("id", inboxId);
       return fulfillmentJson({ ok: true, confirmed: true, reservation: data?.[0] });
     }
 
@@ -80,13 +107,13 @@ export async function POST(req: NextRequest) {
         if (sku.error) throw new Error(sku.error.message);
       }
       await admin.from("marketplace_catalog_private").upsert({ projection_id: projection.data.id, source_payload_sha256: payloadHash, source_store_id: storeId, last_event_id: eventId, updated_at: now });
-      await admin.from("integration_inbox").update({ status: "succeeded", processed_at: now }).eq("id", inserted.data.id);
+      await admin.from("integration_inbox").update({ status: "succeeded", processed_at: now }).eq("id", inboxId);
       return fulfillmentJson({ ok: true, confirmed: true, projectionId: projection.data.id });
     }
     throw new Error("unsupported_event_type");
   } catch (error) {
     const code = error instanceof Error ? error.message.slice(0, 120) : "event_processing_failed";
-    await admin.from("integration_inbox").update({ status: "failed", last_error_code: code }).eq("id", inserted.data.id);
+    await admin.from("integration_inbox").update({ status: "failed", last_error_code: code }).eq("id", inboxId);
     return fulfillmentError(code, code.includes("stale") || code.includes("conflict") ? 409 : 422);
   }
 }

@@ -10,6 +10,8 @@ export async function POST(req: NextRequest) {
   const destination = process.env.MARKETPLACE_FULFILLMENT_EVENTS_URL;
   if (!destination) return fulfillmentError("marketplace_destination_not_configured", 503);
   const admin = fulfillmentAdmin(), now = new Date().toISOString();
+  const due = await admin.rpc("queue_due_marketplace_reservation_releases", { maximum_rows: 50 });
+  if (due.error) return fulfillmentError("reservation_expiry_queue_unavailable", 503);
   const selected = await admin.from("integration_outbox").select("*").in("status", ["pending", "failed"]).lte("next_attempt_at", now).order("created_at").limit(25);
   if (selected.error) return fulfillmentError("outbox_unavailable", 503);
   let succeeded = 0, failed = 0;
@@ -32,7 +34,7 @@ export async function POST(req: NextRequest) {
       failed++;
     }
   }
-  return fulfillmentJson({ ok: true, confirmed: true, processed: succeeded + failed, succeeded, failed });
+  return fulfillmentJson({ ok: true, confirmed: true, expiredQueued: due.data ?? 0, processed: succeeded + failed, succeeded, failed });
 }
 
 export const dynamic = "force-dynamic";
