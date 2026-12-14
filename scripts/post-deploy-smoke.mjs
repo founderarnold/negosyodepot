@@ -12,6 +12,10 @@ if (base.protocol !== "https:" && !allowHttp) {
   process.exit(1);
 }
 const origin = base.origin;
+const approvedHandoffHost = (host) => host === "flameph.org" || host.endsWith(".flameph.org");
+const redirectHost = (response) => {
+  try { return new URL(response.headers.get("location"), origin).hostname; } catch { return null; }
+};
 const results = [];
 let failed = false;
 const record = (name, ok, detail) => { results.push({ name, ok, detail }); failed ||= !ok; };
@@ -37,7 +41,12 @@ if (root) {
 
 for (const path of ["/fulfillmentbymsmes", "/transactions", "/fulfillment-admin", "/buy-business", "/sell-business", "/pasalo-business"]) {
   const response = await request(path);
-  if (response) record(`route ${path}`, response.status >= 200 && response.status < 400, `HTTP ${response.status}`);
+  if (response) {
+    const host = redirectHost(response);
+    const reachable = response.status >= 200 && response.status < 300;
+    const approvedRedirect = response.status >= 300 && response.status < 400 && (host === base.hostname || (host && approvedHandoffHost(host)));
+    record(`route ${path}`, reachable || approvedRedirect, `HTTP ${response.status}${host ? ` → ${host}` : ""}`);
+  }
 }
 
 const status = await request("/api/fulfillment/status");
@@ -54,7 +63,7 @@ const signIn = await request("/auth/flame/start?mode=login&next=%2F%23%2Ffulfill
 if (signIn) {
   const location = signIn.headers.get("location") ?? "";
   let safe = false;
-  try { safe = new URL(location, origin).hostname.endsWith("flameph.org"); } catch {}
+  try { safe = approvedHandoffHost(new URL(location, origin).hostname); } catch {}
   record("FLAME PH sign-in handoff", signIn.status >= 300 && signIn.status < 400 && safe, location ? "approved host" : "missing redirect");
 }
 
