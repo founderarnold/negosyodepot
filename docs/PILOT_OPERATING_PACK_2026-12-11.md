@@ -12,6 +12,8 @@ Launch boundary: controlled allowlist pilot only; nationwide launch prohibited
 - Application review roles: founder and super admin. Assign reachable named people and a backup before opening applications.
 - Support role: admin. Assign a named primary and backup, coverage hours, and an escalation contact.
 - Pilot decision roles supplied: founder, super admin, and admin. These role labels do not establish the separate named Accounting, Legal, Security, Privacy, Operations, and Product approvals required by the release gate.
+- Named roles supplied later: **Mark Tomon is the admin**; **founder Arnold is the designated owner approval signer**. This records assignments, not a signed approval. The super admin, incident contact, support backup, and Accounting/Legal/Security/Privacy reviewers still need names and reachable contact methods.
+- Retention choice supplied later: **90 days**. Treat this as the proposed maximum for ordinary pilot records, subject to Privacy, Legal, and Accounting review for mandatory longer retention or documented holds.
 - Vercel and Supabase access: dashboard visibility was verified on 2026-12-14. Vercel lists all three web projects. One Supabase account holds the FLAME PH and MarketplacePH projects; a second holds `Negosyo Depot Web App Dev v1`, which the owner authorized resuming for inspection. This establishes access to inspect, not a provisioned or approved pilot backend.
 
 This pack completes the decisions that engineering can responsibly propose. It does not invent a person's consent, create an email mailbox, or grant access to Vercel, Supabase, Namecheap, GitHub, or a third-party staging service.
@@ -64,17 +66,17 @@ Before approval, verify that each mailbox exists, has at least two authorized re
 
 ## Proposed privacy and retention schedule
 
-This schedule is a conservative operating proposal and requires Privacy and Legal approval before use:
+The owner proposed a 90-day maximum for ordinary pilot records. This schedule requires Privacy, Legal, and Accounting approval before use; a documented legal or accounting obligation may require a longer period:
 
 | Data class | Proposed retention | Disposal / exception |
 | --- | ---: | --- |
 | Unsubmitted application drafts | 30 days after last activity | delete unless user resumes or legal hold applies |
 | Rejected/withdrawn application evidence | 90 days after final decision | delete objects and retain minimal audit fact |
-| Approved pilot application evidence | pilot term + 180 days | delete after offboarding unless law/contract requires longer |
-| Operational transaction records | 365 days after closure | retain longer only under approved accounting/legal basis |
-| External payment declarations | 365 days after closure | no card/bank credentials; legal/accounting hold may extend |
-| Security and access logs | 180 days | restrict access; incident hold may extend |
-| Audit events | 730 days | append-only; minimize metadata; incident/legal hold may extend |
+| Approved pilot application evidence | 90 days after offboarding | delete unless law/contract requires longer |
+| Operational transaction records | 90 days after closure | extend only under documented accounting/legal basis |
+| External payment declarations | 90 days after closure | no card/bank credentials; accounting/legal hold may extend |
+| Security and access logs | 90 days | restrict access; incident hold may extend |
+| Audit events | 90 days | append-only; minimize metadata; incident/legal hold may extend |
 | Integration inbox/outbox payloads | 90 days after success | dead letters retained until resolved, then 90 days |
 | Backups | 35 days rolling | encrypted provider deletion; legal hold documented separately |
 

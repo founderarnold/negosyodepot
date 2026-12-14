@@ -36,7 +36,7 @@
     "document": "[fill in approved document location]",
     "approvedBy": "[fill in]",
     "approvedAt": "[fill in ISO date]",
-    "retentionDays": 0
+    "retentionDays": 90
   },
   "incidentProcess": {
     "version": "[fill in]",
