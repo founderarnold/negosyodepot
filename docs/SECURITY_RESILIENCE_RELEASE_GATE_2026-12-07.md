@@ -11,6 +11,8 @@ Production changes: none
 
 Hosted NegosyoDepot baseline on 2026-12-17: the project dashboard reported Healthy, Free plan, no existing backup, no migration history, and no linked repository. Its backup page states that project backups are unavailable on Free. A read-only SQL query returned 0 auth users, 0 storage objects, 0 public base tables, and no migration-history table. These counts do not substitute for a restorable provider or CLI backup. The current exact pilot SHAs have successful Vercel build statuses, but unauthenticated HTTP requests to all three branch preview home URLs return 302 to Vercel SSO; automated route, role, and cross-app smoke checks have not passed.
 
+Follow-up connection check on 2026-12-17: the signed-in dashboard's Direct connection panel shows the database URI with `[YOUR-DATABASE-PASSWORD]` as a placeholder and offers a password reset. Dashboard sign-in alone does not provide the existing database password. No reset was attempted. A manual full export and isolated restore remain blocked until an authorized operator supplies the existing password through a private local prompt or performs the export and restore, with the resulting backup verified. The dashboard query above was read-only; no production, database, or DNS setting was changed.
+
 FLAME PH pilot branch `7346d1c` was merged with 2026-12-17 `origin/main` and its additive fulfillment index migration was renumbered to `0054`, after main's `0052` and `0053`. Typecheck and lint passed (one existing warning); the full local suite passed 601 tests, skipped 4, failed 0; the production build completed. This updates source and build evidence only. Hosted preview, cross-app outage, role, backup/restore, and release approval checks remain open.
 
 ## Decision
