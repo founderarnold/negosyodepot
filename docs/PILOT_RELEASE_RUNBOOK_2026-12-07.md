@@ -5,7 +5,7 @@ Engineering update: 2026-12-11
 Production action taken: none  
 Current decision: **PRODUCTION BLOCKED; ENGINEERING, HOSTED, AND MANUAL GATES REMAIN OPEN**
 
-2026-12-17 update: the owner authorized continuing a controlled pilot release and selected `Negosyo Depot Web App Dev v1` for synthetic staging checks. Named role assignments are in the operating pack. The target Supabase organization is not accessible from the current browser/CLI account, so a hosted backup and restore rehearsal has not begun. The owner go-ahead does not waive the separate reviewer signoffs, exact candidate checks, or empty invitation roster.
+2026-12-17 update: the owner authorized continuing a controlled pilot release and selected `Negosyo Depot Web App Dev v1` for synthetic staging checks. Named role assignments are in the operating pack. A signed-in Chrome account reaches that project; its Free plan backup page says project backups are unavailable, and the project has no existing backup. Read-only SQL counted zero auth users, storage objects, public tables, and migration-history tables. The current local CLI account cannot reach that organization. A restorable backup and restore rehearsal have not begun. The owner go-ahead does not waive separate reviewer signoffs, exact candidate checks, or the empty invitation roster.
 
 This runbook prepares Prompt 18 without treating preparation as approval. It does not authorize a nationwide release, a production migration, real partner data, payment processing, fund custody, DNS changes, or a manual production patch.
 
