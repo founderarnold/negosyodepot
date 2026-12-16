@@ -7,6 +7,10 @@ Branch: `codex/social-home-sso-audit`
 Test environment: isolated local Supabase project `negosyodepot-phase1`, synthetic identities and records only  
 Production changes: none
 
+2026-12-17 owner update: Arnold was assigned founder/super admin and Accounting/Legal reviewer; Angelo was assigned backup support and Security/Privacy reviewer; Mark Tomon was assigned incident contact in addition to admin. The owner instructed continuation and approval of a controlled pilot release and authorized `Negosyo Depot Web App Dev v1` for synthetic testing. These are role assignments and a conditional owner go-ahead, not separate reviewer signoffs or proof of a passing release gate. The current GitHub browser and Supabase CLI sessions access only the FLAME PH/MarketplacePH organization; Supabase reports no access to the NegosyoDepot project organization. No hosted backup, restore, migration, or production promotion was performed.
+
+FLAME PH pilot branch `7346d1c` was merged with 2026-12-17 `origin/main` and its additive fulfillment index migration was renumbered to `0054`, after main's `0052` and `0053`. Typecheck and lint passed (one existing warning); the full local suite passed 601 tests, skipped 4, failed 0; the production build completed. This updates source and build evidence only. Hosted preview, cross-app outage, role, backup/restore, and release approval checks remain open.
+
 ## Decision
 
 **PRODUCTION BLOCKED — HOSTED VERIFICATION AND HUMAN APPROVALS INCOMPLETE.** Earlier completion language overstated the evidence. Source-pattern tests do not prove end-to-end outage recovery. The FLAME PH branch now passes its full local suite; both inventory applications now have a tested source-side release/expiry path, including one isolated concurrent restore test. The hosted cross-app outage matrix, worker scheduling/monitoring, scanning/quarantine integration, dependency advisory resolution, and hosted backup restore remain open. Production requires exact-SHA hosted checks, an approved roster and contacts, and named manual approvals.
