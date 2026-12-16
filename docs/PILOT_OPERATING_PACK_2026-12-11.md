@@ -1,7 +1,7 @@
 # Controlled pilot operating pack
 
 Prepared: 2026-12-11  
-Status: **owner go-ahead received — separate signoffs and hosted checks still required**  
+Status: **owner go-ahead received — separate signoffs and hosted checks still required**
 Launch boundary: controlled allowlist pilot only; nationwide launch prohibited
 
 ## Owner inputs received 2026-12-14
