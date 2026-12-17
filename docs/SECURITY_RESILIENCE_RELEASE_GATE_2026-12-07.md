@@ -17,6 +17,8 @@ Exact NegosyoDepot preview check on 2026-12-17: GitHub reported 3/3 PR checks su
 
 FLAME PH main advanced by four commits later on 2026-12-17. The pilot branch merged them without conflict at `bd918c2`, then passed the full local suite (607 passed, 4 skipped, 0 failed), typecheck, lint (one warning), and production build. The branch was pushed clean for review. These are local checks; the refreshed exact-SHA Vercel preview and hosted cross-app tests still need verification.
 
+2026-12-18 release request: the owner asked to make all three apps live, but confirmed that the existing NegosyoDepot database password is unknown and Arnold's Accounting/Legal and Angelo's Security/Privacy reviews remain pending. No signoff was inferred from the request. FLAME PH main added Community Reach migration `0054`; the pilot branch merged current main, renumbered its additive fulfillment index migration to `0055`, and normalized newline reads in the new community tests for Windows. At `1b1e782`, the full local suite passed 620 tests, skipped 4, failed 0; typecheck, lint (one warning), and production build passed. The branch was pushed clean. Hosted backup/restore, protected pilot configuration, exact-SHA preview and role/outage checks, and separate reviews remain release blockers.
+
 FLAME PH pilot branch `7346d1c` was merged with 2026-12-17 `origin/main` and its additive fulfillment index migration was renumbered to `0054`, after main's `0052` and `0053`. Typecheck and lint passed (one existing warning); the full local suite passed 601 tests, skipped 4, failed 0; the production build completed. This updates source and build evidence only. Hosted preview, cross-app outage, role, backup/restore, and release approval checks remain open.
 
 ## Decision
