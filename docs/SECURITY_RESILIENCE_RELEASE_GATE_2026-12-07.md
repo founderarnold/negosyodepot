@@ -15,6 +15,8 @@ Follow-up connection check on 2026-12-17: the signed-in dashboard's Direct conne
 
 Exact NegosyoDepot preview check on 2026-12-17: GitHub reported 3/3 PR checks successful and Vercel marked deployment `8E3yR9dXQMdQ7GwbrdAW1F4oWJVi` Ready for commit `9853446`. The signed-in browser opened its immutable preview home and fulfillment overview. The overview explicitly said applications, accreditation, stock movement, and payments are not yet active. `/api/fulfillment/status` returned `{"ok":true,"enabled":false,"databaseConfigured":false,"pilotAccessMode":"disabled","signedIn":false,"identityLinked":false}`. This confirms the candidate is intentionally off and not connected to hosted data. A browser-visible route pass or a successful build must not be counted as a functional pilot smoke pass. No access flag or hosted setting was changed.
 
+FLAME PH main advanced by four commits later on 2026-12-17. The pilot branch merged them without conflict at `bd918c2`, then passed the full local suite (607 passed, 4 skipped, 0 failed), typecheck, lint (one warning), and production build. The branch was pushed clean for review. These are local checks; the refreshed exact-SHA Vercel preview and hosted cross-app tests still need verification.
+
 FLAME PH pilot branch `7346d1c` was merged with 2026-12-17 `origin/main` and its additive fulfillment index migration was renumbered to `0054`, after main's `0052` and `0053`. Typecheck and lint passed (one existing warning); the full local suite passed 601 tests, skipped 4, failed 0; the production build completed. This updates source and build evidence only. Hosted preview, cross-app outage, role, backup/restore, and release approval checks remain open.
 
 ## Decision
