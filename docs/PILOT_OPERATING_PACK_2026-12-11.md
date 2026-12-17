@@ -16,6 +16,8 @@ Launch boundary: controlled allowlist pilot only; nationwide launch prohibited
 - On 2026-12-17, the owner instructed the team to approve the controlled release and continue its backup, preview, and safety checks. This is recorded as owner intent to proceed through the gates; it is not evidence that Accounting, Legal, Security, Privacy, or the exact deployment passed their separate checks.
 - Retention choice supplied later: **90 days**. Treat this as the proposed maximum for ordinary pilot records, subject to Privacy, Legal, and Accounting review for mandatory longer retention or documented holds.
 - Vercel and Supabase access: dashboard visibility was verified on 2026-12-14. Vercel lists all three web projects. One Supabase account holds the FLAME PH and MarketplacePH projects; a second holds `Negosyo Depot Web App Dev v1`. The owner authorized that second project for synthetic pilot testing on 2026-12-17. The signed-in Chrome account now reaches the second project, while the in-app browser and local Supabase CLI still use a different account. The project remains unconnected to Vercel and has no verified hosted backup or restore. A read-only SQL query on 2026-12-17 counted zero auth users, storage objects, public base tables, and migration-history tables.
+- On 2026-12-18, a manual three-file database export of the approved synthetic-test project was saved locally and checksum verified. A fresh local practice restore of its empty schema/data passed after omitting one platform-managed role-setting line in a scratch copy. This is not a verified production backup or full hosted recovery. The project remains unconnected to Vercel and has no pilot schema.
+- The owner later confirmed that Arnold approved Accounting and Legal and Angelo approved Security and Privacy for this exact pilot release. These are owner-reported approvals; no separate reviewer attestations or PR reviews have been received. Final promotion still requires passing hosted checks and a release record tied to the exact deployed commits.
 
 This pack completes the decisions that engineering can responsibly propose. It does not invent a person's consent, create an email mailbox, or grant access to Vercel, Supabase, Namecheap, GitHub, or a third-party staging service.
 
@@ -25,8 +27,8 @@ This pack completes the decisions that engineering can responsibly propose. It d
 | --- | --- | --- |
 | Founder, super admin, owner release decision | Arnold | Owner instructed continuation and approval of a controlled release on 2026-12-17; final promotion remains conditional on release checks |
 | Admin, support primary, incident contact | Mark Tomon | Role assignment received; private contact route and coverage not verified |
-| Support backup, Security, Privacy reviewer | Angelo | Role assignment received; full name, private contact route, and separate Security/Privacy signoffs not verified |
-| Accounting and Legal reviewer | Arnold | Reviewer assignment received; separate Accounting/Legal signoffs not verified |
+| Support backup, Security, Privacy reviewer | Angelo | Owner reports Security and Privacy approved; full name, private contact route, and independent reviewer records not verified |
+| Accounting and Legal reviewer | Arnold | Owner reports Accounting and Legal approved; independent reviewer records not verified |
 | Operations and Product approver | Pending named assignment | No separate signoff recorded |
 
 The invitation roster is empty. Each future business invitation still requires individual owner approval. No role assignment in this table grants a production credential or constitutes a reviewer's signoff.
