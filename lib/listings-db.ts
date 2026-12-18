@@ -42,22 +42,39 @@ function headers(cfg: DbConfig, subject?: string): Record<string, string> | null
   return token ? { apikey: cfg.publishableKey, authorization: `Bearer ${token}` } : null;
 }
 
-/** Calls the project's data API as a visitor (no subject) or as the member. Returns null when not set up or on failure. */
-export async function dbRest<T>(cfg: DbConfig, path: string, init: { subject?: string; method?: string; body?: unknown; waitMs?: number } = {}): Promise<T | null> {
+export type DbResult<T> = { ok: boolean; status: number; data: T | null; error: string | null };
+
+/**
+ * Calls the project's data API as a visitor (no subject) or as the member, and says why a call failed: the database's
+ * own message (for example "Finish the disclosure card first: ...") so the page can show it in plain words.
+ * status 0 means not set up, or the project could not be reached.
+ */
+export async function dbCall<T>(cfg: DbConfig, path: string, init: { subject?: string; method?: string; body?: unknown; waitMs?: number; returnRows?: boolean } = {}): Promise<DbResult<T>> {
   const h = headers(cfg, init.subject);
-  if (!h || !path.startsWith("/")) return null;
+  if (!h || !path.startsWith("/")) return { ok: false, status: 0, data: null, error: "not_configured" };
   try {
     const r = await fetch(`${cfg.url}/rest/v1${path}`, {
       method: init.method ?? "GET",
-      headers: { ...h, "content-type": "application/json", accept: "application/json" },
+      headers: { ...h, "content-type": "application/json", accept: "application/json", ...(init.returnRows ? { prefer: "return=representation" } : {}) },
       body: init.body === undefined ? undefined : JSON.stringify(init.body),
       cache: "no-store",
       signal: AbortSignal.timeout(init.waitMs ?? 5000),
     });
-    return r.ok ? ((await r.json()) as T) : null;
+    const text = await r.text();
+    let json: unknown = null;
+    try { json = text ? JSON.parse(text) : null; } catch { json = null; }
+    if (r.ok) return { ok: true, status: r.status, data: json as T, error: null };
+    const message = json && typeof json === "object" && typeof (json as { message?: unknown }).message === "string" ? (json as { message: string }).message : `error_${r.status}`;
+    return { ok: false, status: r.status, data: null, error: message.slice(0, 300) };
   } catch {
-    return null;
+    return { ok: false, status: 0, data: null, error: "unreachable" };
   }
+}
+
+/** Calls the project's data API as a visitor (no subject) or as the member. Returns null when not set up or on failure. */
+export async function dbRest<T>(cfg: DbConfig, path: string, init: { subject?: string; method?: string; body?: unknown; waitMs?: number } = {}): Promise<T | null> {
+  const r = await dbCall<T>(cfg, path, init);
+  return r.ok ? r.data : null;
 }
 
 /** A signed link (10 minutes) to one listing photo. Storage only signs it if this visitor may see the listing. */

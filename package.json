@@ -11,11 +11,13 @@
     "test:bundles": "node tests/bundles.mjs",
     "test:routes": "node tests/public-routes.mjs",
     "test:mobile-quality": "node tests/mobile-quality.mjs",
-    "test": "node tests/bundles.mjs && node tests/public-routes.mjs && node tests/mobile-quality.mjs && node tests/journey.mjs && node tests/survey.mjs && node tests/listings-db-client.mjs && node tests/listings-db.mjs",
+    "test": "node tests/bundles.mjs && node tests/public-routes.mjs && node tests/mobile-quality.mjs && node tests/journey.mjs && node tests/survey.mjs && node tests/listings-db-client.mjs && node tests/franchise-lib.mjs && node tests/franchisor.mjs && node tests/listings-db.mjs",
     "test:journey": "node tests/journey.mjs",
     "test:survey": "node tests/survey.mjs",
     "test:listings-client": "node tests/listings-db-client.mjs",
-    "test:db": "node tests/listings-db.mjs"
+    "test:db": "node tests/listings-db.mjs",
+    "test:franchisor": "node tests/franchisor.mjs",
+    "test:franchise-lib": "node tests/franchise-lib.mjs"
   },
   "dependencies": {
     "next": "15.5.27",

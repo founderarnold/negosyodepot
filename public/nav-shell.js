@@ -51,7 +51,7 @@
   // Main menu. B2B Network now sits in "Sell or supply" instead of under More.
   const MENU_GROUPS = [
     { title: "Buy or start", links: [["Explore businesses", "#/explore"], ["Business finder", "#/find"], ["Compare", "#/compare"], ["Post a buying requirement", "#/looking-for"], ["Grow locally", "#/grow"]] },
-    { title: "Sell or supply", links: [["Post a listing", "#/post"], ["Sell my business", "#/sell-business"], ["B2B Network", "#/fulfillment/b2b"], ["Offer a service", "#/fulfillment/provider-register"], ["Scale globally", "#/scale"], ["Corporate partners", "#/partners"]] },
+    { title: "Sell or supply", links: [["Post a listing", "#/post"], ["List my franchise", "#/franchisor"], ["Franchise leads", "#/franchisor/leads"], ["Sell my business", "#/sell-business"], ["B2B Network", "#/fulfillment/b2b"], ["Offer a service", "#/fulfillment/provider-register"], ["Scale globally", "#/scale"], ["Corporate partners", "#/partners"]] },
     { title: "Fulfillment", links: [["Fulfillment by MSMEs", "#/fulfillment"], ["Find a provider", "#/fulfillment/providers"], ["Service pricing", "#/fulfillment/pricing"], ["Estimate order costs", "#/fulfillment/cost-estimator"]] },
     { title: "Funding", links: [["Funder Finder", "#/funder-finder"], ["Investors and funders", "#/investor-funder"]] },
     { title: "Resources", links: [["Resources", "#/resources"], ["FAQ", "#/faq"], ["Trust and safety", "#/trust"], ["Membership", "#/membership"], ["NegosyoDepot AI", "#/ai"], ["How the ecosystem connects", "#/ecosystem"], ["Add to Home Screen", "#/install"], ["Contact", "#/contact"]] },
@@ -76,7 +76,7 @@
     const path = route();
     if (path === "/") return "home";
     if (["/explore", "/find", "/compare"].includes(path) || path.startsWith("/opportunity/")) return "explore";
-    if (["/post", "/looking-for", "/sell-business", "/fulfillment/provider-register"].includes(path)) return "create";
+    if (["/post", "/looking-for", "/sell-business", "/fulfillment/provider-register"].includes(path) || path.startsWith("/franchisor")) return "create";
     if (["/dashboard", "/profile", "/login"].includes(path)) return "me";
     return null;
   };
