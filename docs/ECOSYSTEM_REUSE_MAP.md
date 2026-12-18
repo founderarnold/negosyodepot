@@ -148,8 +148,8 @@ Reasons:
 
 How to use PR #4: keep it open as a parts bin. When a step needs a part, bring that part to `main` in its own small PR (for example the route contract test first, then the security helpers, then the business-acquisition schema with FLAME PH inbox and records wired in). Each such PR is additive and keeps the fulfillment flags off.
 
-## 6. Open questions for the owner
+## 6. Owner decisions (2026-12-18)
 
-1. Phone tab bar: the goal says "same order and style as flameph.org (Home, Explore, Create +, Inbox, Me)". flameph.org today shows members NegosyoDepot, MarketplacePH, Create, Workspace, Home, and visitors Home, Explore, Join Free, Free Tools, Menu. Which should NegosyoDepot copy?
-2. FLAME PH APIs: may Steps 2-14 include small additive PRs in `flameph-web2` (member type, profile complete, accredited partner and points events in signed calls)? Without them, pre-selection, trust labels and points stay off.
-3. PR #4: confirm it stays a draft parts bin and is not merged as a whole.
+1. Base branch for Steps 2-14: `main`. PR #4 stays a draft parts bin; its parts are ported in small PRs.
+2. Phone tab bar: Home, Explore, Create +, Inbox, Me (the order in the goal), not the current flameph.org member bar.
+3. FLAME PH APIs: approved. Small additive PRs in `flameph-web2` may expose member type, profile complete, accredited partner and a signed points-event endpoint. The owner merges each one.
