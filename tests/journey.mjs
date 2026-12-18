@@ -17,7 +17,7 @@ const check = (ok, message) => { if (!ok) failures.push(message); };
   const J = sandbox.window.NDJourney;
   const ctx = (over = {}) => ({ saved: 0, compare: 0, requests: 0, pitch: false, hasName: false, hasOffering: false, ...over });
 
-  check(J.JOURNEYS.filter((j) => j.side === "buy").map((j) => j.label).join("|") === "Start my first business|Buy a franchise or package|Buy an existing business|Buy in bulk / find suppliers|Find an investor or funder", "rules: Buy or start choices");
+  check(J.JOURNEYS.filter((j) => j.side === "buy").map((j) => j.label).join("|") === "Start my first business|Buy a franchise or package|Buy an existing business|Buy in bulk / find suppliers|Find an investor or funder|Invest in or fund a business", "rules: Buy or start choices");
   check(J.JOURNEYS.filter((j) => j.side === "sell").map((j) => j.label).join("|") === "List my franchise|Sell or pasalo my business|Supply or manufacture|Offer professional services|Join Fulfillment by MSMEs", "rules: Sell or supply choices");
 
   const cases = [
@@ -30,6 +30,9 @@ const check = (ok, message) => { if (!ok) failures.push(message); };
     ["bulk", ctx({ requests: 1 }), "Connect", "#/fulfillment/providers"],
     ["funding", ctx(), "Discover", "#/funder-finder"],
     ["funding", ctx({ pitch: true }), "Connect", "#/investor-funder"],
+    ["franchise", ctx({ max: 50000 }), "Discover", "#/explore?cat=Franchise&max=50000"],
+    ["invest", ctx(), "Discover", "#/investor-funder"],
+    ["invest", ctx({ funderDraft: true }), "Qualify", "#/investor-funder"],
     ["franchisor", ctx(), "Discover", "#/profile"],
     ["franchisor", ctx({ hasName: true }), "Qualify", "#/post"],
     ["seller", ctx({ hasName: true }), "Qualify", "#/sell-business"],
@@ -42,7 +45,7 @@ const check = (ok, message) => { if (!ok) failures.push(message); };
     const s = J.decide(id, c);
     check(s.stage === stage && s.href === href && s.stageNumber === J.STAGES.indexOf(stage) + 1 && s.action, `rules: ${id} ${JSON.stringify(c)} gave ${s.stage} ${s.href}`);
   }
-  check(J.decide(null, ctx()).href === "#/" && J.decide("nope", ctx()).journey === null, "rules: no journey asks to choose one on Home");
+  check(J.decide(null, ctx()).href === "#/welcome" && J.decide("nope", ctx()).journey === null, "rules: no journey asks the welcome questions");
   // Every journey, in every context, ends with exactly one action on an existing route.
   for (const j of J.JOURNEYS) for (const c of [ctx(), ctx({ saved: 3, compare: 3, requests: 2, pitch: true, hasName: true, hasOffering: true })]) {
     const s = J.decide(j.id, c);
@@ -60,7 +63,7 @@ const check = (ok, message) => { if (!ok) failures.push(message); };
   sandbox.window.NegosyoDepotAuth = { signedIn: false, member: null };
   store.set("nd_member_profile_v1", JSON.stringify({ memberType: "Aspiring entrepreneur" }));
   check(J.suggestion().journey === "start" && J.suggestion().source === "profile", "rules: profile member type should suggest start");
-  check(J.SUGGEST.investor_funder.investor && !J.SUGGEST.investor_funder.journey && J.SUGGEST.business.side === "sell", "rules: investor and business types should not force a choice");
+  check(J.SUGGEST.investor_funder.journey === "invest" && !J.SUGGEST.business.journey && J.SUGGEST.business.side === "sell", "rules: investors get the invest choice; business owners pick for themselves");
 }
 
 // ---- Part 2: pages ----
@@ -95,7 +98,7 @@ try {
     check((await v.page.locator("#main h1").first().textContent()).trim() === "What do you want to do?", `${where}: Home does not ask the question first`);
     check(!(await v.page.locator(".nd-next:visible").count()), `${where}: visitor sees "Your next step"`);
     const shown = await visibleChoices(v.page);
-    check(phone ? shown.length === 5 && shown[0] === "start" : shown.length === 10, `${where}: ${shown.length} choices visible`);
+    check(phone ? shown.length === 6 && shown[0] === "start" : shown.length === 11, `${where}: ${shown.length} choices visible`);
     if (phone) {
       await v.page.locator('[data-nd-side="sell"]').click();
       const sell = await visibleChoices(v.page);
@@ -123,8 +126,8 @@ try {
     if (v.errors.length) failures.push(`${where}: ${v.errors.join(" | ")}`);
     await v.context.close();
 
-    // Signed in with a FLAME PH member type: the matching choice is suggested and its side is open.
-    const m = await open(width, "/", { member: { name: "Example Member", email: "member@example.com", memberType: "manufacturer_supplier", badge: null } });
+    // Signed in with a FLAME PH member type (welcome questions skipped): the matching choice is suggested and its side is open.
+    const m = await open(width, "/", { storage: { nd_member_profile_v1: JSON.stringify({ survey: { skippedAt: "2026-12-18T00:00:00Z" } }) }, member: { name: "Example Member", email: "member@example.com", memberType: "manufacturer_supplier", badge: null } });
     await m.page.waitForSelector(".nd-journey-choice.is-suggested");
     check(await m.page.locator(".nd-journey-choice.is-suggested").getAttribute("data-nd-journey") === "supplier", `${where}: manufacturer_supplier does not suggest "Supply or manufacture"`);
     check(await m.page.locator(".nd-journey-choice.is-suggested").isVisible(), `${where}: suggested choice is hidden`);

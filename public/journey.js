@@ -12,7 +12,10 @@
   // Each journey: its side, label, a short hint, and `step(ctx)` -> [stage, title, text, action, href].
   // Rules only go as far as the data this device has. Connect, Deal and Grow need inquiries and deal records,
   // which NegosyoDepot does not keep yet; those journeys stop at the last stage the data can show.
-  const shopRules = (browseHref, browseText) => (c) => {
+  // The survey's budget (if answered) narrows the browse links: "&max=" is Explore's price filter.
+  const withMax = (href, c) => (c.max && href.startsWith("#/explore") ? `${href}${href.includes("?") ? "&" : "?"}max=${c.max}` : href);
+  const shopRules = (browse, browseText) => (c) => {
+    const browseHref = withMax(browse, c);
     if (c.compare >= 2) return ["Qualify", "Compare your picks side by side", `You have ${c.compare} businesses in compare. Check costs, inclusions and support before you inquire.`, "Open compare", "#/compare"];
     if (c.saved + c.compare > 0) return ["Qualify", "Pick at least two to compare", "Comparing two or more options side by side shows the real differences in cost and support.", "Find one more to compare", browseHref];
     return ["Discover", browseText[0], browseText[1], browseText[2], browseHref];
@@ -34,6 +37,10 @@
       step: (c) => (c.pitch
         ? ["Connect", "Look for funders that fit", "Your pitch deck draft is saved. See which funding offers match your stage and sector.", "See funding offers", "#/investor-funder"]
         : ["Discover", "Learn what funders look for", "Funders ask about your numbers, traction and plan. The guide shows what to prepare.", "Open Funder Finder", "#/funder-finder"]) },
+    { id: "invest", side: "buy", label: "Invest in or fund a business", hint: "Publish your mandate and meet MSMEs that fit",
+      step: (c) => (c.funderDraft
+        ? ["Qualify", "Finish your funding offer", "Your offer draft is saved. Add your ticket size, sectors and requirements so MSMEs can see if they fit.", "Open my offer draft", "#/investor-funder"]
+        : ["Discover", "Publish what you fund", "Share your ticket range, sectors and what you need from a business. Get independent advice before you commit money.", "Start my funding offer", "#/investor-funder"]) },
     { id: "franchisor", side: "sell", label: "List my franchise", hint: "Show your package tiers to future partners",
       step: (c) => profileFirst("Tell people about your brand", "Buyers check who is behind a franchise first. Add your business name and what you offer.")(c)
         || ["Qualify", "Start your franchise listing", "List each package tier with its price, inclusions and the support you give.", "Post a listing", "#/post"] },
@@ -60,11 +67,11 @@
     manufacturer_supplier: { journey: "supplier" },
     professional_expert: { journey: "services" },
     business: { side: "sell" },
-    investor_funder: { side: "buy", investor: true },
+    investor_funder: { journey: "invest" },
     "Aspiring entrepreneur": { journey: "start" },
     "MSME owner": { side: "sell" },
     "Supplier or service provider": { journey: "supplier" },
-    "Investor or funder": { side: "buy", investor: true },
+    "Investor or funder": { journey: "invest" },
     "Fulfillment provider": { journey: "fulfillment" },
   };
 
@@ -85,7 +92,8 @@
     const list = (key) => { const v = readJson(key, []); return Array.isArray(v) ? v.length : 0; };
     return {
       saved: list("nd_saved"), compare: list("nd_compare"), requests: list("nd_looking_for"),
-      pitch: !!readJson("nd_pitch_deck_draft", null),
+      pitch: !!readJson("nd_pitch_deck_draft", null), funderDraft: !!readJson("nd_funder_offer_draft", null),
+      max: Number(p.survey?.budgetMax) > 0 ? Number(p.survey.budgetMax) : 0,
       hasName: filled(p.businessName) || filled(p.displayName), hasOffering: filled(p.offering),
     };
   };
@@ -93,7 +101,7 @@
   /** Pure: the next step for a journey id and a context. */
   const decide = (id, ctx) => {
     const j = byId[id];
-    if (!j) return { journey: null, stage: null, stageNumber: 0, title: "Choose what you want to do", text: "Pick one goal on Home and we will guide you one step at a time.", action: "Choose my goal", href: "#/" };
+    if (!j) return { journey: null, stage: null, stageNumber: 0, title: "Tell us what you want to do", text: "Answer a few quick questions, one at a time, and we will guide you step by step.", action: "Answer a few questions", href: "#/welcome" };
     const [stage, title, text, action, href] = j.step(ctx);
     return { journey: j, stage, stageNumber: STAGES.indexOf(stage) + 1, title, text, action, href };
   };
@@ -129,12 +137,11 @@
       const tag = isChosen ? `<span class="nd-journey-tag">Your current goal</span>` : isSuggested ? `<span class="nd-journey-tag nd-journey-tag-suggest">Suggested from ${why}</span>` : "";
       return `<li><a class="nd-journey-choice${isChosen ? " is-chosen" : ""}${isSuggested ? " is-suggested" : ""}" href="${decide(j.id, ctx).href}" data-nd-journey="${j.id}"${isChosen ? ' aria-current="true"' : ""}><span class="nd-journey-text"><strong>${esc(j.label)}</strong><small>${esc(j.hint)}</small>${tag}</span><span class="nd-journey-go" aria-hidden="true">›</span></a></li>`;
     };
-    const investorNote = hint?.investor ? `<p class="nd-journey-note">Investor or funder? <a href="#/investor-funder">Publish your mandate on Investors and funders</a>.</p>` : "";
     return `<section class="nd-journey" data-side="${side}" aria-labelledby="ndJourneyTitle"><div class="nd-journey-inner">`
       + `<p class="nd-journey-kicker">NegosyoDepot · part of FLAME PH</p><h1 id="ndJourneyTitle">What do you want to do?</h1>`
       + `<p class="nd-journey-lead">Pick one. We will guide you step by step, from first look to a finished deal.</p>`
       + `<div class="nd-journey-switch" role="group" aria-label="Choose a side">${SIDES.map(([id, label]) => `<button type="button" data-nd-side="${id}" aria-pressed="${id === side}" aria-controls="ndJourney-${id}">${label}</button>`).join("")}</div>`
-      + investorNote
+      + (chosen ? "" : `<p class="nd-journey-note">Not sure? <a href="#/welcome">Answer a few quick questions</a> and we will suggest where to start.</p>`)
       + `<div class="nd-journey-sides">${SIDES.map(([id, label]) => `<section class="nd-journey-side" id="ndJourney-${id}" data-side-panel="${id}" aria-labelledby="ndJourneyH-${id}"><h2 id="ndJourneyH-${id}">${label}</h2><ul>${JOURNEYS.filter((j) => j.side === id).map(choice).join("")}</ul></section>`).join("")}</div>`
       + `</div></section>`;
   };
