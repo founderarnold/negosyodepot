@@ -1,0 +1,42 @@
+/* Home question "What do you want to do?" and the journey parts of "Your next step". Loaded after nav-shell.css. */
+.nd-journey{padding:20px 12px 8px;background:linear-gradient(180deg,#eef8f0 0%,#fff 100%);border-bottom:1px solid var(--nd-line,#dbe4ea)}
+.nd-journey-inner{max-width:1080px;margin:0 auto}
+.nd-journey-kicker{margin:0 0 6px;color:var(--nd-green,#087a24);font:800 12px "DM Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.nd-journey h1{margin:0 0 6px;color:var(--nd-ink,#082a54);font:800 clamp(26px,7vw,40px)/1.12 Manrope,sans-serif;letter-spacing:-.02em}
+.nd-journey-lead{margin:0 0 14px;color:var(--nd-muted,#4f6274);font-size:16px;line-height:1.45;max-width:60ch}
+.nd-journey .nd-next-inline{margin:0 0 14px}
+.nd-journey-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 12px;padding:4px;border:1px solid var(--nd-line,#dbe4ea);border-radius:999px;background:#fff}
+.nd-journey-switch button{min-height:44px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:var(--nd-ink,#082a54);font:700 15px "DM Sans",sans-serif;cursor:pointer}
+.nd-journey-switch button[aria-pressed="true"]{background:var(--nd-green,#087a24);color:#fff}
+.nd-journey-switch button:focus-visible,.nd-journey-choice:focus-visible{outline:3px solid var(--nd-ink,#082a54);outline-offset:2px}
+.nd-journey-note{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid var(--nd-line,#dbe4ea);color:var(--nd-ink,#082a54)}
+.nd-journey-note a{color:var(--nd-green-dark,#06601c);font-weight:700}
+.nd-journey-side h2{margin:0 0 8px;color:var(--nd-ink,#082a54);font:800 18px Manrope,sans-serif}
+.nd-journey-side ul{display:grid;gap:8px;margin:0 0 12px;padding:0;list-style:none}
+.nd-journey-choice{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 14px;border:1px solid var(--nd-line,#dbe4ea);border-radius:16px;background:#fff;color:var(--nd-ink,#082a54);text-decoration:none;box-shadow:0 1px 2px rgba(8,42,84,.05)}
+.nd-journey-choice:hover{border-color:var(--nd-green,#087a24)}
+.nd-journey-choice.is-chosen,.nd-journey-choice.is-suggested{border:2px solid var(--nd-green,#087a24);background:#f2faf3}
+.nd-journey-text{display:grid;gap:2px;flex:1;min-width:0}
+.nd-journey-text strong{font:800 16px/1.25 Manrope,sans-serif}
+.nd-journey-text small{color:var(--nd-muted,#4f6274);font-size:14px;line-height:1.35}
+.nd-journey-tag{justify-self:start;margin-top:4px;padding:2px 10px;border-radius:999px;background:var(--nd-green,#087a24);color:#fff;font:700 12px "DM Sans",sans-serif}
+.nd-journey-tag-suggest{background:#e1f1e3;color:var(--nd-green-dark,#06601c)}
+.nd-journey-go{flex:none;color:var(--nd-green,#087a24);font:700 26px/1 sans-serif}
+/* Phone: one side at a time. */
+@media (max-width:599px){
+  .nd-journey[data-side="buy"] [data-side-panel="sell"],.nd-journey[data-side="sell"] [data-side-panel="buy"]{display:none}
+  .nd-journey-side h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+/* Foldable and up: both sides next to each other. */
+@media (min-width:600px){
+  .nd-journey{padding:28px 20px 12px}
+  .nd-journey-switch{display:none}
+  .nd-journey-sides{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+}
+
+/* "Your next step": journey name, stage and a five-part bar. */
+.nd-next .nd-next-journey{margin:4px 0 0;color:var(--nd-ink,#082a54);font-weight:700}
+.nd-next .nd-next-stage{margin:0 0 6px;color:var(--nd-muted,#4f6274);font-size:14px}
+.nd-next-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:0 0 10px;padding:0;list-style:none}
+.nd-next-bar li{height:6px;border-radius:999px;background:#d3e6d7}
+.nd-next-bar li.is-done{background:var(--nd-green,#087a24)}

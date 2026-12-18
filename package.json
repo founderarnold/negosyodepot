@@ -11,7 +11,8 @@
     "test:bundles": "node tests/bundles.mjs",
     "test:routes": "node tests/public-routes.mjs",
     "test:mobile-quality": "node tests/mobile-quality.mjs",
-    "test": "node tests/bundles.mjs && node tests/public-routes.mjs && node tests/mobile-quality.mjs"
+    "test": "node tests/bundles.mjs && node tests/public-routes.mjs && node tests/mobile-quality.mjs && node tests/journey.mjs",
+    "test:journey": "node tests/journey.mjs"
   },
   "dependencies": {
     "next": "15.5.27",

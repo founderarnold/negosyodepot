@@ -24,10 +24,15 @@ export const SESSION_CHECK_SECONDS = 300;
 // v2: sessions from before Phase 10A (30 days, no FLAME PH code) are no longer accepted, so members sign in again once.
 const SESSION_AUD = "negosyodepot-session-v2";
 
-export type Member = { email: string; name?: string };
+/** FLAME PH member types. flameph.org may add one to the sign-in answer; anything else is ignored. */
+export const MEMBER_TYPES = ["aspiring_entrepreneur", "business", "manufacturer_supplier", "professional_expert", "community_leader", "investor_funder"] as const;
+export type MemberType = (typeof MEMBER_TYPES)[number];
+export const memberTypeOf = (v: unknown): MemberType | undefined => (MEMBER_TYPES as readonly unknown[]).includes(v) ? (v as MemberType) : undefined;
+
+export type Member = { email: string; name?: string; memberType?: MemberType };
 /** `sub`: the member's private FLAME PH code for this site; `since`: sign-in time; `chk`: last check with flameph.org. */
 export type Session = Member & { sub: string; since: number; chk: number };
-type Claims = Member & { iss: string; aud: string; iat: number; exp: number; sub?: string; since?: number; chk?: number };
+type Claims = Omit<Member, "memberType"> & { iss: string; aud: string; iat: number; exp: number; sub?: string; since?: number; chk?: number; mt?: unknown };
 
 const strong = (s: string | undefined) => (s && s.length >= 32 ? s : null);
 const secret = () => strong(process.env.SSO_SECRET_NEGOSYODEPOT) ?? strong(process.env.SSO_SECRET);
@@ -59,14 +64,14 @@ export function signSession(m: Session, exp?: number): string | null {
   if (!key) return null;
   const now = Math.floor(Date.now() / 1000);
   const end = exp && exp > now ? Math.min(exp, now + SESSION_DAYS * 86400) : now + SESSION_DAYS * 86400;
-  const body = Buffer.from(JSON.stringify({ iss: SSO_CLIENT, aud: SESSION_AUD, email: m.email.toLowerCase(), name: m.name, sub: m.sub, since: m.since, chk: m.chk, iat: now, exp: end })).toString("base64url");
+  const body = Buffer.from(JSON.stringify({ iss: SSO_CLIENT, aud: SESSION_AUD, email: m.email.toLowerCase(), name: m.name, mt: m.memberType, sub: m.sub, since: m.since, chk: m.chk, iat: now, exp: end })).toString("base64url");
   return `v1.${body}.${mac(key, body).toString("base64url")}`;
 }
 
 export function readSession(value: string | undefined): (Session & { exp: number }) | null {
   const c = value ? verify(value, SSO_CLIENT, SESSION_AUD) : null;
   if (!c || typeof c.sub !== "string" || typeof c.since !== "number" || typeof c.chk !== "number") return null;
-  return { email: c.email, name: c.name, sub: c.sub, since: c.since, chk: c.chk, exp: c.exp };
+  return { email: c.email, name: c.name, memberType: memberTypeOf(c.mt), sub: c.sub, since: c.since, chk: c.chk, exp: c.exp };
 }
 
 export const randomToken = (bytes = 24) => randomBytes(bytes).toString("base64url");
