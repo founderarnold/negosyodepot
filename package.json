@@ -6,7 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:bundles": "node scripts/build-bundles.mjs",
+    "test:bundles": "node tests/bundles.mjs",
+    "test:routes": "node tests/public-routes.mjs",
+    "test:mobile-quality": "node tests/mobile-quality.mjs",
+    "test": "node tests/bundles.mjs && node tests/public-routes.mjs && node tests/mobile-quality.mjs"
   },
   "dependencies": {
     "next": "15.5.27",
@@ -15,6 +20,8 @@
     "server-only": "^0.0.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.1",
     "@types/node": "^20",
     "@types/react": "^19",
     "typescript": "^5"

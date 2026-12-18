@@ -6,6 +6,8 @@ NegosyoDepot.com, part of the FLAME PH MSME ecosystem with [flameph.org](https:/
 
 - **`public/`** is the website itself: the plain HTML, CSS and JavaScript app built with Codex (hash routes such as `/#/fulfillment`). It is served exactly as it was on ChatGPT Sites.
 - **`app/` and `lib/`** are a small Next.js layer that adds the FLAME PH shared login. NegosyoDepot has no database; the signed-in member is kept in a signed cookie.
+- **Bundles.** `public/index.html` loads one CSS file and one JS file per section (`public/bundles/site.css` and `site.js`), built from the source files in `public/` by `npm run build:bundles`. Edit the source files, then rebuild; `npm run test:bundles` fails if a bundle is out of date. The navigation (top bar, phone tab bar, tablet rail, desktop side menu) lives in `public/nav-shell.js` and `nav-shell.css`.
+- **Tests.** `npm test` runs the bundle check, `test:routes` (every hash route keeps the same heading as before, recorded in `tests/route-headings.json`) and `test:mobile-quality` (navigation at 320 to 1440 px; add `-- --screens` for screenshots). They need Chrome; set `CHROME_PATH` if Playwright cannot find it.
 - **`original-source/`** holds the older source copies Codex kept at the top of the folder, and **`docs/`** its planning notes. `database/` holds draft database tables that are not in use yet.
 - Commit `6beb401` is the code as it was last committed in the Codex folder; the commit after it adds Codex's later changes that were not committed there.
 
