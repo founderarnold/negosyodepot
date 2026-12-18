@@ -31,7 +31,7 @@ export async function GET(req: NextRequest) {
     // flameph.org unreachable: keep the session and try again on the next page.
   }
   const badge = session ? await badgeFor(session.sub).catch(() => null) : null;
-  const member = session ? { email: session.email, name: session.name, memberType: session.memberType ?? null, badge } : null;
+  const member = session ? { email: session.email, name: session.name, memberType: session.memberType ?? null, flame: session.flame ?? null, badge } : null;
   const check = enabled && !member && !ended && !req.cookies.has(CHECK_COOKIE) && req.nextUrl.hostname.endsWith("negosyodepot.com");
   const res = NextResponse.json({ enabled, signedIn: !!member, member, check }, { headers: { "Cache-Control": "no-store" } });
   if (ended) {

@@ -18,12 +18,18 @@ const check = (ok, message) => { if (!ok) failures.push(message); };
   vm.runInNewContext(readFileSync("public/survey.js", "utf8"), sandbox);
   const S = sandbox.window.NDSurvey;
   check(S, "flow: survey did not load");
-  const ids = (a, fr = null) => S.asked(a, fr).map((q) => q.id).join(",");
+  const ids = (a, k = {}) => S.asked(a, k).map((q) => q.id).join(",");
   check(ids({}) === "role,journey,funding,industry,region,timeline", `flow: first screen set is ${ids({})}`);
   check(ids({ role: "owner", journey: "bulk" }) === "role,journey,funding,size,industry,region,timeline", `flow: owner asks size: ${ids({ role: "owner", journey: "bulk" })}`);
   check(ids({ role: "start", journey: "franchise" }) === "role,journey,funding,industry,budget,region,timeline", "flow: buyer asks budget, not size");
   check(ids({ role: "investor", journey: "invest" }) === "role,journey,industry,budget,region,timeline", "flow: investor is not asked if they need funding");
-  check(ids({ role: "supplier" }, "supplier").startsWith("journey,"), "flow: a FLAME PH member type skips the role question");
+  check(ids({ role: "supplier" }, { role: "supplier" }).startsWith("journey,"), "flow: a FLAME PH member type skips the role question");
+  // FLAME PH welcome answers: industry and province are not asked again.
+  const k = S.knownFrom({ memberType: "business", flame: { industries: ["Space travel", "Tourism"], province: "Cebu", stage: "grow" } });
+  check(k.role === "owner" && k.industry === "Tourism" && k.region === "Visayas" && k.province === "Cebu", `flow: known from FLAME PH ${JSON.stringify(k)}`);
+  check(ids({ role: "owner", journey: "bulk" }, k) === "journey,funding,size,timeline", `flow: FLAME PH answers not skipped: ${ids({ role: "owner", journey: "bulk" }, k)}`);
+  check(S.regionOf("Metro Manila") === "NCR" && S.regionOf("Davao del Sur") === "Mindanao" && S.regionOf("Pampanga") === "Luzon" && S.regionOf("") === null, "flow: province to island group");
+  check(S.toProfile({}, {}, "x", { province: "Cebu" }).location === "Cebu" && S.toProfile({ location: "Mandaue" }, {}, "x", { province: "Cebu" }).location === "Mandaue", "flow: province fills an empty location only");
   check(S.FROM_FLAME.investor_funder === "investor" && S.FROM_FLAME.business === "owner" && !S.FROM_FLAME.community_leader, "flow: FLAME PH member types map to roles");
   const ownerGoals = S.QUESTIONS.find((q) => q.id === "journey").options({ role: "owner" }).map((o) => o[0]);
   check(["supplier", "bulk", "seller"].every((g) => ownerGoals.includes(g)), "flow: business owners are asked whether they sell, supply or buy in bulk");
@@ -108,12 +114,13 @@ try {
 
     // Signed-in member with a FLAME PH member type, nothing answered yet: Home sends them to the survey once,
     // the role question is skipped, and "Skip for now" goes back to Home without asking again.
-    const member = { name: "Example Member", email: "member@example.com", memberType: "investor_funder", badge: null };
+    const member = { name: "Example Member", email: "member@example.com", memberType: "investor_funder", flame: { industries: ["Tourism"], province: "Cebu", stage: "grow" }, badge: null };
     const m = await open(width, "/", { member });
     await m.page.waitForFunction(() => location.hash === "#/welcome");
     await m.page.waitForSelector(".nd-survey h1");
     check(await heading(m.page) === "What do you want to do first?", `${where}: FLAME PH member asked ${await heading(m.page)}`);
-    check(/From your FLAME PH profile: I invest in or fund businesses/.test(await m.page.locator(".nd-survey-note").textContent()), `${where}: FLAME PH answer not shown`);
+    check(/From your FLAME PH profile: I invest in or fund businesses · Tourism · Cebu/.test(await m.page.locator(".nd-survey-note").textContent()), `${where}: FLAME PH answers not shown`);
+    check((await m.page.locator(".nd-survey-count").textContent()) === "Question 1 of 2", `${where}: FLAME PH member asked ${await m.page.locator(".nd-survey-count").textContent()}`);
     check((await m.page.locator(".nd-survey-option strong").first().textContent()) === "Invest in or fund a business", `${where}: investor does not see the invest goal first`);
     if (screens) await m.page.screenshot({ path: `${shotDir}/member-first-${width}.jpg`, type: "jpeg", quality: 70 });
     await m.page.locator("[data-nd-survey-later]").click();
