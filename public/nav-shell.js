@@ -136,19 +136,21 @@
 
   const sideMenu = () => `<nav class="nd-side" aria-label="Main menu"><button class="nd-create-btn" type="button" data-nd-open-create aria-haspopup="dialog">${icon("create", 20)}<span>Create</span></button>${menuLinks("side")}</nav>`;
 
-  // "Your next step": one action, chosen only from what this device already knows. Signed-in members only.
+  // "Your next step": the member's journey, its stage and one action (rules in journey.js). Signed-in members only.
+  // On Home before a goal is chosen the card stays away: the question on the page is the next step.
   const nextStep = () => {
-    let profile = {}, compare = [];
-    try { profile = JSON.parse(localStorage.getItem("nd_member_profile_v1") || "{}") || {}; } catch {}
-    try { compare = JSON.parse(localStorage.getItem("nd_compare") || "[]") || []; } catch {}
-    if (!profile.businessName && !profile.displayName) return ["Tell people what your business does", "A short profile helps sellers and suppliers answer you.", "Finish my profile", "#/profile"];
-    if (compare.length >= 2) return ["Compare your picks side by side", `You have ${compare.length} businesses saved to compare.`, "Open compare", "#/compare"];
-    return ["Find a business that fits your budget", "Answer a few questions and see matching packages.", "Start the business finder", "#/find"];
+    if (window.NDJourney) return window.NDJourney.nextStep();
+    return { journey: null, stage: null, stageNumber: 0, title: "Find a business that fits your budget", text: "Answer a few questions and see matching packages.", action: "Start the business finder", href: "#/find" };
   };
   const nextStepCard = (cls) => {
     if (!signedIn()) return "";
-    const [title, text, action, href] = nextStep();
-    return `<section class="nd-next ${cls}" aria-label="Your next step"><p class="nd-next-kicker">Your next step</p><h2>${title}</h2><p>${text}</p><a class="nd-next-action" href="${href}">${action}</a></section>`;
+    const s = nextStep();
+    if (!s.journey && route() === "/") return "";
+    const stages = window.NDJourney?.STAGES || [];
+    const meta = s.journey
+      ? `<p class="nd-next-journey">${escapeHtml(s.journey.label)}</p><p class="nd-next-stage">Stage ${s.stageNumber} of ${stages.length}: ${escapeHtml(s.stage)}</p><ol class="nd-next-bar" aria-hidden="true">${stages.map((_, i) => `<li${i < s.stageNumber ? ' class="is-done"' : ""}></li>`).join("")}</ol>`
+      : "";
+    return `<section class="nd-next ${cls}" aria-label="Your next step"><p class="nd-next-kicker">Your next step</p>${meta}<h2>${escapeHtml(s.title)}</h2><p>${escapeHtml(s.text)}</p><a class="nd-next-action" href="${s.href}">${escapeHtml(s.action)}</a></section>`;
   };
 
   const contextPanel = () => `<aside class="nd-context" aria-label="Help for this page">${nextStepCard("nd-next-panel")}<section class="nd-context-card"><h2>Before you pay anyone</h2><p>Payments happen directly between members. Ask for itemized fees and a written agreement, and get independent advice before you commit money.</p><a href="#/trust">Read trust and safety</a></section></aside>`;
@@ -211,7 +213,10 @@
     main.before(shell);
     shell.append(main);
     shell.insertAdjacentHTML("beforeend", contextPanel());
-    main.insertAdjacentHTML("afterbegin", nextStepCard("nd-next-inline"));
+    // On Home the card sits under the question, so the page still starts with its heading.
+    const homeLead = main.querySelector(".nd-journey-lead");
+    if (homeLead) homeLead.insertAdjacentHTML("afterend", nextStepCard("nd-next-inline"));
+    else main.insertAdjacentHTML("afterbegin", nextStepCard("nd-next-inline"));
     appRoot.insertAdjacentHTML("beforeend", createSheet() + menuDrawer());
     setupDetailPane(main);
 

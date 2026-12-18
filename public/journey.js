@@ -1,0 +1,158 @@
+/*
+ * Journeys: Home asks "What do you want to do?" with two sides, "Buy or start" and "Sell or supply", and ten choices.
+ * The choice is saved in the member's NegosyoDepot profile (nd_member_profile_v1, kept on this device until
+ * NegosyoDepot has a hosted database). "Your next step" (nav-shell.js) asks NDJourney.nextStep() for the journey,
+ * the stage (Discover, Qualify, Connect, Deal, Grow) and one action. Plain rules from what this device already
+ * knows; no AI and no server. Every action opens a page that already exists.
+ */
+(() => {
+  const PROFILE_KEY = "nd_member_profile_v1";
+  const STAGES = ["Discover", "Qualify", "Connect", "Deal", "Grow"];
+
+  // Each journey: its side, label, a short hint, and `step(ctx)` -> [stage, title, text, action, href].
+  // Rules only go as far as the data this device has. Connect, Deal and Grow need inquiries and deal records,
+  // which NegosyoDepot does not keep yet; those journeys stop at the last stage the data can show.
+  const shopRules = (browseHref, browseText) => (c) => {
+    if (c.compare >= 2) return ["Qualify", "Compare your picks side by side", `You have ${c.compare} businesses in compare. Check costs, inclusions and support before you inquire.`, "Open compare", "#/compare"];
+    if (c.saved + c.compare > 0) return ["Qualify", "Pick at least two to compare", "Comparing two or more options side by side shows the real differences in cost and support.", "Find one more to compare", browseHref];
+    return ["Discover", browseText[0], browseText[1], browseText[2], browseHref];
+  };
+  const profileFirst = (title, text) => (c) => (c.hasName ? null : ["Discover", title, text, "Finish my profile", "#/profile"]);
+
+  const JOURNEYS = [
+    { id: "start", side: "buy", label: "Start my first business", hint: "Set a budget and see packages that fit",
+      step: (c) => shopRules("#/find", ["Find a business that fits your budget", "Answer a few questions about budget, time and location to see matching packages.", "Start the business finder"])(c) },
+    { id: "franchise", side: "buy", label: "Buy a franchise or package", hint: "Compare franchise kits and negosyo packages",
+      step: (c) => shopRules("#/explore?cat=Franchise", ["Browse franchises and packages", "Look at what each package includes and the total startup cost, not just the package price.", "Browse franchises"])(c) },
+    { id: "existing", side: "buy", label: "Buy an existing business", hint: "Businesses for sale and pasalo",
+      step: (c) => shopRules("#/explore?cat=Businesses%20for%20sale", ["Browse businesses for sale", "See operating businesses and pasalo offers. Ask for records before you talk price.", "Browse businesses for sale"])(c) },
+    { id: "bulk", side: "buy", label: "Buy in bulk / find suppliers", hint: "Post what you need and get quotes",
+      step: (c) => (c.requests > 0
+        ? ["Connect", "Find suppliers for your request", `You have ${c.requests} buying ${c.requests === 1 ? "request" : "requests"} drafted. Look for providers who can quote.`, "Find a provider", "#/fulfillment/providers"]
+        : ["Discover", "Post what you need to buy", "Say what you need, how much and by when. Suppliers can answer with a quote.", "Post a buying requirement", "#/looking-for"]) },
+    { id: "funding", side: "buy", label: "Find an investor or funder", hint: "Prepare your numbers and find a fit",
+      step: (c) => (c.pitch
+        ? ["Connect", "Look for funders that fit", "Your pitch deck draft is saved. See which funding offers match your stage and sector.", "See funding offers", "#/investor-funder"]
+        : ["Discover", "Learn what funders look for", "Funders ask about your numbers, traction and plan. The guide shows what to prepare.", "Open Funder Finder", "#/funder-finder"]) },
+    { id: "franchisor", side: "sell", label: "List my franchise", hint: "Show your package tiers to future partners",
+      step: (c) => profileFirst("Tell people about your brand", "Buyers check who is behind a franchise first. Add your business name and what you offer.")(c)
+        || ["Qualify", "Start your franchise listing", "List each package tier with its price, inclusions and the support you give.", "Post a listing", "#/post"] },
+    { id: "seller", side: "sell", label: "Sell or pasalo my business", hint: "Prepare a sale with clear steps",
+      step: (c) => profileFirst("Tell buyers about your business", "Add your business name and industry. You can keep the name hidden from buyers later.")(c)
+        || ["Qualify", "Get your business ready to sell", "Follow the steps: goals, clean records, a value range and a short teaser.", "Open the sell guide", "#/sell-business"] },
+    { id: "supplier", side: "sell", label: "Supply or manufacture", hint: "Show what you make and your minimum orders",
+      step: (c) => (c.hasOffering
+        ? ["Qualify", "List what you supply", "Add your products with minimum order quantities and price tiers so buyers can compare.", "Post a listing", "#/post"]
+        : ["Discover", "Describe what you make or supply", "Add what you offer, your capacity and where you deliver to your profile.", "Update my profile", "#/profile"]) },
+    { id: "services", side: "sell", label: "Offer professional services", hint: "Fixed-scope packages for MSMEs",
+      step: (c) => (c.hasOffering
+        ? ["Qualify", "Offer your service", "Register your service so MSMEs can find it in the steps where they need it.", "Offer a service", "#/fulfillment/provider-register"]
+        : ["Discover", "Describe the services you offer", "Add what you do, for whom, and a fixed scope to your profile.", "Update my profile", "#/profile"]) },
+    { id: "fulfillment", side: "sell", label: "Join Fulfillment by MSMEs", hint: "Store, pack or deliver for other MSMEs",
+      step: () => ["Discover", "See how Fulfillment by MSMEs works", "Learn what providers do, what it costs and how you get matched before you register.", "Read how it works", "#/fulfillment/start"] },
+  ];
+  const byId = Object.fromEntries(JOURNEYS.map((j) => [j.id, j]));
+
+  // FLAME PH member types (sent at sign-in once FLAME PH shares them) and the profile's own "I am here as" field.
+  // Only clear matches pick a choice; the rest only open the matching side.
+  const SUGGEST = {
+    aspiring_entrepreneur: { journey: "start" },
+    manufacturer_supplier: { journey: "supplier" },
+    professional_expert: { journey: "services" },
+    business: { side: "sell" },
+    investor_funder: { side: "buy", investor: true },
+    "Aspiring entrepreneur": { journey: "start" },
+    "MSME owner": { side: "sell" },
+    "Supplier or service provider": { journey: "supplier" },
+    "Investor or funder": { side: "buy", investor: true },
+    "Fulfillment provider": { journey: "fulfillment" },
+  };
+
+  const readJson = (key, fallback) => {
+    try { const v = JSON.parse(localStorage.getItem(key) || "null"); return v ?? fallback; } catch { return fallback; }
+  };
+  const profile = () => { const p = readJson(PROFILE_KEY, {}); return p && typeof p === "object" ? p : {}; };
+  const filled = (v) => String(v || "").trim() !== "";
+
+  const get = () => byId[profile().journey] || null;
+  const set = (id) => {
+    if (!byId[id]) return false;
+    try { localStorage.setItem(PROFILE_KEY, JSON.stringify({ ...profile(), journey: id, journeyChosenAt: new Date().toISOString() })); return true; } catch { return false; }
+  };
+
+  const context = () => {
+    const p = profile();
+    const list = (key) => { const v = readJson(key, []); return Array.isArray(v) ? v.length : 0; };
+    return {
+      saved: list("nd_saved"), compare: list("nd_compare"), requests: list("nd_looking_for"),
+      pitch: !!readJson("nd_pitch_deck_draft", null),
+      hasName: filled(p.businessName) || filled(p.displayName), hasOffering: filled(p.offering),
+    };
+  };
+
+  /** Pure: the next step for a journey id and a context. */
+  const decide = (id, ctx) => {
+    const j = byId[id];
+    if (!j) return { journey: null, stage: null, stageNumber: 0, title: "Choose what you want to do", text: "Pick one goal on Home and we will guide you one step at a time.", action: "Choose my goal", href: "#/" };
+    const [stage, title, text, action, href] = j.step(ctx);
+    return { journey: j, stage, stageNumber: STAGES.indexOf(stage) + 1, title, text, action, href };
+  };
+  const nextStep = () => decide(get()?.id, context());
+
+  const memberType = () => window.NegosyoDepotAuth?.signedIn ? window.NegosyoDepotAuth.member?.memberType || null : null;
+  /** What to suggest: FLAME PH member type first, then the profile's own "I am here as". */
+  const suggestion = () => {
+    const flame = memberType();
+    if (flame && SUGGEST[flame]) return { ...SUGGEST[flame], source: "flame" };
+    const own = profile().memberType;
+    return own && SUGGEST[own] ? { ...SUGGEST[own], source: "profile" } : null;
+  };
+
+  window.NDJourney = { STAGES, JOURNEYS, SUGGEST, get, set, decide, nextStep, suggestion, context };
+
+  // ---- Home: one question instead of the hero. ----
+  if (typeof home !== "function") return;
+  const previousHome = home;
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const SIDES = [["buy", "Buy or start"], ["sell", "Sell or supply"]];
+
+  const chooser = () => {
+    const chosen = get();
+    const hint = suggestion();
+    const suggested = hint?.journey || null;
+    const side = chosen?.side || (suggested && byId[suggested].side) || hint?.side || "buy";
+    const ctx = context();
+    const why = hint ? (hint.source === "flame" ? "your FLAME PH member type" : "your profile") : "";
+    const choice = (j) => {
+      const isChosen = chosen?.id === j.id;
+      const isSuggested = !isChosen && suggested === j.id;
+      const tag = isChosen ? `<span class="nd-journey-tag">Your current goal</span>` : isSuggested ? `<span class="nd-journey-tag nd-journey-tag-suggest">Suggested from ${why}</span>` : "";
+      return `<li><a class="nd-journey-choice${isChosen ? " is-chosen" : ""}${isSuggested ? " is-suggested" : ""}" href="${decide(j.id, ctx).href}" data-nd-journey="${j.id}"${isChosen ? ' aria-current="true"' : ""}><span class="nd-journey-text"><strong>${esc(j.label)}</strong><small>${esc(j.hint)}</small>${tag}</span><span class="nd-journey-go" aria-hidden="true">›</span></a></li>`;
+    };
+    const investorNote = hint?.investor ? `<p class="nd-journey-note">Investor or funder? <a href="#/investor-funder">Publish your mandate on Investors and funders</a>.</p>` : "";
+    return `<section class="nd-journey" data-side="${side}" aria-labelledby="ndJourneyTitle"><div class="nd-journey-inner">`
+      + `<p class="nd-journey-kicker">NegosyoDepot · part of FLAME PH</p><h1 id="ndJourneyTitle">What do you want to do?</h1>`
+      + `<p class="nd-journey-lead">Pick one. We will guide you step by step, from first look to a finished deal.</p>`
+      + `<div class="nd-journey-switch" role="group" aria-label="Choose a side">${SIDES.map(([id, label]) => `<button type="button" data-nd-side="${id}" aria-pressed="${id === side}" aria-controls="ndJourney-${id}">${label}</button>`).join("")}</div>`
+      + investorNote
+      + `<div class="nd-journey-sides">${SIDES.map(([id, label]) => `<section class="nd-journey-side" id="ndJourney-${id}" data-side-panel="${id}" aria-labelledby="ndJourneyH-${id}"><h2 id="ndJourneyH-${id}">${label}</h2><ul>${JOURNEYS.filter((j) => j.side === id).map(choice).join("")}</ul></section>`).join("")}</div>`
+      + `</div></section>`;
+  };
+
+  window.home = function journeyHome() {
+    // The question replaces the hero; the sections below it stay.
+    return previousHome().replace(/<section class="hero">[\s\S]*?<\/section>/, chooser());
+  };
+
+  document.addEventListener("click", (event) => {
+    const sideBtn = event.target.closest?.("[data-nd-side]");
+    if (sideBtn) {
+      const box = sideBtn.closest(".nd-journey");
+      box.dataset.side = sideBtn.dataset.ndSide;
+      box.querySelectorAll("[data-nd-side]").forEach((b) => b.setAttribute("aria-pressed", String(b === sideBtn)));
+      return;
+    }
+    const pick = event.target.closest?.("a[data-nd-journey]");
+    if (pick && set(pick.dataset.ndJourney) && typeof toast === "function") toast(`Saved your goal: ${byId[pick.dataset.ndJourney].label}`);
+  });
+})();

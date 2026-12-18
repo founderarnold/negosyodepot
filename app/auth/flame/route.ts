@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { AUTH_COOKIE, SESSION_COOKIE, SESSION_DAYS, backTo, checkState, cookieBase, hubCall, nonceMatches, signSession } from "@/lib/sso";
+import { AUTH_COOKIE, SESSION_COOKIE, SESSION_DAYS, backTo, checkState, cookieBase, hubCall, memberTypeOf, nonceMatches, signSession } from "@/lib/sso";
 
-type Who = { sub: string; email: string; name: string | null; nonce: string; iat: number };
+/** `member_type` is optional: flameph.org adds it once it shares member types; Home uses it to suggest a goal. */
+type Who = { sub: string; email: string; name: string | null; nonce: string; iat: number; member_type?: unknown };
 
 /**
  * flameph.org sends visitors back here with a one-time ticket and the `state` this browser started with (or
@@ -15,7 +16,7 @@ export async function GET(req: NextRequest) {
   const who = bound && code ? await hubCall<Who>("/api/sso/token", "sso-token", { code }) : null;
   const ok = !!(who?.email && who.sub && bound && nonceMatches(bound.nonce, who.nonce));
   const now = Math.floor(Date.now() / 1000);
-  const session = ok ? signSession({ email: who!.email, name: who!.name ?? undefined, sub: who!.sub, since: now, chk: now }) : null;
+  const session = ok ? signSession({ email: who!.email, name: who!.name ?? undefined, memberType: memberTypeOf(who!.member_type), sub: who!.sub, since: now, chk: now }) : null;
 
   const res = NextResponse.redirect(backTo(sp.get("next"), req.nextUrl.origin), { headers: { "Referrer-Policy": "no-referrer", "Cache-Control": "no-store" } });
   res.cookies.set(AUTH_COOKIE, "", { ...cookieBase, maxAge: 0 });
