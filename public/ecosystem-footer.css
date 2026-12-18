@@ -1,14 +1,22 @@
-/* "One FLAME PH ecosystem" strip under every page (ecosystem-footer.js). */
-.eco-strip { background:#05264e; color:#cbd8e7; border-top:1px solid rgba(255,255,255,.12); }
-.eco-wrap { max-width:var(--content-width, 1180px); margin:0 auto; padding:24px 16px 104px; }
-@media (min-width:900px) { .eco-wrap { padding-bottom:32px; } }
-.eco-strip .eco-title { margin:0; font-size:1rem; font-weight:800; color:#fff; }
-.eco-strip .eco-text { margin:4px 0 12px; font-size:.875rem; color:#cbd8e7; }
+/* Compact ecosystem orientation under every page (ecosystem-footer.js). */
+.eco-strip { background:#05264e; color:#dbe7f2; border-top:1px solid rgba(255,255,255,.16); }
+.eco-wrap { max-width:var(--content-width, 1180px); margin:0 auto; padding:22px 16px calc(104px + env(safe-area-inset-bottom,0px)); }
+@media (min-width:900px) { .eco-wrap { padding-bottom:28px; } }
+.eco-strip .eco-title { margin:0; font-size:1.05rem; font-weight:800; color:#fff; }
+.eco-strip .eco-text { margin:4px 0 12px; font-size:.9rem; color:#dbe7f2; }
 .eco-list { list-style:none; margin:0; padding:0; display:grid; gap:8px; grid-template-columns:1fr; }
 @media (min-width:640px) { .eco-list { grid-template-columns:repeat(3, 1fr); } }
-.eco-app { display:block; min-height:44px; padding:12px; border:1px solid rgba(255,255,255,.25); border-radius:12px; color:#cbd8e7; text-decoration:none; }
-a.eco-app:hover, a.eco-app:focus-visible { border-color:#fff; color:#fff; }
-.eco-here { border:2px solid #9be15d; }
-.eco-name { display:block; font-weight:700; color:#fff; }
-.eco-badge { margin-left:8px; font-size:.7rem; font-weight:800; text-transform:uppercase; color:#9be15d; }
-.eco-focus { display:block; font-size:.8rem; }
+.eco-app { display:block; min-height:118px; padding:12px 14px; border:1px solid rgba(255,255,255,.3); border-radius:12px; color:#dbe7f2; text-decoration:none; }
+a.eco-app:hover, a.eco-app:focus-visible { border-color:#fff; color:#fff; background:rgba(255,255,255,.07); }
+.eco-here { border:2px solid #a9ef78; background:rgba(169,239,120,.08); }
+.eco-app-heading { min-height:38px; display:flex; align-items:center; gap:10px; }
+.eco-logo { display:block; width:auto; object-fit:contain; }
+.eco-logo-flame { height:34px; max-width:116px; }
+.eco-logo-negosyo { height:38px; max-width:84px; }
+.eco-marketplace-mark { color:#fff; font-size:1.05rem; font-weight:800; letter-spacing:-.02em; }
+.eco-name { display:block; font-weight:750; color:#fff; }
+.eco-logo + .eco-name { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.eco-badge { margin-left:8px; padding:3px 6px; border-radius:999px; background:#a9ef78; color:#123521; font-size:.68rem; font-weight:850; text-transform:uppercase; white-space:nowrap; }
+.eco-here .eco-name { position:static; width:auto; height:auto; overflow:visible; clip-path:none; }
+.eco-focus { display:block; margin-top:7px; font-size:.84rem; line-height:1.45; }
+@media(max-width:639px){.eco-wrap{padding-top:18px}.eco-list{gap:7px}.eco-app{min-height:82px;padding:10px 12px}.eco-app-heading{min-height:30px}.eco-logo-flame{height:28px}.eco-logo-negosyo{height:30px}.eco-focus{font-size:.82rem;margin-top:4px}}

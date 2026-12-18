@@ -1,57 +1,32 @@
 # NegosyoDepot security baseline
 
-This site is currently a static, client-rendered prototype. It does not contain a Supabase service key, server routes, file-upload endpoint, payment flow, message database, or daily reminder worker. The controls below are the release gate for enabling those features.
+NegosyoDepot is a Next.js application with server API routes for FLAME PH identity, fulfillment applications and transactions, evidence uploads, administration, profile sync, and MarketplacePH integration. The fulfillment backend is owned by NegosyoDepot and uses Supabase PostgreSQL, row-level security, and private storage. The public website can run while fulfillment is disabled.
 
-## 1. Website protections
+The current release decision and unresolved risks are tracked in [the security and resilience release gate](SECURITY_RESILIENCE_RELEASE_GATE_2026-12-07.md). The [pilot release runbook](PILOT_RELEASE_RUNBOOK_2026-12-07.md) describes backups, migration, preview, promotion, smoke tests, and rollback. This baseline describes the controls to preserve; it does not approve a release.
 
-- Serve only over HTTPS. Keep HSTS enabled and retain the dist/_headers policy.
-- Keep the CSP restrictive. Add a nonce or hash for any future inline script; do not add unsafe-eval.
-- Keep frame-ancestors 'none', X-Content-Type-Options: nosniff, a strict referrer policy, and a least-privilege Permissions Policy.
-- Allowlist external origins for fonts, images, APIs, and identity providers. Never interpolate user text into HTML; render user content with textContent or a vetted sanitizer.
-- Use a managed WAF/CDN and bot/rate controls before opening the site to public traffic. Add login, signup, inquiry, post, upload, and reminder endpoints to per-IP and per-account limits.
-- Keep admin, founder, commissary, payout, and webhook routes out of public navigation and require server-side authorization on every request.
+## Identity and access
 
-## 2. Supabase database access rules
+- FLAME PH is the identity provider. Validate issuer, audience, expiry, state, nonce, and exact redirect targets in the server-side sign-in flow. Keep SSO signing secrets site-specific and server-only.
+- Enforce the hashed pilot-subject allowlist on every protected fulfillment path. Production fulfillment remains off unless the feature flag, database configuration, and allowlist are all valid.
+- Authorize each application role on the server and in database policies. Never trust a browser-supplied role, organization, approval state, or subject ID.
+- Restrict administration to assigned reviewers and record safe audit events for identity linking, application decisions, evidence access, and cross-app handoffs.
 
-Enable RLS on every public table and grant the browser only the publishable key. Never expose a secret/service-role key.
+## Database, files, and privacy
 
-| Table | Anonymous | Authenticated member | Owner/admin |
-|---|---|---|---|
-| profiles | Read only a minimal public profile | Read/update own profile; role fields immutable | Moderation and support workflow |
-| organizations | Read approved public fields | Create/update only organizations they own | Verify, suspend, or restore |
-| funder_offers | Read approved, non-sensitive offers | Create/update own drafts; submit for review | Approve, reject, archive |
-| business_listings | Read approved listings | Create/update own drafts | Moderate and publish |
-| inquiries | No access | Insert as sender; read sender/recipient thread | Support access with audit trail |
-| documents / storage.objects | No access | Access only through signed URLs and an ownership policy | Malware scan and review |
-| referrals / commissions / payouts | No access | Read only the member’s finalized statements | Finance/admin only |
-| audit_events | No access | No client writes | Append-only service/admin writes |
+- Apply versioned migrations from source control only after an independent backup and verified restore rehearsal. Review every migration for additive behavior and compare counts, grants, policies, and migration IDs before and after.
+- Keep row-level security enabled on public tables. Browser clients receive only the publishable key; the service-role key stays on the server and must never use a NEXT_PUBLIC_ name.
+- Store application and payment evidence privately. Validate file type, signature, size, and ownership before storage; issue short-lived signed URLs only to authorized users. Malware scanning and quarantine remain release-gate work.
+- Use synthetic records or records with express authorization in staging and pilot checks. Approve retention, deletion, backup expiry, and incident holds before using personal records.
+- MarketplacePH owns sellable stock and catalog publication. NegosyoDepot owns fulfillment reservations and custody records. Signed, versioned integration events and durable inbox/outbox records protect the handoff.
 
-Use auth.uid() and server-owned organization membership tables for authorization. Do not trust user_metadata, client-supplied roles, hidden form fields, or an offer's status. For every insert/update, validate ownership and allowed state transitions in a policy or server function. Add database constraints for money amounts, currencies, statuses, timestamps, and foreign keys.
+## Server routes and operations
 
-## 3. Server code and special connection points
+- Validate request shape and authorization before database work. Keep mutations on POST or another appropriate mutation method, enforce origin and replay checks, and rate-limit high-risk writes using both immutable subject and client IP.
+- Keep integration secrets, worker credentials, rate-limit salts, and database keys in protected environment settings. Never put values in Git, issues, chat, screenshots, or logs.
+- Keep fulfillment, profile sync, and integration workers disabled until their exact hosted configuration and operator coverage pass the release gate. Online payment processing and fund custody are outside the approved pilot.
+- Preserve HTTPS, HSTS, CSP, frame protection, strict referrer policy, and least-privilege permissions. Verify these and critical routes on the immutable preview before promotion.
+- Monitor error rate, latency, authorization failures, rate-limit failures, integration retries/dead letters, upload rejections, database health, and audit continuity. Use the named incident process and immutable deployment rollback when a production check fails.
 
-- Route all sensitive operations through Edge Functions or a controlled server. Validate JSON schema, length, encoding, enum values, and authorization before database calls.
-- Use POST/PUT/PATCH/DELETE for mutations and verify Origin/CSRF protections. Make payment, commission, and reminder jobs idempotent with a unique event key.
-- Do not accept arbitrary callback URLs, image URLs, webhooks, or server-side fetch targets. Use an HTTPS allowlist to prevent SSRF.
-- For uploads, require authentication, allowlist file types, inspect magic bytes, cap size and dimensions, generate filenames, store outside executable paths, virus-scan/CDR where appropriate, and serve through short-lived signed URLs.
-- FLAME PH cross-platform SSO must use an approved OAuth/OIDC flow with exact redirect URI allowlists, PKCE, short-lived access tokens, refresh-token rotation, and logout/revocation. Never pass tokens in URL fragments or query strings.
-- Daily reminders should run in a private scheduler/Edge Function with a secret, bounded batches, retry backoff, idempotency, and an audit record. Never expose a cron secret in browser code.
+## Release rule
 
-## 4. Secrets and dependencies
-
-- Keep API keys, OAuth secrets, database URLs, service keys, webhook secrets, and signing keys in the platform secret manager. Rotate on a schedule and immediately after any suspected exposure.
-- Commit only .env.example; .gitignore excludes secret files and archives. Review the repository and deployment logs for accidental credentials before each release.
-- Pin dependency versions, run a lockfile audit and a software composition scan, remove unused packages, and review transitive package updates.
-- Use separate Supabase projects/credentials for development, staging, and production. Apply least privilege and document who can access each secret.
-
-## 5. Thousands of concurrent users
-
-- Keep the frontend static and cache immutable assets. Put dynamic work behind a CDN/WAF and autoscaled Edge Functions.
-- Use Postgres connection pooling, indexes for every common filter, pagination, bounded search, and statement timeouts. Never return unbounded listings, messages, or audit logs.
-- Queue email, notifications, document scans, and reminders. Apply backpressure, exponential retries, dead-letter handling, and idempotency keys.
-- Add per-account and per-IP quotas for signup, OTP, login, inquiries, uploads, offer posts, and password reset. Monitor latency, error rate, database saturation, queue depth, auth abuse, and unusual exports.
-- Test load and failure modes in staging with synthetic accounts. Run backup/restore drills and keep an incident response and account-compromise procedure.
-
-## Release gate
-
-Before enabling real accounts, payments, investments, lending, uploads, or messaging, run Supabase Security Advisor, RLS tests for anonymous/member/owner/admin roles, dependency and secret scans, CSP/header checks, authenticated endpoint abuse tests, and a legal/privacy review.
+Automatic checks can attest to the exact Git commit, tests, migration review, preview checks, backup/restore, and production smoke results. The owner and named Security, Privacy, Operations, Accounting, Legal, and Product reviewers must approve the controlled pilot separately. A passing build or preview does not replace those approvals.

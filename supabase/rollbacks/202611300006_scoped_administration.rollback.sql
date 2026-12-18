@@ -1,0 +1,1 @@
+drop table if exists public.fulfillment_export_audit,public.high_impact_change_approvals,public.high_impact_change_requests,public.fulfillment_reconciliation_cases,public.application_review_dimensions,public.fulfillment_reviewer_scopes;

@@ -1,0 +1,11 @@
+drop function if exists public.can_access_b2b_quote(uuid);
+drop table if exists public.b2b_quote_requests;
+drop table if exists public.b2b_content_mappings;
+drop table if exists public.b2b_marketplace_links;
+drop table if exists public.b2b_public_capability_profiles;
+drop table if exists public.b2b_capability_reviews;
+drop table if exists public.b2b_application_drafts;
+alter table public.provider_capabilities drop constraint if exists provider_profile_type_check;
+alter table public.provider_capabilities drop column if exists confidential_commercial_terms, drop column if exists service_area_summary, drop column if exists capability_summary, drop column if exists profile_type;
+alter table public.organizations drop constraint if exists organizations_organization_type_check;
+alter table public.organizations add constraint organizations_organization_type_check check (organization_type in ('business','brand','hub','logistics','supplier','professional_service','other'));
