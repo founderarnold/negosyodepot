@@ -1,0 +1,51 @@
+// Runs the listings migration, its row level security tests and its rollback against a throwaway PostgreSQL database.
+// Needs `psql` and LISTINGS_TEST_DATABASE_URL: an admin connection to a disposable server (never a real project).
+// Example: LISTINGS_TEST_DATABASE_URL=postgres://postgres@localhost:5432/postgres npm run test:db
+import { spawnSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
+
+const admin = process.env.LISTINGS_TEST_DATABASE_URL;
+if (!admin) {
+  console.log("listings-db: skipped (set LISTINGS_TEST_DATABASE_URL to a disposable PostgreSQL server to run it)");
+  process.exit(0);
+}
+if (/supabase\.(co|com)|pooler\.supabase/.test(admin)) {
+  console.error("listings-db: refusing to run against a Supabase project; use a disposable local server.");
+  process.exit(1);
+}
+
+const name = `nd_listings_test_${randomBytes(4).toString("hex")}`;
+// Swap the database name in the URL (works for host and unix-socket forms, e.g. postgres://postgres@/postgres?host=/tmp).
+const dbUrl = admin.replace(/^(postgres(?:ql)?:\/\/[^/]*)\/[^?]*/, `$1/${name}`);
+if (dbUrl === admin) {
+  console.error("listings-db: LISTINGS_TEST_DATABASE_URL must name a database, e.g. postgres://postgres@localhost:5432/postgres");
+  process.exit(1);
+}
+const psql = (url, args) => {
+  const r = spawnSync("psql", [url, "-X", "-q", "-t", "-v", "ON_ERROR_STOP=1", ...args], { encoding: "utf8" });
+  return { ok: r.status === 0, out: `${r.stdout ?? ""}${r.stderr ?? ""}` };
+};
+
+let failed = false;
+const step = (label, url, args, expect) => {
+  const r = psql(url, args);
+  if (!r.ok || (expect && !r.out.includes(expect))) {
+    failed = true;
+    console.error(`listings-db: ${label} failed\n${r.out}`);
+    return false;
+  }
+  console.log(`listings-db: ${label} ok`);
+  return true;
+};
+
+if (!step("create test database", admin, ["-c", `create database ${name}`])) process.exit(1);
+try {
+  step("bootstrap Supabase stand-in", dbUrl, ["-f", "supabase/tests/bootstrap_local_catalog.sql"])
+    && step("apply listings migration", dbUrl, ["-f", "supabase/migrations/20261218000001_listings.sql"])
+    && step("row level security tests", dbUrl, ["-f", "supabase/tests/listings_rls.sql"], "All listings RLS tests passed")
+    && step("rollback", dbUrl, ["-f", "supabase/rollbacks/20261218000001_listings.rollback.sql"])
+    && step("re-apply after rollback", dbUrl, ["-f", "supabase/migrations/20261218000001_listings.sql"]);
+} finally {
+  psql(admin, ["-c", `drop database if exists ${name}`]);
+}
+process.exit(failed ? 1 : 0);
