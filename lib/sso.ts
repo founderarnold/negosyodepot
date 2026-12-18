@@ -29,10 +29,22 @@ export const MEMBER_TYPES = ["aspiring_entrepreneur", "business", "manufacturer_
 export type MemberType = (typeof MEMBER_TYPES)[number];
 export const memberTypeOf = (v: unknown): MemberType | undefined => (MEMBER_TYPES as readonly unknown[]).includes(v) ? (v as MemberType) : undefined;
 
-export type Member = { email: string; name?: string; memberType?: MemberType };
+/** What the member told FLAME PH in its welcome steps, sent at sign-in so NegosyoDepot doesn't ask again. */
+export type FlameAnswers = { industries?: string[]; province?: string; stage?: string };
+const STAGES = ["discover", "start", "build", "grow", "scale"];
+const text = (v: unknown, max = 80) => (typeof v === "string" && v.trim() && v.length <= max ? v.trim() : undefined);
+export function flameAnswersOf(v: { industries?: unknown; province?: unknown; business_stage?: unknown; stage?: unknown } | null | undefined): FlameAnswers | undefined {
+  if (!v) return undefined;
+  const industries = Array.isArray(v.industries) ? v.industries.map((x) => text(x)).filter((x): x is string => !!x).slice(0, 10) : [];
+  const stage = text(v.business_stage ?? v.stage, 20);
+  const out: FlameAnswers = { industries: industries.length ? industries : undefined, province: text(v.province), stage: stage && STAGES.includes(stage) ? stage : undefined };
+  return out.industries || out.province || out.stage ? out : undefined;
+}
+
+export type Member = { email: string; name?: string; memberType?: MemberType; flame?: FlameAnswers };
 /** `sub`: the member's private FLAME PH code for this site; `since`: sign-in time; `chk`: last check with flameph.org. */
 export type Session = Member & { sub: string; since: number; chk: number };
-type Claims = Omit<Member, "memberType"> & { iss: string; aud: string; iat: number; exp: number; sub?: string; since?: number; chk?: number; mt?: unknown };
+type Claims = Omit<Member, "memberType"> & { iss: string; aud: string; iat: number; exp: number; sub?: string; since?: number; chk?: number; mt?: unknown; fa?: { industries?: unknown; province?: unknown; stage?: unknown } };
 
 const strong = (s: string | undefined) => (s && s.length >= 32 ? s : null);
 const secret = () => strong(process.env.SSO_SECRET_NEGOSYODEPOT) ?? strong(process.env.SSO_SECRET);
@@ -64,14 +76,14 @@ export function signSession(m: Session, exp?: number): string | null {
   if (!key) return null;
   const now = Math.floor(Date.now() / 1000);
   const end = exp && exp > now ? Math.min(exp, now + SESSION_DAYS * 86400) : now + SESSION_DAYS * 86400;
-  const body = Buffer.from(JSON.stringify({ iss: SSO_CLIENT, aud: SESSION_AUD, email: m.email.toLowerCase(), name: m.name, mt: m.memberType, sub: m.sub, since: m.since, chk: m.chk, iat: now, exp: end })).toString("base64url");
+  const body = Buffer.from(JSON.stringify({ iss: SSO_CLIENT, aud: SESSION_AUD, email: m.email.toLowerCase(), name: m.name, mt: m.memberType, fa: m.flame, sub: m.sub, since: m.since, chk: m.chk, iat: now, exp: end })).toString("base64url");
   return `v1.${body}.${mac(key, body).toString("base64url")}`;
 }
 
 export function readSession(value: string | undefined): (Session & { exp: number }) | null {
   const c = value ? verify(value, SSO_CLIENT, SESSION_AUD) : null;
   if (!c || typeof c.sub !== "string" || typeof c.since !== "number" || typeof c.chk !== "number") return null;
-  return { email: c.email, name: c.name, memberType: memberTypeOf(c.mt), sub: c.sub, since: c.since, chk: c.chk, exp: c.exp };
+  return { email: c.email, name: c.name, memberType: memberTypeOf(c.mt), flame: flameAnswersOf(c.fa), sub: c.sub, since: c.since, chk: c.chk, exp: c.exp };
 }
 
 export const randomToken = (bytes = 24) => randomBytes(bytes).toString("base64url");
