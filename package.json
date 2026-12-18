@@ -30,7 +30,7 @@
     "test:branding": "node tests/branding-orientation.mjs",
     "test:security-controls": "node --conditions=react-server tests/security-controls.mjs",
     "test:security-upload": "node tests/security-upload-validation-api-local.mjs",
-    "test:security-integration": "node --conditions=react-server tests/security-integration.mjs",
+    "test:security-integration": "node --conditions=react-server tests/security-integration.mjs && node tests/body-limit.mjs",
     "test:pilot-release-gate": "node --conditions=react-server tests/pilot-release-gate.mjs",
     "release:pilot:hash-subject": "node scripts/hash-pilot-subject.mjs",
     "release:pilot:validate": "node scripts/validate-pilot-release.mjs",

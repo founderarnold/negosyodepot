@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest } from "next/server";
-import { fulfillmentActor, sameOriginWrite } from "@/lib/fulfillment/request";
+import { fulfillmentActor, requestTooLarge, sameOriginWrite } from "@/lib/fulfillment/request";
+import { readJsonBodyLimited } from "@/lib/fulfillment/body-limit";
 import { fulfillmentAdmin } from "@/lib/fulfillment/admin";
 import { fulfillmentError, fulfillmentJson } from "@/lib/fulfillment/responses";
 import { enforceMutationRateLimit } from "@/lib/fulfillment/rate-limit";
@@ -167,11 +168,14 @@ export async function GET(req: NextRequest) {
 }
 export async function POST(req: NextRequest) {
   if (!sameOriginWrite(req)) return fulfillmentError("invalid_origin", 403);
+  if (requestTooLarge(req)) return fulfillmentError("request_too_large", 413);
   const actor = await fulfillmentActor(req);
   if (!actor) return fulfillmentError("identity_link_required", 401);
   const limited = await enforceMutationRateLimit(req, "reviewer_mutation", actor.subject, 40, 60);
   if (limited) return limited;
-  const body = (await req.json().catch(() => null)) as any;
+  const parsed = await readJsonBodyLimited(req, 64 * 1024);
+  if (!parsed.ok) return fulfillmentError(parsed.error, parsed.error === "request_too_large" ? 413 : 400);
+  const body = parsed.value as any;
   if (!body) return fulfillmentError("invalid_json", 400);
   const a = fulfillmentAdmin(),
     auth = await authority(actor.userId),

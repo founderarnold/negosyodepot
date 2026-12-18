@@ -2,12 +2,14 @@ import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 import { fulfillmentAdmin } from "@/lib/fulfillment/admin";
 import { fulfillmentConfig, pilotAccessAllowed } from "@/lib/fulfillment/config";
-import { flameSession, fulfillmentActor, sameOriginWrite } from "@/lib/fulfillment/request";
+import { flameSession, fulfillmentActor, requestTooLarge, sameOriginWrite } from "@/lib/fulfillment/request";
+import { bodyWithinLimit } from "@/lib/fulfillment/body-limit";
 import { fulfillmentError, fulfillmentJson } from "@/lib/fulfillment/responses";
 import { enforceMutationRateLimit } from "@/lib/fulfillment/rate-limit";
 
 export async function POST(req: NextRequest) {
   if (!sameOriginWrite(req)) return fulfillmentError("invalid_origin", 403);
+  if (requestTooLarge(req, 8 * 1024)) return fulfillmentError("request_too_large", 413);
   const config = fulfillmentConfig();
   if (!config.enabled) return fulfillmentError("fulfillment_disabled", 503);
 
@@ -16,6 +18,7 @@ export async function POST(req: NextRequest) {
   if (!pilotAccessAllowed(session.sub)) return fulfillmentError("pilot_access_denied", 403);
   const limited = await enforceMutationRateLimit(req, "identity_link", session.sub, 5, 300);
   if (limited) return limited;
+  if (!(await bodyWithinLimit(req, 8 * 1024))) return fulfillmentError("request_too_large", 413);
   const existing = await fulfillmentActor(req);
   if (existing) return fulfillmentJson({ ok: true, identityLinked: true });
 
