@@ -43,7 +43,9 @@
         : ["Discover", "Publish what you fund", "Share your ticket range, sectors and what you need from a business. Get independent advice before you commit money.", "Start my funding offer", "#/investor-funder"]) },
     { id: "franchisor", side: "sell", label: "List my franchise", hint: "Show your package tiers to future partners",
       step: (c) => profileFirst("Tell people about your brand", "Buyers check who is behind a franchise first. Add your business name and what you offer.")(c)
-        || ["Qualify", "Start your franchise listing", "List each package tier with its price, inclusions and the support you give.", "Post a listing", "#/post"] },
+        || (c.franchiseReady
+          ? ["Qualify", "Finish your franchise listing", "Fill in the disclosure card: total investment, fees, term, territory, support and package tiers.", "Open my listing", "#/franchisor/listing"]
+          : ["Qualify", "Check if you are ready to franchise", "Nine quick questions show what buyers will ask before they invest.", "Take the readiness check", "#/franchisor"]) },
     { id: "seller", side: "sell", label: "Sell or pasalo my business", hint: "Prepare a sale with clear steps",
       step: (c) => profileFirst("Tell buyers about your business", "Add your business name and industry. You can keep the name hidden from buyers later.")(c)
         || ["Qualify", "Get your business ready to sell", "Follow the steps: goals, clean records, a value range and a short teaser.", "Open the sell guide", "#/sell-business"] },
@@ -95,6 +97,7 @@
       pitch: !!readJson("nd_pitch_deck_draft", null), funderDraft: !!readJson("nd_funder_offer_draft", null),
       max: Number(p.survey?.budgetMax) > 0 ? Number(p.survey.budgetMax) : 0,
       hasName: filled(p.businessName) || filled(p.displayName), hasOffering: filled(p.offering),
+      franchiseReady: Object.keys(readJson("nd_franchisor_readiness_v1", {}) || {}).length >= 9,
     };
   };
 

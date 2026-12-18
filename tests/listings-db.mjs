@@ -1,4 +1,4 @@
-// Runs the listings migration, its row level security tests and its rollback against a throwaway PostgreSQL database.
+// Runs the listings and franchise migrations, their row level security tests and their rollbacks against a throwaway PostgreSQL database.
 // Needs `psql` and LISTINGS_TEST_DATABASE_URL: an admin connection to a disposable server (never a real project).
 // Example: LISTINGS_TEST_DATABASE_URL=postgres://postgres@localhost:5432/postgres npm run test:db
 import { spawnSync } from "node:child_process";
@@ -43,8 +43,14 @@ try {
   step("bootstrap Supabase stand-in", dbUrl, ["-f", "supabase/tests/bootstrap_local_catalog.sql"])
     && step("apply listings migration", dbUrl, ["-f", "supabase/migrations/20261218000001_listings.sql"])
     && step("row level security tests", dbUrl, ["-f", "supabase/tests/listings_rls.sql"], "All listings RLS tests passed")
+    && step("apply franchise migration", dbUrl, ["-f", "supabase/migrations/20261219000001_franchise.sql"])
+    && step("franchise row level security tests", dbUrl, ["-f", "supabase/tests/franchise_rls.sql"], "All franchise RLS tests passed")
+    && step("franchise rollback", dbUrl, ["-f", "supabase/rollbacks/20261219000001_franchise.rollback.sql"])
+    && step("re-apply franchise after rollback", dbUrl, ["-f", "supabase/migrations/20261219000001_franchise.sql"])
+    && step("franchise rollback again", dbUrl, ["-f", "supabase/rollbacks/20261219000001_franchise.rollback.sql"])
     && step("rollback", dbUrl, ["-f", "supabase/rollbacks/20261218000001_listings.rollback.sql"])
-    && step("re-apply after rollback", dbUrl, ["-f", "supabase/migrations/20261218000001_listings.sql"]);
+    && step("re-apply after rollback", dbUrl, ["-f", "supabase/migrations/20261218000001_listings.sql"])
+    && step("re-apply franchise on top", dbUrl, ["-f", "supabase/migrations/20261219000001_franchise.sql"]);
 } finally {
   psql(admin, ["-c", `drop database if exists ${name}`]);
 }
