@@ -9,7 +9,7 @@ export const SECTIONS = {
   // The whole hash-route app (/#/...) is one section today: every page shares the same shell.
   site: {
     css: ["styles-fulfillment.css", "design-system.css", "ecosystem-footer.css", "nav-shell.css", "journey.css"],
-    js: ["auth.js", "extras-fulfillment.js", "app-fulfillment.js", "redesign.js", "journey.js", "nav-shell.js", "flame-ads.js", "pwa.js", "ecosystem-footer.js"],
+    js: ["auth.js", "extras-fulfillment.js", "app-fulfillment.js", "redesign.js", "journey.js", "survey.js", "nav-shell.js", "flame-ads.js", "pwa.js", "ecosystem-footer.js"],
   },
 };
 

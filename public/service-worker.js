@@ -1,9 +1,9 @@
-const CACHE_NAME = "negosyodepot-shell-v7";
+const CACHE_NAME = "negosyodepot-shell-v8";
 const SHELL = [
   "/",
   "/index.html",
-  "/bundles/site.css?v=f6d3f84e4d",
-  "/bundles/site.js?v=64902e643d",
+  "/bundles/site.css?v=63caf292fd",
+  "/bundles/site.js?v=659f993fdd",
   "/manifest.webmanifest",
   "/assets/app-icon-192.png",
   "/assets/app-icon-512.png",
@@ -12,7 +12,7 @@ const SHELL = [
 ];
 const STATIC_PATHS = new Set([
   "/", "/index.html", "/bundles/site.css", "/bundles/site.js", "/styles-fulfillment.css", "/design-system.css",
-  "/app-fulfillment.js", "/extras-fulfillment.js", "/redesign.js", "/pwa.js", "/ecosystem-footer.js", "/ecosystem-footer.css", "/nav-shell.js", "/nav-shell.css", "/journey.js", "/journey.css",
+  "/app-fulfillment.js", "/extras-fulfillment.js", "/redesign.js", "/pwa.js", "/ecosystem-footer.js", "/ecosystem-footer.css", "/nav-shell.js", "/nav-shell.css", "/journey.js", "/journey.css", "/survey.js",
   "/manifest.webmanifest", "/assets/app-icon-192.png", "/assets/app-icon-512.png",
   "/assets/negosyodepot-logo.png", "/assets/negosyodepot-mark.png"
 ]);

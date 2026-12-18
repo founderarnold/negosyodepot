@@ -137,7 +137,7 @@
   const sideMenu = () => `<nav class="nd-side" aria-label="Main menu"><button class="nd-create-btn" type="button" data-nd-open-create aria-haspopup="dialog">${icon("create", 20)}<span>Create</span></button>${menuLinks("side")}</nav>`;
 
   // "Your next step": the member's journey, its stage and one action (rules in journey.js). Signed-in members only.
-  // On Home before a goal is chosen the card stays away: the question on the page is the next step.
+  // On Home before a goal is chosen, and on the welcome survey, the card stays away: the page itself is the next step.
   const nextStep = () => {
     if (window.NDJourney) return window.NDJourney.nextStep();
     return { journey: null, stage: null, stageNumber: 0, title: "Find a business that fits your budget", text: "Answer a few questions and see matching packages.", action: "Start the business finder", href: "#/find" };
@@ -145,7 +145,7 @@
   const nextStepCard = (cls) => {
     if (!signedIn()) return "";
     const s = nextStep();
-    if (!s.journey && route() === "/") return "";
+    if ((!s.journey && route() === "/") || route() === "/welcome") return "";
     const stages = window.NDJourney?.STAGES || [];
     const meta = s.journey
       ? `<p class="nd-next-journey">${escapeHtml(s.journey.label)}</p><p class="nd-next-stage">Stage ${s.stageNumber} of ${stages.length}: ${escapeHtml(s.stage)}</p><ol class="nd-next-bar" aria-hidden="true">${stages.map((_, i) => `<li${i < s.stageNumber ? ' class="is-done"' : ""}></li>`).join("")}</ol>`
