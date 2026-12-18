@@ -44,3 +44,9 @@ The same `listings_rls.sql` file can also be run with `psql` against the dev pro
 
 Before real listings exist: `supabase/rollbacks/20261218000001_listings.rollback.sql` (it refuses if any listing exists).
 After that: unset the Vercel variables, which turns `/api/listings` off; the data stays.
+
+## Status
+
+- 2026-12-18: migration applied to the dev project "Negosyo Depot Web App Dev v1"; `listings_rls.sql` passed there.
+  The project's current JWT signing key is an imported HS256 shared secret (the website's member-token key), set in
+  Vercel Preview only. Production has no Supabase settings yet.
