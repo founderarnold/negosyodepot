@@ -71,5 +71,8 @@
   "/deal-rooms": "Your deal rooms",
   "/supplier": "Your supplier profile",
   "/supplier/requests": "Quote and sample requests",
-  "/suppliers": "Find suppliers and manufacturers"
+  "/suppliers": "Find suppliers and manufacturers",
+  "/supplier/requirements": "Buying requirements for you",
+  "/requirements": "My buying requirements",
+  "/requirements/new": "Post a buying requirement"
 }

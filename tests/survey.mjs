@@ -103,7 +103,7 @@ try {
     await answer(v.page, "In 1 to 3 months");
     check(await heading(v.page) === "Thanks! Here is where to start.", `${where}: no thank-you screen`);
     const result = v.page.locator(".nd-survey-result");
-    check((await result.locator("a").getAttribute("href")) === "#/looking-for", `${where}: result action is ${await result.locator("a").getAttribute("href")}`);
+    check((await result.locator("a").getAttribute("href")) === "#/requirements/new", `${where}: result action is ${await result.locator("a").getAttribute("href")}`);
     const p = await profileOf(v.page);
     check(p.journey === "bulk" && p.survey?.doneAt && p.survey.answers.size === "2-9" && !p.survey.answers.funding && p.industry === "Food & beverage" && p.memberType === "MSME owner", `${where}: saved profile ${JSON.stringify(p)}`);
     const ov = await v.page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

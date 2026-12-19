@@ -43,15 +43,15 @@
   // The four Create actions (phone sheet, rail and desktop share them).
   const CREATE_ACTIONS = [
     { label: "Post a listing", hint: "A business package, franchise or opportunity", href: "#/post", icon: "listing" },
-    { label: "Post a buying requirement", hint: "Tell suppliers and sellers what you need", href: "#/looking-for", icon: "need" },
+    { label: "Post a buying requirement", hint: "Tell suppliers what you need and compare quotes", href: "#/requirements/new", icon: "need" },
     { label: "Offer a service", hint: "Fulfillment, logistics or a professional service", href: "#/fulfillment/provider-register", icon: "service" },
     { label: "Sell my business", hint: "Prepare a sale or pasalo with clear steps", href: "#/sell", icon: "sell" },
   ];
 
   // Main menu. B2B Network now sits in "Sell or supply" instead of under More.
   const MENU_GROUPS = [
-    { title: "Buy or start", links: [["Explore businesses", "#/explore"], ["Franchises", "#/franchise"], ["Businesses for sale", "#/buy-business"], ["Business finder", "#/find"], ["Compare", "#/compare"], ["Post a buying requirement", "#/looking-for"], ["Find suppliers", "#/suppliers"], ["Grow locally", "#/grow"]] },
-    { title: "Sell or supply", links: [["Post a listing", "#/post"], ["List my franchise", "#/franchisor"], ["Franchise leads", "#/franchisor/leads"], ["Sell my business", "#/sell"], ["Deal rooms", "#/deal-rooms"], ["My supplier profile", "#/supplier"], ["Quote and sample requests", "#/supplier/requests"], ["B2B Network", "#/fulfillment/b2b"], ["Offer a service", "#/fulfillment/provider-register"], ["Scale globally", "#/scale"], ["Corporate partners", "#/partners"]] },
+    { title: "Buy or start", links: [["Explore businesses", "#/explore"], ["Franchises", "#/franchise"], ["Businesses for sale", "#/buy-business"], ["Business finder", "#/find"], ["Compare", "#/compare"], ["Post a buying requirement", "#/requirements/new"], ["My buying requirements", "#/requirements"], ["Find suppliers", "#/suppliers"], ["Grow locally", "#/grow"]] },
+    { title: "Sell or supply", links: [["Post a listing", "#/post"], ["List my franchise", "#/franchisor"], ["Franchise leads", "#/franchisor/leads"], ["Sell my business", "#/sell"], ["Deal rooms", "#/deal-rooms"], ["My supplier profile", "#/supplier"], ["Quote and sample requests", "#/supplier/requests"], ["Buying requirements for you", "#/supplier/requirements"], ["B2B Network", "#/fulfillment/b2b"], ["Offer a service", "#/fulfillment/provider-register"], ["Scale globally", "#/scale"], ["Corporate partners", "#/partners"]] },
     { title: "Fulfillment", links: [["Fulfillment by MSMEs", "#/fulfillment"], ["Find a provider", "#/fulfillment/providers"], ["Service pricing", "#/fulfillment/pricing"], ["Estimate order costs", "#/fulfillment/cost-estimator"]] },
     { title: "Funding", links: [["Funder Finder", "#/funder-finder"], ["Investors and funders", "#/investor-funder"]] },
     { title: "Resources", links: [["Resources", "#/resources"], ["FAQ", "#/faq"], ["Trust and safety", "#/trust"], ["Membership", "#/membership"], ["NegosyoDepot AI", "#/ai"], ["How the ecosystem connects", "#/ecosystem"], ["Add to Home Screen", "#/install"], ["Contact", "#/contact"]] },
@@ -76,7 +76,7 @@
     const path = route();
     if (path === "/") return "home";
     if (["/explore", "/find", "/compare"].includes(path) || path.startsWith("/opportunity/") || path === "/franchise" || path.startsWith("/franchise/") || path === "/buy-business" || path.startsWith("/buy-business/")) return "explore";
-    if (["/post", "/looking-for", "/sell-business", "/fulfillment/provider-register"].includes(path) || path.startsWith("/franchisor") || path === "/sell" || path.startsWith("/sell/")) return "create";
+    if (["/post", "/looking-for", "/requirements/new", "/sell-business", "/fulfillment/provider-register"].includes(path) || path.startsWith("/franchisor") || path === "/sell" || path.startsWith("/sell/")) return "create";
     if (["/dashboard", "/profile", "/login", "/deal-rooms"].includes(path) || path.startsWith("/deal-room/")) return "me";
     return null;
   };
