@@ -94,7 +94,7 @@ try {
     check(await createButton.evaluate((b) => b === document.activeElement), `${where}: focus does not return to Create`);
     await page.locator("[data-nd-open-create]:visible").first().click();
     await page.locator("dialog.nd-sheet[open] a", { hasText: "Sell my business" }).click();
-    await page.waitForFunction(() => location.hash === "#/sell-business");
+    await page.waitForFunction(() => location.hash === "#/sell");
     check(!(await page.locator("dialog.nd-sheet[open]").count()), `${where}: sheet stays open after choosing an action`);
 
     // Menu drawer below 1024px, with every group and B2B Network.

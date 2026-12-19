@@ -45,13 +45,13 @@
     { label: "Post a listing", hint: "A business package, franchise or opportunity", href: "#/post", icon: "listing" },
     { label: "Post a buying requirement", hint: "Tell suppliers and sellers what you need", href: "#/looking-for", icon: "need" },
     { label: "Offer a service", hint: "Fulfillment, logistics or a professional service", href: "#/fulfillment/provider-register", icon: "service" },
-    { label: "Sell my business", hint: "Prepare a sale or pasalo with clear steps", href: "#/sell-business", icon: "sell" },
+    { label: "Sell my business", hint: "Prepare a sale or pasalo with clear steps", href: "#/sell", icon: "sell" },
   ];
 
   // Main menu. B2B Network now sits in "Sell or supply" instead of under More.
   const MENU_GROUPS = [
-    { title: "Buy or start", links: [["Explore businesses", "#/explore"], ["Franchises", "#/franchise"], ["Business finder", "#/find"], ["Compare", "#/compare"], ["Post a buying requirement", "#/looking-for"], ["Grow locally", "#/grow"]] },
-    { title: "Sell or supply", links: [["Post a listing", "#/post"], ["List my franchise", "#/franchisor"], ["Franchise leads", "#/franchisor/leads"], ["Sell my business", "#/sell-business"], ["B2B Network", "#/fulfillment/b2b"], ["Offer a service", "#/fulfillment/provider-register"], ["Scale globally", "#/scale"], ["Corporate partners", "#/partners"]] },
+    { title: "Buy or start", links: [["Explore businesses", "#/explore"], ["Franchises", "#/franchise"], ["Businesses for sale", "#/buy-business"], ["Business finder", "#/find"], ["Compare", "#/compare"], ["Post a buying requirement", "#/looking-for"], ["Grow locally", "#/grow"]] },
+    { title: "Sell or supply", links: [["Post a listing", "#/post"], ["List my franchise", "#/franchisor"], ["Franchise leads", "#/franchisor/leads"], ["Sell my business", "#/sell"], ["Deal rooms", "#/deal-rooms"], ["B2B Network", "#/fulfillment/b2b"], ["Offer a service", "#/fulfillment/provider-register"], ["Scale globally", "#/scale"], ["Corporate partners", "#/partners"]] },
     { title: "Fulfillment", links: [["Fulfillment by MSMEs", "#/fulfillment"], ["Find a provider", "#/fulfillment/providers"], ["Service pricing", "#/fulfillment/pricing"], ["Estimate order costs", "#/fulfillment/cost-estimator"]] },
     { title: "Funding", links: [["Funder Finder", "#/funder-finder"], ["Investors and funders", "#/investor-funder"]] },
     { title: "Resources", links: [["Resources", "#/resources"], ["FAQ", "#/faq"], ["Trust and safety", "#/trust"], ["Membership", "#/membership"], ["NegosyoDepot AI", "#/ai"], ["How the ecosystem connects", "#/ecosystem"], ["Add to Home Screen", "#/install"], ["Contact", "#/contact"]] },
@@ -75,9 +75,9 @@
   const activeTab = () => {
     const path = route();
     if (path === "/") return "home";
-    if (["/explore", "/find", "/compare"].includes(path) || path.startsWith("/opportunity/") || path === "/franchise" || path.startsWith("/franchise/")) return "explore";
-    if (["/post", "/looking-for", "/sell-business", "/fulfillment/provider-register"].includes(path) || path.startsWith("/franchisor")) return "create";
-    if (["/dashboard", "/profile", "/login"].includes(path)) return "me";
+    if (["/explore", "/find", "/compare"].includes(path) || path.startsWith("/opportunity/") || path === "/franchise" || path.startsWith("/franchise/") || path === "/buy-business" || path.startsWith("/buy-business/")) return "explore";
+    if (["/post", "/looking-for", "/sell-business", "/fulfillment/provider-register"].includes(path) || path.startsWith("/franchisor") || path === "/sell" || path.startsWith("/sell/")) return "create";
+    if (["/dashboard", "/profile", "/login", "/deal-rooms"].includes(path) || path.startsWith("/deal-room/")) return "me";
     return null;
   };
 
@@ -138,6 +138,7 @@
 
   // "Your next step": the member's journey, its stage and one action (rules in journey.js). Signed-in members only.
   // On Home before a goal is chosen, and on the welcome survey, the card stays away: the page itself is the next step.
+  // In a deal room the page shows the next step for that room instead.
   const nextStep = () => {
     if (window.NDJourney) return window.NDJourney.nextStep();
     return { journey: null, stage: null, stageNumber: 0, title: "Find a business that fits your budget", text: "Answer a few questions and see matching packages.", action: "Start the business finder", href: "#/find" };
@@ -145,7 +146,8 @@
   const nextStepCard = (cls) => {
     if (!signedIn()) return "";
     const s = nextStep();
-    if ((!s.journey && route() === "/") || route() === "/welcome") return "";
+    // The deal room shows its own "Your next step" for that room (sale.js).
+    if ((!s.journey && route() === "/") || route() === "/welcome" || route().startsWith("/deal-room/")) return "";
     const stages = window.NDJourney?.STAGES || [];
     const meta = s.journey
       ? `<p class="nd-next-journey">${escapeHtml(s.journey.label)}</p><p class="nd-next-stage">Stage ${s.stageNumber} of ${stages.length}: ${escapeHtml(s.stage)}</p><ol class="nd-next-bar" aria-hidden="true">${stages.map((_, i) => `<li${i < s.stageNumber ? ' class="is-done"' : ""}></li>`).join("")}</ol>`

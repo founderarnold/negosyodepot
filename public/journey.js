@@ -34,7 +34,12 @@
         return ["Discover", "Browse franchises", "Every franchise shows the same disclosure card: total cost, fees, term, territory and support.", "Browse franchises", browse];
       } },
     { id: "existing", side: "buy", label: "Buy an existing business", hint: "Businesses for sale and pasalo",
-      step: (c) => shopRules("#/explore?cat=Businesses%20for%20sale", ["Browse businesses for sale", "See operating businesses and pasalo offers. Ask for records before you talk price.", "Browse businesses for sale"])(c) },
+      step: (c) => {
+        if (c.dealBuyerOpen > 0) return ["Deal", "Work through your deal room", "Check the records, ask questions and tick the shared checklist before you make an offer.", "Open my deal rooms", "#/deal-rooms"];
+        if (c.dealRequested > 0) return ["Connect", "Wait for the seller's answer", "Each seller approves buyers one by one. Your requests and their answers are in one place.", "See my requests", "#/deal-rooms"];
+        if (c.saleSaved > 0) return ["Qualify", "Ask for the deal room of a business you saved", "Accept the confidentiality promise and introduce yourself. The seller decides who sees the records.", "See businesses for sale", "#/buy-business"];
+        return ["Discover", "Browse businesses for sale", "See running businesses and pasalo offers. Teasers hide the seller's name until you are in the deal room.", "Browse businesses for sale", "#/buy-business"];
+      } },
     { id: "bulk", side: "buy", label: "Buy in bulk / find suppliers", hint: "Post what you need and get quotes",
       step: (c) => (c.requests > 0
         ? ["Connect", "Find suppliers for your request", `You have ${c.requests} buying ${c.requests === 1 ? "request" : "requests"} drafted. Look for providers who can quote.`, "Find a provider", "#/fulfillment/providers"]
@@ -53,8 +58,13 @@
           ? ["Qualify", "Finish your franchise listing", "Fill in the disclosure card: total investment, fees, term, territory, support and package tiers.", "Open my listing", "#/franchisor/listing"]
           : ["Qualify", "Check if you are ready to franchise", "Nine quick questions show what buyers will ask before they invest.", "Take the readiness check", "#/franchisor"]) },
     { id: "seller", side: "sell", label: "Sell or pasalo my business", hint: "Prepare a sale with clear steps",
-      step: (c) => profileFirst("Tell buyers about your business", "Add your business name and industry. You can keep the name hidden from buyers later.")(c)
-        || ["Qualify", "Get your business ready to sell", "Follow the steps: goals, clean records, a value range and a short teaser.", "Open the sell guide", "#/sell-business"] },
+      step: (c) => {
+        if (c.dealSellerWaiting > 0) return ["Connect", "Buyers are waiting for your answer", `${c.dealSellerWaiting} ${c.dealSellerWaiting === 1 ? "buyer has" : "buyers have"} accepted the confidentiality promise. Approve or decline each one.`, "See buyer requests", "#/deal-rooms"];
+        if (c.dealSellerOpen > 0) return ["Deal", "Keep your deal room moving", "Share your records, answer questions and tick the shared checklist with the buyer.", "Open my deal rooms", "#/deal-rooms"];
+        if (c.teaserSent) return ["Connect", "Wait for buyers to ask", "Once your teaser is published, buyers who accept the confidentiality promise can ask for your deal room.", "See buyer requests", "#/deal-rooms"];
+        if (c.salePrep >= 7 || c.teaserDraft) return ["Qualify", "Write your anonymous teaser", "Kind of business, city or province, sales range, years, reason and what is included. Never your name.", "Write my teaser", "#/sell/teaser"];
+        return ["Qualify", "Get your business ready to sell", "Ten things buyers will ask about: records, permits, lease, staff and a value range.", "Start the checklist", "#/sell"];
+      } },
     { id: "supplier", side: "sell", label: "Supply or manufacture", hint: "Show what you make and your minimum orders",
       step: (c) => (c.hasOffering
         ? ["Qualify", "List what you supply", "Add your products with minimum order quantities and price tiers so buyers can compare.", "Post a listing", "#/post"]
@@ -105,6 +115,12 @@
       hasName: filled(p.businessName) || filled(p.displayName), hasOffering: filled(p.offering),
       frSaved: list("nd_franchise_saved"), frCompare: list("nd_franchise_compare"), frAsked: list("nd_franchise_asked"),
       franchiseReady: Object.keys(readJson("nd_franchisor_readiness_v1", {}) || {}).length >= 9,
+      // Business sale (sale.js): ticks on the preparation checklist, the teaser draft, and room counts from the last visit.
+      salePrep: Object.values(readJson("nd_sale_prep_v1", {}) || {}).filter((v) => v === true).length,
+      teaserDraft: !!readJson("nd_sale_teaser_v1", null)?.draft?.title,
+      teaserSent: ["in_review", "published"].includes(readJson("nd_sale_teaser_v1", null)?.status),
+      saleSaved: list("nd_sale_saved"), dealRequested: list("nd_sale_requested"),
+      ...(() => { const r = readJson("nd_sale_rooms_v1", {}) || {}; const n = (v) => (Number(v) > 0 ? Number(v) : 0); return { dealSellerWaiting: n(r.sellerWaiting), dealSellerOpen: n(r.sellerOpen), dealBuyerOpen: n(r.buyerOpen) }; })(),
     };
   };
 

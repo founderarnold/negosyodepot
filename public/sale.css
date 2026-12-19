@@ -1,0 +1,102 @@
+/* Business sale, NDA requests and the deal room (public/sale.js). Builds on franchise.css. Phone first; 600px and 1024px up. */
+.nd-sl-progress{margin:0 0 10px;font:800 18px Manrope,sans-serif;color:var(--nd-green-dark,#06601c)}
+.nd-sl-prep{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.nd-sl-prep-item{display:grid;gap:6px;padding:12px;border:1px solid var(--nd-line,#dbe4ea);border-radius:16px;background:#fff}
+.nd-sl-prep-check{border:0;padding:0;align-items:flex-start}
+.nd-sl-prep-check input{margin-top:2px}
+.nd-sl-prep-item>.nd-fr-hint{padding-left:32px}
+.nd-sl-card .nd-fb-meta{margin:0 0 8px}
+.nd-sl-included{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.nd-sl-included li{padding:4px 12px;border-radius:999px;background:#e7f3ea;color:#06601c;font:700 14px "DM Sans",sans-serif}
+.nd-sl-trust{display:grid;gap:4px;margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#eef5fc;list-style:none;font-size:14px;color:var(--nd-ink,#082a54)}
+.nd-sl-trust li::before{content:"✓ ";color:#0b63c4;font-weight:800}
+.nd-sl-help{display:grid;gap:8px;margin:6px 0 0;padding:12px;border:1px dashed #9fb2c3;border-radius:14px;background:#f8fbfd}
+.nd-sl-help h3{margin:0;font:800 16px Manrope,sans-serif}
+.nd-sl-help-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.nd-sl-help-list li{display:grid;gap:2px;padding:8px 10px;border-radius:10px;background:#fff;border:1px solid var(--nd-line,#dbe4ea)}
+.nd-sl-help-list span{color:var(--nd-muted,#4f6274);font-size:14px}
+.nd-sl-nda-text{max-height:38vh;overflow:auto;padding:12px 14px;border:1px solid #9fb2c3;border-radius:12px;background:#f8fbfd;font-size:15px;line-height:1.5}
+.nd-sl-nda-text h3{margin:0 0 6px;font:800 17px Manrope,sans-serif}
+.nd-sl-nda-text p{margin:0 0 6px}
+.nd-sl-nda-text:focus-visible{outline:3px solid #0b63c4;outline-offset:2px}
+.nd-sl-accept{align-items:flex-start;font-weight:700}
+.nd-sl-rooms-part{margin:0 0 24px}
+.nd-sl-rooms-part>h2{margin:0 0 8px;font:800 20px Manrope,sans-serif}
+.nd-sl-request h3{margin:0;font:800 18px/1.3 Manrope,sans-serif}
+.nd-sl-request>*+*{margin-top:8px}
+.nd-sl-decide-row{display:flex;flex-wrap:wrap;gap:8px}
+.nd-sl-decide-row .nd-fr-btn{flex:1 1 160px}
+.nd-sl-status-requested{background:#fff3d6;color:#6b4500}
+.nd-sl-status-approved{background:#e7f3ea;color:#06601c}
+.nd-sl-status-declined,.nd-sl-status-withdrawn,.nd-sl-status-closed{background:#eef1f4;color:#3c4a57}
+
+/* Deal room */
+.nd-sl-next{margin:0 0 14px}
+.nd-sl-next button.nd-next-action{border:0;cursor:pointer;font:inherit;font-weight:700}
+.nd-sl-room{display:grid;gap:14px;align-items:start}
+.nd-sl-room>*{min-width:0}
+.nd-sl-tabs{display:flex;gap:6px;overflow-x:auto;padding:0 0 4px;scroll-snap-type:x proximity}
+.nd-sl-tab{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--nd-line,#dbe4ea);border-radius:999px;background:#fff;color:var(--nd-ink,#082a54);font:700 15px "DM Sans",sans-serif;cursor:pointer;scroll-snap-align:start}
+.nd-sl-tab[aria-selected="true"]{border-color:var(--nd-green,#087a24);background:#f2faf3;color:#06601c}
+.nd-sl-tab:focus-visible,.nd-sl-add summary:focus-visible,.nd-sl-side-timeline:focus-visible{outline:3px solid #0b63c4;outline-offset:2px}
+.nd-sl-panel{display:grid;gap:12px;padding:14px;border:1px solid var(--nd-line,#dbe4ea);border-radius:16px;background:#fff;min-width:0}
+.nd-sl-panel-title{margin:0;font:800 20px Manrope,sans-serif}
+.nd-sl-panel-title:focus{outline:none}
+.nd-sl-stage h3{margin:6px 0;font:800 16px Manrope,sans-serif}
+.nd-sl-items{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.nd-sl-items li{display:grid;gap:4px;padding:6px;border-radius:12px;background:#f6f9fb}
+.nd-sl-items li.is-done{background:#eaf6ec}
+.nd-sl-item{border:0;background:transparent;align-items:flex-start}
+.nd-sl-items li.is-done .nd-sl-item>span{text-decoration:line-through;text-decoration-color:#6c8a74}
+.nd-sl-ticks{display:flex;align-items:center;gap:6px;padding-left:42px;color:var(--nd-muted,#4f6274);font-size:13px}
+.nd-sl-tick{display:inline-grid;place-items:center;width:20px;height:20px;border:1px solid #9fb2c3;border-radius:6px;background:#fff;font-size:13px;font-weight:800}
+.nd-sl-tick.is-on{border-color:var(--nd-green,#087a24);background:var(--nd-green,#087a24);color:#fff}
+.nd-sl-ticks>span[aria-hidden]{margin-right:8px}
+.nd-sl-add{border:1px solid var(--nd-line,#dbe4ea);border-radius:12px;padding:0 12px;background:#fff}
+.nd-sl-add summary{display:flex;align-items:center;min-height:44px;font-weight:700;color:var(--nd-green-dark,#06601c);cursor:pointer}
+.nd-sl-add[open]{padding-bottom:12px}
+.nd-sl-docs,.nd-sl-qa,.nd-sl-offers,.nd-sl-timeline{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.nd-sl-doc{display:grid;gap:8px;padding:10px 12px;border:1px solid var(--nd-line,#dbe4ea);border-radius:12px}
+.nd-sl-doc>div:first-child{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+.nd-sl-doc.is-withdrawn{background:#f6f9fb;border-style:dashed}
+.nd-sl-doc.is-withdrawn strong{text-decoration:line-through}
+.nd-sl-doc-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.nd-sl-upload,.nd-sl-offer-form{padding:12px;border:1px solid var(--nd-line,#dbe4ea);border-radius:14px;background:#f8fbfd}
+.nd-sl-upload h3,.nd-sl-offer-form h3{margin:0;font:800 17px Manrope,sans-serif}
+.nd-sl-qa article{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--nd-line,#dbe4ea);border-radius:12px}
+.nd-sl-qa .nd-fr-quote{margin:0}
+.nd-sl-answer{padding:8px 12px;border-left:4px solid var(--nd-green,#087a24);background:#f2faf3;border-radius:0 10px 10px 0}
+.nd-sl-answer p{margin:0}
+.nd-sl-offer{display:grid;gap:6px;padding:12px;border:1px solid var(--nd-line,#dbe4ea);border-radius:12px}
+.nd-sl-offer h3{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:800 20px Manrope,sans-serif}
+.nd-sl-offer p{margin:0}
+.nd-sl-offer-accepted{border:2px solid var(--nd-green,#087a24);background:#f2faf3}
+.nd-sl-offer-replaced,.nd-sl-offer-withdrawn,.nd-sl-offer-declined{background:#f6f9fb;border-style:dashed}
+.nd-sl-timeline li{display:grid;gap:2px;padding:0 0 8px 14px;border-left:3px solid #cfe0ea}
+.nd-sl-timeline time{color:var(--nd-muted,#4f6274);font-size:13px}
+.nd-sl-ev-what{overflow-wrap:anywhere}
+.nd-sl-context{display:grid;gap:12px}
+.nd-sl-summary,.nd-sl-side-timeline{padding:14px;border:1px solid var(--nd-line,#dbe4ea);border-radius:16px;background:#fff}
+.nd-sl-summary h2,.nd-sl-side-timeline h2{margin:0 0 8px;font:800 17px Manrope,sans-serif}
+.nd-sl-side-timeline{display:none}
+.nd-sl-room-action{grid-column:1/-1}
+@media (min-width:600px){
+  .nd-sl-doc{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  .nd-sl-room{grid-template-columns:200px minmax(0,1fr)}
+  .nd-sl-tabs{grid-row:1 / span 3;flex-direction:column;overflow:visible;position:sticky;top:calc(var(--nd-top,64px) + 12px)}
+  .nd-sl-tab{justify-content:space-between;border-radius:12px}
+  .nd-sl-context{grid-column:2}
+  .nd-sl-room-action{grid-column:2}
+  .nd-fb-detail .nd-sl-card{border:0;padding:0}
+}
+/* Desktop: sections as a row on top (the list), the open section (the detail) and the deal's context panel. */
+@media (min-width:1024px){
+  .nd-sl-room{grid-template-columns:minmax(0,1fr) minmax(260px,300px)}
+  .nd-sl-tabs{grid-column:1/-1;grid-row:auto;flex-direction:row;flex-wrap:wrap;position:static}
+  .nd-sl-tab{border-radius:999px}
+  .nd-sl-panel{grid-column:1}
+  .nd-sl-context{grid-column:2;grid-row:2 / span 2;position:sticky;top:calc(var(--nd-top,64px) + 12px)}
+  .nd-sl-side-timeline{display:block;max-height:50vh;overflow:auto}
+  .nd-sl-room-action{grid-column:1}
+  .nd-sl-bar{display:none}
+}

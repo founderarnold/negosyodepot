@@ -64,5 +64,9 @@
   "/franchisor/leads": "Your franchise leads",
   "/franchise": "Find a franchise that fits your budget",
   "/franchise/compare": "Compare franchises",
-  "/franchise/inquiries": "Your questions and call requests"
+  "/franchise/inquiries": "Your questions and call requests",
+  "/sell": "Get your business ready to sell",
+  "/sell/teaser": "Write your anonymous teaser",
+  "/buy-business": "Businesses for sale",
+  "/deal-rooms": "Your deal rooms"
 }
