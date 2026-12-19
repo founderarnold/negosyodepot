@@ -42,7 +42,7 @@
       } },
     { id: "bulk", side: "buy", label: "Buy in bulk / find suppliers", hint: "Post what you need and get quotes",
       step: (c) => (c.requests > 0
-        ? ["Connect", "Find suppliers for your request", `You have ${c.requests} buying ${c.requests === 1 ? "request" : "requests"} drafted. Look for providers who can quote.`, "Find a provider", "#/fulfillment/providers"]
+        ? ["Connect", "Find suppliers for your request", `You have ${c.requests} buying ${c.requests === 1 ? "request" : "requests"} drafted. Look for suppliers who can quote.`, "Find suppliers", "#/suppliers"]
         : ["Discover", "Post what you need to buy", "Say what you need, how much and by when. Suppliers can answer with a quote.", "Post a buying requirement", "#/looking-for"]) },
     { id: "funding", side: "buy", label: "Find an investor or funder", hint: "Prepare your numbers and find a fit",
       step: (c) => (c.pitch
@@ -66,9 +66,13 @@
         return ["Qualify", "Get your business ready to sell", "Ten things buyers will ask about: records, permits, lease, staff and a value range.", "Start the checklist", "#/sell"];
       } },
     { id: "supplier", side: "sell", label: "Supply or manufacture", hint: "Show what you make and your minimum orders",
-      step: (c) => (c.hasOffering
-        ? ["Qualify", "List what you supply", "Add your products with minimum order quantities and price tiers so buyers can compare.", "Post a listing", "#/post"]
-        : ["Discover", "Describe what you make or supply", "Add what you offer, your capacity and where you deliver to your profile.", "Update my profile", "#/profile"]) },
+      step: (c) => {
+        if (c.supRequestsOpen > 0) return ["Connect", "Answer your quote and sample requests", `${c.supRequestsOpen} ${c.supRequestsOpen === 1 ? "buyer is" : "buyers are"} waiting for your answer. Reply with a price, or decline.`, "Open my requests", "#/supplier/requests"];
+        if (c.supStatus === "published") return ["Grow", "Keep your supplier profile current", "Update your price tiers, lead time and delivery areas so buyers get the right quote.", "Update my profile", "#/supplier"];
+        if (c.supStatus === "in_review") return ["Qualify", "Your supplier profile is in review", "A reviewer checks it before buyers see it. You can still look at it and plan your price tiers.", "See my profile", "#/supplier"];
+        if (c.supDraft) return ["Qualify", "Finish your supplier profile", "Add your minimum order, price tiers by quantity, delivery areas and sample policy, then send it for review.", "Finish my profile", "#/supplier"];
+        return ["Discover", "Build your supplier profile", "Start from your FLAME PH business: what you make, your minimum order, price tiers and where you deliver.", "Build my supplier profile", "#/supplier"];
+      } },
     { id: "services", side: "sell", label: "Offer professional services", hint: "Fixed-scope packages for MSMEs",
       step: (c) => (c.hasOffering
         ? ["Qualify", "Offer your service", "Register your service so MSMEs can find it in the steps where they need it.", "Offer a service", "#/fulfillment/provider-register"]
@@ -120,6 +124,10 @@
       teaserDraft: !!readJson("nd_sale_teaser_v1", null)?.draft?.title,
       teaserSent: ["in_review", "published"].includes(readJson("nd_sale_teaser_v1", null)?.status),
       saleSaved: list("nd_sale_saved"), dealRequested: list("nd_sale_requested"),
+      // Supplier profile (supplier.js): the draft's status, and open requests counted on the last visit to the inbox.
+      supDraft: !!readJson("nd_supplier_profile_v1", null)?.draft?.businessName,
+      supStatus: readJson("nd_supplier_profile_v1", null)?.status || null,
+      supRequestsOpen: Math.max(0, Number(readJson("nd_supplier_inbox_v1", null)?.open) || 0),
       ...(() => { const r = readJson("nd_sale_rooms_v1", {}) || {}; const n = (v) => (Number(v) > 0 ? Number(v) : 0); return { dealSellerWaiting: n(r.sellerWaiting), dealSellerOpen: n(r.sellerOpen), dealBuyerOpen: n(r.buyerOpen) }; })(),
     };
   };

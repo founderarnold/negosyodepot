@@ -1,4 +1,4 @@
-// Runs the listings, franchise and business sale migrations, their row level security tests and their rollbacks against a throwaway PostgreSQL database.
+// Runs the listings, franchise, business sale and supplier profile migrations, their row level security tests and their rollbacks against a throwaway PostgreSQL database.
 // Needs `psql` and LISTINGS_TEST_DATABASE_URL: an admin connection to a disposable server (never a real project).
 // Example: LISTINGS_TEST_DATABASE_URL=postgres://postgres@localhost:5432/postgres npm run test:db
 import { spawnSync } from "node:child_process";
@@ -58,7 +58,11 @@ try {
     && step("apply deal room migration", dbUrl, ["-f", "supabase/migrations/20261220000002_deal_room.sql"])
     && step("deal room row level security tests", dbUrl, ["-f", "supabase/tests/deal_room_rls.sql"], "All deal room RLS tests passed")
     && step("deal room rollback", dbUrl, ["-f", "supabase/rollbacks/20261220000002_deal_room.rollback.sql"])
-    && step("re-apply deal room after rollback", dbUrl, ["-f", "supabase/migrations/20261220000002_deal_room.sql"]);
+    && step("re-apply deal room after rollback", dbUrl, ["-f", "supabase/migrations/20261220000002_deal_room.sql"])
+    && step("apply supplier profile migration", dbUrl, ["-f", "supabase/migrations/20261221000001_supplier_profile.sql"])
+    && step("supplier row level security tests", dbUrl, ["-f", "supabase/tests/supplier_rls.sql"], "All supplier RLS tests passed")
+    && step("supplier profile rollback", dbUrl, ["-f", "supabase/rollbacks/20261221000001_supplier_profile.rollback.sql"])
+    && step("re-apply supplier profile after rollback", dbUrl, ["-f", "supabase/migrations/20261221000001_supplier_profile.sql"]);
 } finally {
   psql(admin, ["-c", `drop database if exists ${name}`]);
 }
