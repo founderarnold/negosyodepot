@@ -1,0 +1,36 @@
+/* Professional service packages, consults and the packages inside other journeys (public/services.js).
+   Builds on franchise.css, supplier.css and requirements.css. */
+.nd-sv-text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.nd-sv-list{margin:0;padding-left:20px;overflow-wrap:anywhere}
+.nd-sv-list li+li{margin-top:4px}
+.nd-sv-needs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 0;font-size:15px}
+.nd-sv-needs span{padding:2px 10px;border-radius:999px;background:#eef5fc;color:var(--nd-ink,#082a54);font-weight:700;font-size:14px}
+.nd-sv-needs-pick{display:grid;gap:8px;margin:0 0 12px;padding:0;border:0;min-width:0}
+.nd-sv-needs-pick legend{margin-bottom:6px;color:var(--nd-ink,#082a54);font:700 16px "DM Sans",sans-serif}
+.nd-sv-needs-pick .nd-fr-check span{display:grid;gap:2px}
+.nd-sv-needs-pick small{color:var(--nd-muted,#4f6274);font-size:14px;font-weight:500}
+.nd-sv-where{display:grid;gap:10px}
+.nd-sv-slot{display:grid;gap:12px;padding:16px;border:1px solid var(--nd-line,#dbe4ea);border-radius:16px;background:#fff}
+.nd-sv-slot-wrap{padding-top:0}
+.nd-sv-slot-title{margin:0;font:800 22px/1.25 Manrope,sans-serif;color:var(--nd-ink,#082a54)}
+.nd-sv-slot-need{display:grid;gap:8px;min-width:0}
+.nd-sv-slot-need h3{margin:0;font:800 18px/1.3 Manrope,sans-serif;color:var(--nd-ink,#082a54)}
+.nd-sv-slot-list{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.nd-sv-slot-list .nd-fb-card-title{font-size:17px}
+.nd-sv-pkg{overflow-wrap:anywhere}
+.nd-sv-thread-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.nd-sv-thread-actions .nd-fr-btn{flex:1 1 180px}
+.nd-sv-status-open{background:#fff3d6;color:#6b4500}
+.nd-sv-status-talking{background:#eef5fc;color:#0b3d75}
+.nd-sv-status-agreed{background:#e6f4e8;color:#06601c}
+.nd-sv-status-declined,.nd-sv-status-closed{background:#eef1f4;color:#3c4b59}
+@media (min-width:600px){
+  .nd-sv-slot{padding:20px}
+  .nd-sv-slot-list{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+}
+@media (min-width:1024px){
+  .nd-sv-slot{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+  .nd-sv-slot>.nd-sv-slot-title,.nd-sv-slot>p{grid-column:1/-1}
+  .nd-sv-slot>.nd-sv-slot-need:only-of-type{grid-column:1/-1}
+}
+[data-nd-sv-thread]>section{margin-top:20px}

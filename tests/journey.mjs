@@ -56,7 +56,11 @@ const check = (ok, message) => { if (!ok) failures.push(message); };
     ["supplier", ctx({ supStatus: "published" }), "Grow", "#/supplier"],
     ["supplier", ctx({ supStatus: "published", supRequestsOpen: 2 }), "Connect", "#/supplier/requests"],
     ["supplier", ctx({ supStatus: "published", reqWaiting: 2 }), "Connect", "#/supplier/requirements"],
-    ["services", ctx({ hasOffering: true }), "Qualify", "#/fulfillment/provider-register"],
+    ["services", ctx(), "Discover", "#/pro/package"],
+    ["services", ctx({ svDraft: true }), "Qualify", "#/pro/package"],
+    ["services", ctx({ svStatus: "in_review" }), "Qualify", "#/pro"],
+    ["services", ctx({ svInboxOpen: 2 }), "Connect", "#/consults"],
+    ["services", ctx({ svPublished: 1 }), "Grow", "#/pro"],
     ["fulfillment", ctx(), "Discover", "#/fulfillment/start"],
   ];
   for (const [id, c, stage, href] of cases) {
