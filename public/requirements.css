@@ -1,0 +1,66 @@
+/* Buying requirements and quotes (public/requirements.js). Builds on franchise.css, sale.css and supplier.css. */
+.nd-rq-choice,.nd-rq-invite{display:grid;gap:8px;margin:0;padding:0;border:0;min-width:0}
+.nd-rq-choice legend,.nd-rq-invite legend{margin-bottom:6px;color:var(--nd-ink,#082a54);font:700 16px "DM Sans",sans-serif}
+.nd-rq-choice .nd-fr-check span,.nd-rq-invite .nd-fr-check span{display:grid;gap:2px}
+.nd-rq-choice small,.nd-rq-invite small{color:var(--nd-muted,#4f6274);font-size:14px;font-weight:500}
+.nd-rq-invite ul{display:grid;gap:6px;margin:0;padding:0;list-style:none;max-height:360px;overflow:auto}
+.nd-rq-reach{margin:0;padding:10px 12px;border-radius:12px;background:#eef5fc;color:var(--nd-ink,#082a54);font-size:15px}
+.nd-rq-specs,.nd-rq-note{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.nd-rq-note{padding:10px 12px;border-radius:12px;background:#f6f9fb}
+.nd-rq-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0;font-size:15px;color:var(--nd-muted,#4f6274)}
+.nd-rq-status-open,.nd-rq-status-new,.nd-rq-status-q-submitted{background:#fff3d6;color:#6b4500}
+.nd-rq-status-awarded,.nd-rq-status-q-accepted{background:#e6f4e8;color:#06601c}
+.nd-rq-status-expired{background:#fde8e8;color:#8a1c1c}
+.nd-rq-best{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--nd-green,#087a24);color:#fff;font:700 13px "DM Sans",sans-serif}
+.nd-rq-layout{display:grid;gap:16px;align-items:start}
+.nd-rq-layout>*{min-width:0}
+.nd-rq-summary{display:grid;gap:12px;order:2}
+/* The requirement sits in a narrow column, so each fact stacks its label over its value. */
+.nd-rq-summary .nd-fr-facts>div{grid-template-columns:1fr}
+.nd-rq-tips{padding:12px 14px;border:1px solid var(--nd-line,#dbe4ea);border-radius:14px;background:#fff;font-size:15px}
+.nd-rq-tips ul{margin:6px 0 0;padding-left:20px}
+.nd-rq-h{margin:0 0 10px;font:800 20px/1.25 Manrope,sans-serif;color:var(--nd-ink,#082a54)}
+.nd-rq-main>*+*{margin-top:12px}
+.nd-rq-cards{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.nd-rq-quote{display:grid;gap:10px;overflow-wrap:anywhere}
+.nd-rq-quote.is-accepted{border:2px solid var(--nd-green,#087a24)}
+.nd-rq-quote-title{margin:0;font:800 18px/1.25 Manrope,sans-serif;color:var(--nd-ink,#082a54)}
+.nd-rq-price{display:grid;gap:2px;margin:0;font-size:15px}
+.nd-rq-price strong{font:800 24px/1.2 Manrope,sans-serif;color:var(--nd-ink,#082a54)}
+.nd-rq-price span{color:var(--nd-muted,#4f6274);font-size:14px}
+.nd-rq-tiers{margin:0;padding-left:18px}
+.nd-rq-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.nd-rq-actions .nd-fr-btn{flex:1 1 140px}
+.nd-rq-actions-compact{display:grid;gap:6px}
+.nd-rq-actions-compact .nd-fr-btn{flex:none;padding:0 10px;font-size:15px}
+.nd-rq-table-wrap{display:none}
+.nd-rq-thread{display:grid;gap:8px;margin:0 0 12px;padding:0;list-style:none}
+.nd-rq-thread li{max-width:90%;padding:10px 12px;border-radius:14px;background:#f1f5f8;overflow-wrap:anywhere;white-space:pre-wrap}
+.nd-rq-thread li.is-mine{justify-self:end;background:#e7f3ea}
+.nd-rq-thread p{margin:0}
+.nd-rq-who{color:var(--nd-muted,#4f6274);font-size:13px;font-weight:700}
+.nd-rq-qa{padding-top:8px}
+.nd-rq-trust-small{margin:0;padding-left:18px;font-size:14px}
+@media (min-width:600px){
+  .nd-rq-layout{grid-template-columns:minmax(220px,0.8fr) minmax(0,1.6fr)}
+  .nd-rq-summary{order:0}
+  .nd-rq-cards{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+  .nd-rq-cards-always{grid-template-columns:1fr}
+}
+@media (min-width:600px) and (max-width:1023px){
+  /* Foldables: the quote form sits next to the requirement, so its paired fields stack. */
+  .nd-rq-main .nd-fr-pair-row{grid-template-columns:1fr}
+}
+@media (min-width:1024px){
+  .nd-rq-layout{grid-template-columns:minmax(240px,300px) minmax(0,1fr)}
+  /* Desktop: quotes in one table, one column per supplier. */
+  .nd-rq-cards:not(.nd-rq-cards-always){display:none}
+  .nd-rq-table-wrap{display:block;overflow-x:auto;border:1px solid var(--nd-line,#dbe4ea);border-radius:16px;background:#fff}
+  .nd-rq-table{width:100%;border-collapse:collapse;font-size:15px}
+  .nd-rq-table th,.nd-rq-table td{min-width:170px;padding:10px 12px;border-bottom:1px solid #edf2f6;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+  .nd-rq-table thead th{text-transform:none;letter-spacing:0;font:800 16px/1.3 Manrope,sans-serif;color:var(--nd-ink,#082a54);background:#f6f9fb}
+  .nd-rq-table thead th .nd-rq-best{display:table;margin-top:6px;padding:2px 10px;font:700 13px/1.6 "DM Sans",sans-serif}
+  .nd-rq-table tbody th{min-width:130px;max-width:160px;color:var(--nd-muted,#4f6274);font-size:14px;font-weight:700;background:none;text-transform:none;letter-spacing:0}
+  .nd-rq-table td strong{font:800 18px Manrope,sans-serif;color:var(--nd-ink,#082a54)}
+}
+.nd-fr-link-row{display:flex;flex-wrap:wrap;column-gap:20px}

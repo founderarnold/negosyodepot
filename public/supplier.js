@@ -382,7 +382,7 @@
       + `<section class="section nd-fr-wrap"><div class="container">`
       + `<div class="nd-fb-layout"><aside class="nd-fb-side" aria-label="Filters">${filterForm(flt, "spw")}</aside>`
       + `<div class="nd-fb-main"><div data-nd-sp-results aria-live="polite"><p class="nd-fr-hint">Loading suppliers…</p></div>`
-      + `<div class="nd-fr-actions nd-fb-bar"><button type="button" class="nd-fr-btn nd-fr-btn-soft nd-fb-filter-btn" data-nd-sp-open-filters aria-haspopup="dialog">Filters<span data-nd-sp-fcount>${activeCount(flt) ? ` (${activeCount(flt)})` : ""}</span></button><a class="nd-fr-btn" href="#/looking-for">Post what you need</a></div></div>`
+      + `<div class="nd-fr-actions nd-fb-bar"><button type="button" class="nd-fr-btn nd-fr-btn-soft nd-fb-filter-btn" data-nd-sp-open-filters aria-haspopup="dialog">Filters<span data-nd-sp-fcount>${activeCount(flt) ? ` (${activeCount(flt)})` : ""}</span></button><a class="nd-fr-btn" href="#/requirements/new">Post what you need</a></div></div>`
       + `<aside class="nd-fb-detail" aria-label="Supplier details" aria-live="polite"><p class="nd-fr-empty">Choose a supplier to see their capability profile here.</p></aside></div>`
       + `<p class="nd-fr-link-row"><a class="nd-fr-link" href="#/supplier/requests">Your quote and sample requests</a></p>`
       + `<p class="nd-fr-advice">${esc(ADVICE)}</p></div></section>`
@@ -407,7 +407,8 @@
     const main = `<button type="button" class="nd-fr-btn" data-nd-sp-ask="${esc(x.id)}" data-kind="quote" aria-haspopup="dialog">Request a quote</button>`;
     const more = (samples ? `<button type="button" class="nd-fr-btn nd-fr-btn-soft" data-nd-sp-ask="${esc(x.id)}" data-kind="sample" aria-haspopup="dialog">Request a sample</button>` : "")
       + `<button type="button" class="nd-fr-btn nd-fr-btn-soft" data-nd-sp-group="${esc(x.id)}" aria-haspopup="dialog">Join a group order</button>`;
-    const links = store ? `<p class="nd-fr-link-row"><a class="nd-fr-link" href="${esc(store)}" rel="noopener">See retail products on MarketplacePH</a></p>` : "";
+    const invite = x.example ? "" : `<a class="nd-fr-link" href="#/requirements/new?invite=${encodeURIComponent(x.id)}">Post a buying requirement and invite this supplier</a>`;
+    const links = store || invite ? `<p class="nd-fr-link-row">${invite}${store ? `<a class="nd-fr-link" href="${esc(store)}" rel="noopener">See retail products on MarketplacePH</a>` : ""}</p>` : "";
     if (x.mine) return `<div class="nd-fr-note"><p>This is your own profile.</p><a class="nd-fr-link" href="#/supplier">Edit my supplier profile</a></div>${links}`;
     return sticky
       ? `<div class="nd-sp-more">${more}</div>${links}<div class="nd-fr-actions">${main}</div>`
@@ -536,6 +537,7 @@
     return pageHead(`<a href="#/suppliers">Suppliers</a> / Requests`, view === "inbox" ? "Supply or manufacture · Connect" : "Buy in bulk · Connect", "Quote and sample requests", "Answer buyers with a price, or read suppliers' answers to your requests.")
       + `<section class="section nd-fr-wrap"><div class="container nd-fr-narrow"><nav class="nd-sp-tabs" aria-label="Requests">${tab("inbox", "Received")}${tab("sent", "Sent")}</nav>`
       + `<div data-nd-sp-requests>${signedIn() ? `<p class="nd-fr-hint">Loading…</p>` : signInPrompt("see your requests")}</div>`
+      + `<p class="nd-fr-link-row"><a class="nd-fr-link" href="${view === "inbox" ? "#/supplier/requirements\">Buying requirements that match your profile" : "#/requirements\">My buying requirements and quotes"}</a></p>`
       + `<p class="nd-fr-advice">Payments happen directly between the buyer and the supplier. NegosyoDepot never holds money. Put the final price, delivery and payment terms in writing.</p></div></section>`;
   };
 
