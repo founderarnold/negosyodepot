@@ -68,5 +68,8 @@
   "/sell": "Get your business ready to sell",
   "/sell/teaser": "Write your anonymous teaser",
   "/buy-business": "Businesses for sale",
-  "/deal-rooms": "Your deal rooms"
+  "/deal-rooms": "Your deal rooms",
+  "/supplier": "Your supplier profile",
+  "/supplier/requests": "Quote and sample requests",
+  "/suppliers": "Find suppliers and manufacturers"
 }
