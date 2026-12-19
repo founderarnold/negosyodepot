@@ -88,8 +88,8 @@ try {
       } else check(await page.locator(".nd-fb-side").isVisible() && !(await page.locator("[data-nd-fb-open-filters]").isVisible()), `${where}: expected side filters`);
       await page.locator(`${filters} select[name=max]`).selectOption("100000");
       await page.locator(`${filters} button[type=submit]`).click();
-      await page.waitForFunction(() => location.hash.includes("max=100000"));
-      await page.waitForSelector(".nd-fb-card");
+      // Wait for the filtered list itself: the old cards stay on screen for a moment after the address changes.
+      await page.waitForFunction(() => location.hash.includes("max=100000") && document.querySelectorAll(".nd-fb-card").length === 1).catch(() => {});
       check((await titles(page)).join("|") === "Example fries cart franchise", `${where}: budget filter shows ${(await titles(page)).join("|")}`);
       await page.goto(`${site.origin}/#/franchise?format=master&examples=1`);
       await page.waitForSelector(".nd-fb-card");

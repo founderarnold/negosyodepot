@@ -1,4 +1,4 @@
-// Runs the listings and franchise migrations, their row level security tests and their rollbacks against a throwaway PostgreSQL database.
+// Runs the listings, franchise and business sale migrations, their row level security tests and their rollbacks against a throwaway PostgreSQL database.
 // Needs `psql` and LISTINGS_TEST_DATABASE_URL: an admin connection to a disposable server (never a real project).
 // Example: LISTINGS_TEST_DATABASE_URL=postgres://postgres@localhost:5432/postgres npm run test:db
 import { spawnSync } from "node:child_process";
@@ -50,7 +50,15 @@ try {
     && step("franchise rollback again", dbUrl, ["-f", "supabase/rollbacks/20261219000001_franchise.rollback.sql"])
     && step("rollback", dbUrl, ["-f", "supabase/rollbacks/20261218000001_listings.rollback.sql"])
     && step("re-apply after rollback", dbUrl, ["-f", "supabase/migrations/20261218000001_listings.sql"])
-    && step("re-apply franchise on top", dbUrl, ["-f", "supabase/migrations/20261219000001_franchise.sql"]);
+    && step("re-apply franchise on top", dbUrl, ["-f", "supabase/migrations/20261219000001_franchise.sql"])
+    && step("apply business sale migration", dbUrl, ["-f", "supabase/migrations/20261220000001_business_sale.sql"])
+    && step("business sale row level security tests", dbUrl, ["-f", "supabase/tests/business_sale_rls.sql"], "All business sale RLS tests passed")
+    && step("business sale rollback", dbUrl, ["-f", "supabase/rollbacks/20261220000001_business_sale.rollback.sql"])
+    && step("re-apply business sale after rollback", dbUrl, ["-f", "supabase/migrations/20261220000001_business_sale.sql"])
+    && step("apply deal room migration", dbUrl, ["-f", "supabase/migrations/20261220000002_deal_room.sql"])
+    && step("deal room row level security tests", dbUrl, ["-f", "supabase/tests/deal_room_rls.sql"], "All deal room RLS tests passed")
+    && step("deal room rollback", dbUrl, ["-f", "supabase/rollbacks/20261220000002_deal_room.rollback.sql"])
+    && step("re-apply deal room after rollback", dbUrl, ["-f", "supabase/migrations/20261220000002_deal_room.sql"]);
 } finally {
   psql(admin, ["-c", `drop database if exists ${name}`]);
 }

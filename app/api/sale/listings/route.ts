@@ -1,0 +1,67 @@
+import { type NextRequest } from "next/server";
+import { dbCall } from "@/lib/listings-db";
+import { friendlySaleError, isId, normalizeTeaser } from "@/lib/sale";
+import { context, isAnswer, json } from "@/lib/franchise-server";
+
+const FIELDS = "id,title,summary,category,area_name,status,revision,updated_at,published_at,listing_business_for_sale(*),listing_reviews(status,decision_note,created_at)";
+
+/** The member's own business-for-sale teasers (drafts, in review, published), with the latest review notes. */
+export async function GET(req: NextRequest) {
+  const ctx = context(req, { member: true });
+  if (isAnswer(ctx)) return ctx;
+  const q = new URLSearchParams({ select: FIELDS, listing_type: "eq.business_for_sale", owner_subject: `eq.${ctx.sub}`, order: "updated_at.desc", limit: "20" });
+  const r = await dbCall<unknown[]>(ctx.cfg, `/listings?${q}`, { subject: ctx.sub });
+  if (!r.ok) return json({ configured: true, error: friendlySaleError(r.error), listings: [] }, 503);
+  return json({ configured: true, listings: r.data ?? [] });
+}
+
+/**
+ * Saves a teaser as a draft: { id?, draft, action?: "save" | "submit" | "edit" }.
+ * "submit" sends it to the review queue (the database refuses an incomplete teaser);
+ * "edit" moves a teaser in review or published back to draft so it can be changed.
+ */
+export async function POST(req: NextRequest) {
+  const ctx = context(req, { member: true });
+  if (isAnswer(ctx)) return ctx;
+  const body = (await req.json().catch(() => null)) as { id?: unknown; draft?: unknown; action?: unknown } | null;
+  const action = body?.action === "submit" || body?.action === "edit" ? body.action : "save";
+  let id = isId(body?.id) ? body.id : null;
+  const { cfg, sub } = ctx;
+
+  if (action === "edit") {
+    if (!id) return json({ configured: true, error: "This listing could not be found." }, 400);
+    const r = await dbCall<unknown[]>(cfg, `/listings?id=eq.${id}&select=id,status`, { subject: sub, method: "PATCH", body: { status: "draft" }, returnRows: true });
+    if (!r.ok || !r.data?.length) return json({ configured: true, error: friendlySaleError(r.error) }, r.ok ? 404 : 400);
+    return json({ configured: true, id, status: "draft" });
+  }
+
+  const { listing, detail, errors, missing } = normalizeTeaser(body?.draft);
+  if (errors.length) return json({ configured: true, errors }, 400);
+  if (action === "submit" && missing.length) return json({ configured: true, missing, error: `Finish the teaser first: ${missing.join(", ")}.` }, 400);
+
+  if (!id) {
+    const r = await dbCall<{ id: string }[]>(cfg, "/listings?select=id", { subject: sub, method: "POST", body: listing, returnRows: true });
+    if (!r.ok || !r.data?.[0]?.id) return json({ configured: true, error: friendlySaleError(r.error) }, 400);
+    id = r.data[0].id;
+  } else {
+    const r = await dbCall<unknown[]>(cfg, `/listings?id=eq.${id}&select=id`, { subject: sub, method: "PATCH", body: listing, returnRows: true });
+    if (!r.ok) return json({ configured: true, id, error: friendlySaleError(r.error) }, 400);
+    if (!r.data?.length) return json({ configured: true, error: "This listing could not be found." }, 404);
+  }
+
+  const upd = await dbCall<unknown[]>(cfg, `/listing_business_for_sale?listing_id=eq.${id}&select=listing_id`, { subject: sub, method: "PATCH", body: detail, returnRows: true });
+  if (!upd.ok) return json({ configured: true, id, error: friendlySaleError(upd.error) }, 400);
+  if (!upd.data?.length) {
+    const ins = await dbCall(cfg, "/listing_business_for_sale", { subject: sub, method: "POST", body: { listing_id: id, ...detail } });
+    if (!ins.ok) return json({ configured: true, id, error: friendlySaleError(ins.error) }, 400);
+  }
+
+  if (action === "submit") {
+    const r = await dbCall(cfg, "/rpc/submit_listing_for_review", { subject: sub, method: "POST", body: { p_listing: id } });
+    if (!r.ok) return json({ configured: true, id, status: "draft", error: friendlySaleError(r.error) }, 400);
+    return json({ configured: true, id, status: "in_review", missing: [] });
+  }
+  return json({ configured: true, id, status: "draft", missing });
+}
+
+export const dynamic = "force-dynamic";
