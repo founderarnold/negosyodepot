@@ -15,7 +15,7 @@ const check = (ok, message) => { if (!ok) failures.push(message); };
   const sandbox = { localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)) }, window: {} };
   vm.runInNewContext(readFileSync("public/journey.js", "utf8"), sandbox);
   const J = sandbox.window.NDJourney;
-  const ctx = (over = {}) => ({ saved: 0, compare: 0, requests: 0, pitch: false, hasName: false, hasOffering: false, ...over });
+  const ctx = (over = {}) => ({ saved: 0, compare: 0, requests: 0, pitch: false, hasName: false, hasOffering: false, frSaved: 0, frCompare: 0, frAsked: 0, ...over });
 
   check(J.JOURNEYS.filter((j) => j.side === "buy").map((j) => j.label).join("|") === "Start my first business|Buy a franchise or package|Buy an existing business|Buy in bulk / find suppliers|Find an investor or funder|Invest in or fund a business", "rules: Buy or start choices");
   check(J.JOURNEYS.filter((j) => j.side === "sell").map((j) => j.label).join("|") === "List my franchise|Sell or pasalo my business|Supply or manufacture|Offer professional services|Join Fulfillment by MSMEs", "rules: Sell or supply choices");
@@ -24,13 +24,16 @@ const check = (ok, message) => { if (!ok) failures.push(message); };
     ["start", ctx(), "Discover", "#/find"],
     ["start", ctx({ saved: 1 }), "Qualify", "#/find"],
     ["start", ctx({ compare: 2 }), "Qualify", "#/compare"],
-    ["franchise", ctx(), "Discover", "#/explore?cat=Franchise"],
+    ["franchise", ctx(), "Discover", "#/franchise"],
+    ["franchise", ctx({ frSaved: 1 }), "Qualify", "#/franchise"],
+    ["franchise", ctx({ frCompare: 2 }), "Qualify", "#/franchise/compare"],
+    ["franchise", ctx({ frCompare: 2, frAsked: 1 }), "Connect", "#/franchise/inquiries"],
     ["existing", ctx(), "Discover", "#/explore?cat=Businesses%20for%20sale"],
     ["bulk", ctx(), "Discover", "#/looking-for"],
     ["bulk", ctx({ requests: 1 }), "Connect", "#/fulfillment/providers"],
     ["funding", ctx(), "Discover", "#/funder-finder"],
     ["funding", ctx({ pitch: true }), "Connect", "#/investor-funder"],
-    ["franchise", ctx({ max: 50000 }), "Discover", "#/explore?cat=Franchise&max=50000"],
+    ["franchise", ctx({ max: 50000 }), "Discover", "#/franchise?max=50000"],
     ["invest", ctx(), "Discover", "#/investor-funder"],
     ["invest", ctx({ funderDraft: true }), "Qualify", "#/investor-funder"],
     ["franchisor", ctx(), "Discover", "#/profile"],
@@ -121,7 +124,7 @@ try {
     // Choosing saves the goal in the profile and opens its first step.
     if (phone) await v.page.locator('[data-nd-side="buy"]').click();
     await v.page.locator('[data-nd-journey="franchise"]').click();
-    await v.page.waitForFunction(() => location.hash === "#/explore?cat=Franchise");
+    await v.page.waitForFunction(() => location.hash === "#/franchise");
     const saved = await v.page.evaluate(() => JSON.parse(localStorage.getItem("nd_member_profile_v1") || "{}").journey);
     check(saved === "franchise", `${where}: choice saved as ${saved}`);
     if (v.errors.length) failures.push(`${where}: ${v.errors.join(" | ")}`);

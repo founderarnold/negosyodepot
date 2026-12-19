@@ -1,6 +1,6 @@
 # Franchise journeys
 
-Franchisor side (this step) and buyer side (next step) of journeys 2 and 3.
+Franchisor side (PR #11) and buyer side of journeys 2 and 3.
 
 ## Pages
 
@@ -9,6 +9,12 @@ Franchisor side (this step) and buyer side (next step) of journeys 2 and 3.
 | `#/franchisor` | Readiness self-check (nine yes / not yet questions, kept on the device), then "Start my listing". Shows the member's franchise listings and review notes when the database is on. |
 | `#/franchisor/listing` | Six steps: business (pre-filled from FLAME PH), money, terms and territory, training and outlets, package tiers, check and send. The draft is always kept on the device (`nd_franchise_draft_v1`). |
 | `#/franchisor/leads` | Lead pipeline: inquiry, call, site check, offer, signed, lost. Each lead shows budget, area and timeline; the franchisor replies to the buyer and keeps a private note. |
+| `#/franchise` | Buyer: published franchises filtered by budget (cheapest way to start), area, category and format. Filters open in a bottom sheet below 1024px. Save and Compare on each card. From 600px a listing opens next to the list. With no listings, "Show examples" shows four made-up listings marked "Example, not a real offer" (they cannot receive questions). |
+| `#/franchise/listing/<id>` | One franchise: disclosure card, sticky "Ask a question" and "Request a discovery call" (sends a lead with budget, area, timeline and package). |
+| `#/franchise/compare` | Up to 3 side by side below 1024px (2 on screen, swipe for the 3rd), up to 4 from 1024px. |
+| `#/franchise/inquiries` | The buyer's questions and call requests with the franchisor's replies. |
+
+Device keys: `nd_franchise_saved`, `nd_franchise_compare`, `nd_franchise_asked` (used by "Your next step").
 
 ## Server routes
 

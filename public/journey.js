@@ -26,7 +26,13 @@
     { id: "start", side: "buy", label: "Start my first business", hint: "Set a budget and see packages that fit",
       step: (c) => shopRules("#/find", ["Find a business that fits your budget", "Answer a few questions about budget, time and location to see matching packages.", "Start the business finder"])(c) },
     { id: "franchise", side: "buy", label: "Buy a franchise or package", hint: "Compare franchise kits and negosyo packages",
-      step: (c) => shopRules("#/explore?cat=Franchise", ["Browse franchises and packages", "Look at what each package includes and the total startup cost, not just the package price.", "Browse franchises"])(c) },
+      step: (c) => {
+        const browse = c.max ? `#/franchise?max=${c.max}` : "#/franchise";
+        if (c.frAsked > 0) return ["Connect", "See replies from franchisors", `You asked ${c.frAsked} ${c.frAsked === 1 ? "franchisor" : "franchisors"}. Read their replies and plan a discovery call.`, "Open my questions", "#/franchise/inquiries"];
+        if (c.frCompare >= 2) return ["Qualify", "Compare your picks side by side", `You have ${c.frCompare} franchises in compare. Check the total investment, fees and territory before you ask.`, "Open compare", "#/franchise/compare"];
+        if (c.frSaved + c.frCompare > 0) return ["Qualify", "Pick at least two to compare", "Comparing disclosure cards side by side shows the real differences in cost and support.", "Find one more to compare", browse];
+        return ["Discover", "Browse franchises", "Every franchise shows the same disclosure card: total cost, fees, term, territory and support.", "Browse franchises", browse];
+      } },
     { id: "existing", side: "buy", label: "Buy an existing business", hint: "Businesses for sale and pasalo",
       step: (c) => shopRules("#/explore?cat=Businesses%20for%20sale", ["Browse businesses for sale", "See operating businesses and pasalo offers. Ask for records before you talk price.", "Browse businesses for sale"])(c) },
     { id: "bulk", side: "buy", label: "Buy in bulk / find suppliers", hint: "Post what you need and get quotes",
@@ -97,6 +103,7 @@
       pitch: !!readJson("nd_pitch_deck_draft", null), funderDraft: !!readJson("nd_funder_offer_draft", null),
       max: Number(p.survey?.budgetMax) > 0 ? Number(p.survey.budgetMax) : 0,
       hasName: filled(p.businessName) || filled(p.displayName), hasOffering: filled(p.offering),
+      frSaved: list("nd_franchise_saved"), frCompare: list("nd_franchise_compare"), frAsked: list("nd_franchise_asked"),
       franchiseReady: Object.keys(readJson("nd_franchisor_readiness_v1", {}) || {}).length >= 9,
     };
   };
