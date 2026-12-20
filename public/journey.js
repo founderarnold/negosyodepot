@@ -80,9 +80,14 @@
         return ["Discover", "Build your supplier profile", "Start from your FLAME PH business: what you make, your minimum order, price tiers and where you deliver.", "Build my supplier profile", "#/supplier"];
       } },
     { id: "services", side: "sell", label: "Offer professional services", hint: "Fixed-scope packages for MSMEs",
-      step: (c) => (c.hasOffering
-        ? ["Qualify", "Offer your service", "Register your service so MSMEs can find it in the steps where they need it.", "Offer a service", "#/fulfillment/provider-register"]
-        : ["Discover", "Describe the services you offer", "Add what you do, for whom, and a fixed scope to your profile.", "Update my profile", "#/profile"]) },
+      step: (c) => {
+        // Service packages (services.js): the draft's status, and counts from the last visit to "My service packages" or consults.
+        if (c.svInboxOpen > 0) return ["Connect", "Answer your consult requests", `${c.svInboxOpen} ${c.svInboxOpen === 1 ? "member is" : "members are"} waiting for your answer. Reply in the private conversation.`, "Open consult requests", "#/consults"];
+        if (c.svPublished > 0 || c.svStatus === "published") return ["Grow", "Keep your packages current", "Update your scope, price range and timeline, or add a package for another journey step.", "My service packages", "#/pro"];
+        if (c.svStatus === "in_review") return ["Qualify", "Your package is in review", "A reviewer checks it before members see it. You can plan your next package meanwhile.", "My service packages", "#/pro"];
+        if (c.svDraft) return ["Qualify", "Finish your service package", "Add what is not included, the price range, the timeline and what the client must provide, then send it for review.", "Finish my package", "#/pro/package"];
+        return ["Discover", "Publish a fixed-scope service package", "Say what you do, what is included and not, the price range and timeline. Members see it in the step where they need help.", "Publish a package", "#/pro/package"];
+      } },
     { id: "fulfillment", side: "sell", label: "Join Fulfillment by MSMEs", hint: "Store, pack or deliver for other MSMEs",
       step: () => ["Discover", "See how Fulfillment by MSMEs works", "Learn what providers do, what it costs and how you get matched before you register.", "Read how it works", "#/fulfillment/start"] },
   ];
@@ -134,6 +139,10 @@
       supDraft: !!readJson("nd_supplier_profile_v1", null)?.draft?.businessName,
       supStatus: readJson("nd_supplier_profile_v1", null)?.status || null,
       supRequestsOpen: Math.max(0, Number(readJson("nd_supplier_inbox_v1", null)?.open) || 0),
+      // Service packages (services.js): the professional's draft and counts from the last visit.
+      svDraft: !!readJson("nd_service_package_v1", null)?.draft?.title,
+      svStatus: readJson("nd_service_package_v1", null)?.status || null,
+      ...(() => { const v = readJson("nd_service_consults_v1", {}) || {}; const n = (x) => (Number(x) > 0 ? Number(x) : 0); return { svInboxOpen: n(v.inboxOpen), svPublished: n(v.published) }; })(),
       // Buying requirements (requirements.js): counted on the last visit to each list.
       ...(() => { const b = readJson("nd_requirements_v1", {}) || {}; const n = (v) => (Number(v) > 0 ? Number(v) : 0); return { reqOpen: n(b.open), reqQuotes: n(b.quotes), reqAwarded: n(b.awarded), reqWaiting: n((readJson("nd_requirements_inbox_v1", {}) || {}).waiting) }; })(),
       ...(() => { const r = readJson("nd_sale_rooms_v1", {}) || {}; const n = (v) => (Number(v) > 0 ? Number(v) : 0); return { dealSellerWaiting: n(r.sellerWaiting), dealSellerOpen: n(r.sellerOpen), dealBuyerOpen: n(r.buyerOpen) }; })(),

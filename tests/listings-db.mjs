@@ -1,4 +1,4 @@
-// Runs the listings, franchise, business sale, supplier profile and buying requirement migrations, their row level security tests and their rollbacks against a throwaway PostgreSQL database.
+// Runs the listings, franchise, business sale, supplier profile, buying requirement and service package migrations, their row level security tests and their rollbacks against a throwaway PostgreSQL database.
 // Needs `psql` and LISTINGS_TEST_DATABASE_URL: an admin connection to a disposable server (never a real project).
 // Example: LISTINGS_TEST_DATABASE_URL=postgres://postgres@localhost:5432/postgres npm run test:db
 import { spawnSync } from "node:child_process";
@@ -66,7 +66,11 @@ try {
     && step("apply buying requirements migration", dbUrl, ["-f", "supabase/migrations/20261222000001_buying_requirements.sql"])
     && step("buying requirement row level security tests", dbUrl, ["-f", "supabase/tests/buying_requirements_rls.sql"], "All buying requirement RLS tests passed")
     && step("buying requirements rollback", dbUrl, ["-f", "supabase/rollbacks/20261222000001_buying_requirements.rollback.sql"])
-    && step("re-apply buying requirements after rollback", dbUrl, ["-f", "supabase/migrations/20261222000001_buying_requirements.sql"]);
+    && step("re-apply buying requirements after rollback", dbUrl, ["-f", "supabase/migrations/20261222000001_buying_requirements.sql"])
+    && step("apply service packages migration", dbUrl, ["-f", "supabase/migrations/20261223000001_service_packages.sql"])
+    && step("service package row level security tests", dbUrl, ["-f", "supabase/tests/service_packages_rls.sql"], "All service package RLS tests passed")
+    && step("service packages rollback", dbUrl, ["-f", "supabase/rollbacks/20261223000001_service_packages.rollback.sql"])
+    && step("re-apply service packages after rollback", dbUrl, ["-f", "supabase/migrations/20261223000001_service_packages.sql"]);
 } finally {
   psql(admin, ["-c", `drop database if exists ${name}`]);
 }

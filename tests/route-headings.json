@@ -74,5 +74,9 @@
   "/suppliers": "Find suppliers and manufacturers",
   "/supplier/requirements": "Buying requirements for you",
   "/requirements": "My buying requirements",
-  "/requirements/new": "Post a buying requirement"
+  "/requirements/new": "Post a buying requirement",
+  "/services": "Find a professional",
+  "/pro": "My service packages",
+  "/pro/package": "Publish a service package",
+  "/consults": "Consult requests"
 }
