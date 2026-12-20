@@ -11,7 +11,7 @@
     "test:bundles": "node tests/bundles.mjs",
     "test:routes": "node tests/public-routes.mjs",
     "test:mobile-quality": "node tests/mobile-quality.mjs",
-    "test": "node tests/bundles.mjs && node tests/public-routes.mjs && node tests/mobile-quality.mjs && node tests/journey.mjs && node tests/survey.mjs && node tests/listings-db-client.mjs && node tests/franchise-lib.mjs && node tests/franchisor.mjs && node tests/franchise-buyer.mjs && node tests/sale-lib.mjs && node tests/sale.mjs && node tests/supplier-lib.mjs && node tests/supplier.mjs && node tests/requirements-lib.mjs && node tests/requirements.mjs && node tests/services-lib.mjs && node tests/services.mjs && node tests/listings-db.mjs",
+    "test": "node tests/bundles.mjs && node tests/public-routes.mjs && node tests/mobile-quality.mjs && node tests/journey.mjs && node tests/survey.mjs && node tests/listings-db-client.mjs && node tests/franchise-lib.mjs && node tests/franchisor.mjs && node tests/franchise-buyer.mjs && node tests/sale-lib.mjs && node tests/sale.mjs && node tests/supplier-lib.mjs && node tests/supplier.mjs && node tests/requirements-lib.mjs && node tests/requirements.mjs && node tests/services-lib.mjs && node tests/services.mjs && node tests/inbox-lib.mjs && node tests/inbox.mjs && node tests/listings-db.mjs",
     "test:journey": "node tests/journey.mjs",
     "test:survey": "node tests/survey.mjs",
     "test:listings-client": "node tests/listings-db-client.mjs",
@@ -26,7 +26,9 @@
     "test:requirements": "node tests/requirements.mjs",
     "test:requirements-lib": "node tests/requirements-lib.mjs",
     "test:services": "node tests/services.mjs",
-    "test:services-lib": "node tests/services-lib.mjs"
+    "test:services-lib": "node tests/services-lib.mjs",
+    "test:inbox": "node tests/inbox.mjs",
+    "test:inbox-lib": "node tests/inbox-lib.mjs"
   },
   "dependencies": {
     "next": "15.5.27",

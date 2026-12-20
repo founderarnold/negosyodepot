@@ -78,5 +78,6 @@
   "/services": "Find a professional",
   "/pro": "My service packages",
   "/pro/package": "Publish a service package",
-  "/consults": "Consult requests"
+  "/consults": "Consult requests",
+  "/inbox": "Inbox"
 }

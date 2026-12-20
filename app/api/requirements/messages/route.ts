@@ -1,7 +1,8 @@
-import { type NextRequest } from "next/server";
+import { after, type NextRequest } from "next/server";
 import { dbCall } from "@/lib/listings-db";
 import { friendlyDbError, isId, normalizeMessage } from "@/lib/requirements";
 import { context, isAnswer, json } from "@/lib/franchise-server";
+import { sendInboxAlerts } from "@/lib/inbox-server";
 
 /** Questions and answers under one quote, between the buyer and that supplier only. GET ?quote=<id>; POST { quoteId, body }. */
 export async function GET(req: NextRequest) {
@@ -17,6 +18,8 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const ctx = context(req, { member: true });
   if (isAnswer(ctx)) return ctx;
+  // Tells the other member on FLAME PH (short alert, no message text), after this answer has gone back.
+  after(() => sendInboxAlerts(ctx.cfg, ctx.sub));
   const { row, errors } = normalizeMessage(await req.json().catch(() => null));
   if (errors.length) return json({ configured: true, errors }, 400);
   const r = await dbCall<unknown[]>(ctx.cfg, "/requirement_messages?select=id,quote_id,author_side,body,created_at", { subject: ctx.sub, method: "POST", body: row, returnRows: true });

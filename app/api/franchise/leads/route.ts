@@ -1,7 +1,8 @@
-import { type NextRequest } from "next/server";
+import { after, type NextRequest } from "next/server";
 import { dbCall } from "@/lib/listings-db";
 import { friendlyDbError, normalizeLead, normalizeLeadUpdate } from "@/lib/franchise";
 import { context, isAnswer, json } from "@/lib/franchise-server";
+import { sendInboxAlerts } from "@/lib/inbox-server";
 
 /**
  * Franchise leads. GET ?view=pipeline: leads on the member's own listings (franchisor).
@@ -22,6 +23,8 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const ctx = context(req, { member: true });
   if (isAnswer(ctx)) return ctx;
+  // Tells the other member on FLAME PH (short alert, no message text), after this answer has gone back.
+  after(() => sendInboxAlerts(ctx.cfg, ctx.sub));
   const { row, errors } = normalizeLead(await req.json().catch(() => null));
   if (errors.length) return json({ configured: true, errors }, 400);
   const r = await dbCall<{ id: string; stage: string }[]>(ctx.cfg, "/franchise_leads?select=id,stage", { subject: ctx.sub, method: "POST", body: row, returnRows: true });
@@ -32,6 +35,8 @@ export async function POST(req: NextRequest) {
 export async function PATCH(req: NextRequest) {
   const ctx = context(req, { member: true });
   if (isAnswer(ctx)) return ctx;
+  // Tells the other member on FLAME PH (short alert, no message text), after this answer has gone back.
+  after(() => sendInboxAlerts(ctx.cfg, ctx.sub));
   const { id, patch, errors } = normalizeLeadUpdate(await req.json().catch(() => null));
   if (errors.length || !id) return json({ configured: true, errors }, 400);
   const r = await dbCall<unknown[]>(ctx.cfg, `/franchise_leads?id=eq.${id}&select=id,stage,reply,replied_at,lost_reason,stage_changed_at`, { subject: ctx.sub, method: "PATCH", body: patch, returnRows: true });

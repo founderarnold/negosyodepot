@@ -1,0 +1,65 @@
+/* ---- Inbox (public/inbox.js) ---- */
+.nd-ib-layout{display:grid;gap:16px;align-items:start}
+.nd-ib-layout>*{min-width:0}
+.nd-ib-side,.nd-ib-detail{display:none}
+.nd-ib-layout.has-thread .nd-ib-detail{display:block}
+.nd-ib-layout.has-thread .nd-ib-bar,.nd-ib-layout.has-thread [data-nd-ib-list]{display:none}
+.nd-ib-back{margin:0 0 8px}
+.nd-ib-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.nd-ib-bar .nd-fr-btn{flex:1 1 140px}
+.nd-ib-filters{display:grid;gap:8px}
+.nd-ib-filter-title{margin:4px 0 0;color:var(--nd-ink,#082a54);font:700 16px "DM Sans",sans-serif}
+.nd-ib-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.nd-ib-chip{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid #9fb2c3;border-radius:999px;background:#fff;color:var(--nd-ink,#082a54);font:700 15px "DM Sans",sans-serif;text-decoration:none}
+.nd-ib-chip[aria-current]{border-color:var(--nd-green,#087a24);background:#f2faf3;color:#06601c}
+.nd-ib-chip:focus-visible,.nd-ib-card:focus-visible{outline:3px solid #0b63c4;outline-offset:2px}
+.nd-ib-list{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.nd-ib-card{display:grid;gap:4px;min-height:44px;padding:12px 14px;border:1px solid var(--nd-line,#dbe4ea);border-radius:16px;background:#fff;color:var(--nd-ink,#082a54);text-decoration:none}
+.nd-ib-card:hover{border-color:#9fb2c3}
+.nd-ib-card.is-unread{border-left:5px solid var(--nd-green,#087a24);background:#f7fcf8}
+.nd-ib-card[aria-current]{border:2px solid var(--nd-green,#087a24)}
+.nd-ib-card-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:13px}
+.nd-ib-kind{color:var(--nd-muted,#4f6274);font:700 13px "DM Sans",sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.nd-ib-side-tag{padding:1px 8px;border-radius:999px;background:#eef3f7;color:#2c4257;font:700 12px "DM Sans",sans-serif}
+.nd-ib-time{margin-left:auto;color:var(--nd-muted,#4f6274);font-size:13px}
+.nd-ib-title{font:800 17px/1.3 Manrope,sans-serif;overflow-wrap:anywhere}
+.nd-ib-card.is-unread .nd-ib-title{color:#04213f}
+.nd-ib-last{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--nd-muted,#4f6274);font-size:15px}
+.nd-ib-card.is-unread .nd-ib-last{color:var(--nd-ink,#082a54);font-weight:700}
+.nd-ib-new{padding:1px 8px;border-radius:999px;background:var(--nd-green,#087a24);color:#fff;font:700 12px "DM Sans",sans-serif}
+.nd-ib-detail{padding:16px;border:1px solid var(--nd-line,#dbe4ea);border-radius:16px;background:#fff}
+.nd-ib-detail>*+*{margin-top:12px}
+.nd-ib-h3{margin:16px 0 0;font:800 16px Manrope,sans-serif}
+.nd-ib-timeline{display:grid;gap:0;margin:8px 0 0;padding:0;list-style:none}
+.nd-ib-timeline li{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:baseline;padding:10px 0;border-top:1px solid #edf2f6;font-size:15px}
+.nd-ib-timeline li:first-child{border-top:0}
+.nd-ib-who{font-weight:700}
+.nd-ib-timeline time{color:var(--nd-muted,#4f6274);font-size:13px;white-space:nowrap}
+.nd-ib-actions{align-items:center;gap:8px 16px}
+.nd-ib-starts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.nd-ib-flame{margin-top:16px}
+/* Phones: the conversation's one main action stays at the bottom, above the tab bar (.nd-fr-actions is sticky). */
+@media (max-width:599px){
+  .nd-ib-detail{padding:14px}
+  .nd-ib-layout.has-thread .nd-ib-actions .nd-fr-btn{flex:1 1 100%}
+}
+/* Foldables and tablets: list and conversation side by side. */
+@media (min-width:600px){
+  .nd-ib-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+  .nd-ib-detail{display:block;position:sticky;top:84px}
+  .nd-ib-detail .nd-ib-actions{position:static;margin:12px 0 0}
+  .nd-ib-layout.has-thread .nd-ib-bar,.nd-ib-layout.has-thread [data-nd-ib-list]{display:block}
+  .nd-ib-layout.has-thread .nd-ib-bar{display:flex}
+  .nd-ib-back{display:none}
+}
+/* Laptops and desktops: filters, list and conversation. */
+@media (min-width:1024px){
+  .nd-ib-layout{grid-template-columns:200px minmax(0,1fr) minmax(0,1.1fr)}
+  .nd-ib-side{display:block;position:sticky;top:84px;padding:14px;border:1px solid var(--nd-line,#dbe4ea);border-radius:16px;background:#fff}
+  .nd-ib-side .nd-ib-chips{flex-direction:column}
+  .nd-ib-side .nd-ib-chip{justify-content:flex-start;width:100%}
+  .nd-ib-filter-btn{display:none}
+}
+/* Tab bar and rail badge: how many are new. */
+.nd-tab-badge{position:absolute;top:4px;left:calc(50% + 4px);min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#c62828;color:#fff;font:700 11px/18px "DM Sans",sans-serif;text-align:center}
+.nd-tab-badge[hidden]{display:none}
