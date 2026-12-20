@@ -3,6 +3,7 @@ import { dbCall } from "@/lib/listings-db";
 import { friendlyDbError, isId, normalizeQuote } from "@/lib/requirements";
 import { context, isAnswer, json } from "@/lib/franchise-server";
 import { sendInboxAlerts } from "@/lib/inbox-server";
+import { sendPointEvents } from "@/lib/points-server";
 import { badgesFor } from "@/lib/supplier-server";
 
 /**
@@ -34,7 +35,7 @@ export async function POST(req: NextRequest) {
   const ctx = context(req, { member: true });
   if (isAnswer(ctx)) return ctx;
   // Tells the other member on FLAME PH (short alert, no message text), after this answer has gone back.
-  after(() => sendInboxAlerts(ctx.cfg, ctx.sub));
+  after(() => Promise.all([sendInboxAlerts(ctx.cfg, ctx.sub), sendPointEvents(ctx.cfg, ctx.sub)]));
   const { row, errors } = normalizeQuote(await req.json().catch(() => null));
   if (!row.requirement_id || !row.listing_id) errors.unshift("This requirement could not be found.");
   if (errors.length) return json({ configured: true, errors }, 400);
@@ -47,7 +48,7 @@ export async function PATCH(req: NextRequest) {
   const ctx = context(req, { member: true });
   if (isAnswer(ctx)) return ctx;
   // Tells the other member on FLAME PH (short alert, no message text), after this answer has gone back.
-  after(() => sendInboxAlerts(ctx.cfg, ctx.sub));
+  after(() => Promise.all([sendInboxAlerts(ctx.cfg, ctx.sub), sendPointEvents(ctx.cfg, ctx.sub)]));
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   const id = body?.id;
   if (!isId(id)) return json({ configured: true, errors: ["This quote could not be found."] }, 400);

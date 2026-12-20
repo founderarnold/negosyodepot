@@ -1,4 +1,4 @@
-// Runs the listings, franchise, business sale, supplier profile, buying requirement, service package and inbox migrations, their row level security tests and their rollbacks against a throwaway PostgreSQL database.
+// Runs the listings, franchise, business sale, supplier profile, buying requirement, service package, inbox and points migrations, their row level security tests and their rollbacks against a throwaway PostgreSQL database.
 // Needs `psql` and LISTINGS_TEST_DATABASE_URL: an admin connection to a disposable server (never a real project).
 // Example: LISTINGS_TEST_DATABASE_URL=postgres://postgres@localhost:5432/postgres npm run test:db
 import { spawnSync } from "node:child_process";
@@ -74,7 +74,11 @@ try {
     && step("apply inbox migration", dbUrl, ["-f", "supabase/migrations/20261224000001_inbox.sql"])
     && step("inbox row level security tests", dbUrl, ["-f", "supabase/tests/inbox_rls.sql"], "All inbox RLS tests passed")
     && step("inbox rollback", dbUrl, ["-f", "supabase/rollbacks/20261224000001_inbox.rollback.sql"])
-    && step("re-apply inbox after rollback", dbUrl, ["-f", "supabase/migrations/20261224000001_inbox.sql"]);
+    && step("re-apply inbox after rollback", dbUrl, ["-f", "supabase/migrations/20261224000001_inbox.sql"])
+    && step("apply points migration", dbUrl, ["-f", "supabase/migrations/20261225000001_points.sql"])
+    && step("points row level security tests", dbUrl, ["-f", "supabase/tests/points_rls.sql"], "All points RLS tests passed")
+    && step("points rollback", dbUrl, ["-f", "supabase/rollbacks/20261225000001_points.rollback.sql"])
+    && step("re-apply points after rollback", dbUrl, ["-f", "supabase/migrations/20261225000001_points.sql"]);
 } finally {
   psql(admin, ["-c", `drop database if exists ${name}`]);
 }

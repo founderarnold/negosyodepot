@@ -1,0 +1,49 @@
+/*
+ * FLAME PH colours for NegosyoDepot (owner, 20 Dec 2026): the same palette as flameph.org, so the ecosystem looks like
+ * one family, and every text and button passes WCAG 2.2 AA contrast (4.5:1 for text, 3:1 for large text and icons).
+ *   navy  #003289  main colour: headings, links, main buttons, active tabs (on white 12.6:1)
+ *   flame #c63d0c  "Join", "Redeem" and other one-per-screen calls to action (white on it 5.0:1)
+ *   ink   #14161c  body text; muted #4b5262 (on white 7.9:1); lines #e3e6ee; soft backgrounds #f6f7fb, #eef3fc
+ * Loaded last in the bundle, so it wins over the older files without rewriting them.
+ */
+:root{
+  --fp-navy:#003289;--fp-navy-dark:#00246b;--fp-navy-soft:#eef3fc;--fp-flame:#c63d0c;--fp-flame-dark:#a8330a;--fp-flame-soft:#fff0e6;
+  --fp-ink:#14161c;--fp-muted:#4b5262;--fp-line:#e3e6ee;--fp-paper:#f6f7fb;--fp-ok:#0f7a3d;--fp-focus:#0b4fd1;
+  --ink:#0b1f4d;--muted:#4b5262;--green:#003289;--green2:#eef3fc;--lime:#e8501a;--blue:#0b4fd1;--paper:#f6f7fb;--line:#e3e6ee;--gold:#f5b31a;
+  --nd-green:#003289;--nd-green-dark:#00246b;--nd-ink:#14161c;--nd-muted:#4b5262;--nd-line:#e3e6ee;--nd-paper:#f6f7fb;
+}
+body{color:var(--fp-ink)}
+
+/* Wordmark: navy "negosyo", flame "depot". */
+.nd-wordmark b{color:var(--fp-navy)}.nd-wordmark strong{color:var(--fp-flame)}
+
+/* Buttons. Main = navy, call to action = flame, soft = navy on pale blue. Any text inside a button takes the button's colour. */
+.btn-primary,.btn.btn-primary,.hero-actions .btn-primary{background:var(--fp-navy);color:#fff;border-color:var(--fp-navy)}
+.btn-primary:hover,.btn.btn-primary:hover{background:var(--fp-navy-dark);color:#fff}
+.btn-soft,.btn.btn-soft{background:var(--fp-navy-soft);color:var(--fp-navy)}
+.btn-soft:hover{background:#dfe8fa;color:var(--fp-navy-dark)}
+.btn-outline,.btn.btn-outline{border-color:var(--fp-navy);color:var(--fp-navy);background:#fff}
+.btn strong,.btn b{color:inherit}
+.nd-signin{background:var(--fp-flame)}.nd-signin:hover{background:var(--fp-flame-dark)}
+.nd-next-action{background:var(--fp-navy)}
+
+/* Small labels that were too pale: kickers, pills, step numbers, badges, arrow links. */
+.section-kicker,.link-arrow,.step-num,.guide-step-number,.listing-badge,.fulfillment-next-grid a,.dash-side a.active{color:var(--fp-navy)}
+.status-pill{background:#fbefd6;color:#6b4a00}
+.guide-step-number{background:var(--fp-navy-soft)}
+.construction{background:var(--fp-navy-soft);border-top-color:#c9d6f0}
+.construction p{color:#24324d}.construction strong{color:#0b1f4d}
+.construction .btn{background:var(--fp-flame);color:#fff}
+.construction .btn strong{color:#fff}
+
+/* Tab bar and side menu: navy for the current place, like flameph.org. */
+.nd-tab.is-active{color:var(--fp-navy)}
+.nd-tab.is-active::before{background:var(--fp-navy)}
+.nd-menu-group a[aria-current],.nd-menu-all a[aria-current],.nd-popover a[aria-current]{background:var(--fp-navy-soft);color:var(--fp-navy)}
+.nd-shell-on a:focus-visible,.nd-shell-on button:focus-visible,.nd-shell-on summary:focus-visible,.nd-shell-on input:focus-visible{outline:3px solid var(--fp-focus);outline-offset:2px}
+.nd-next{border-color:#c9d6f0;background:var(--fp-navy-soft)}
+.nd-next .nd-next-kicker{color:var(--fp-flame-dark)}
+
+/* Dark bands keep white headings. */
+.home-funder-section .section-head h2,.home-funder-section h2{color:#fff}
+.home-funder-section .section-kicker{color:#ffc4a8}

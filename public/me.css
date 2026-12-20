@@ -1,0 +1,61 @@
+/* Me page, FLAME PH points, Add to Home Screen and invite boxes (public/me.js). Phone first. */
+.nd-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border:2px solid transparent;border-radius:12px;font:700 16px/1.2 "DM Sans",sans-serif;text-decoration:none;cursor:pointer}
+.nd-btn-primary{background:var(--fp-navy,#003289);color:#fff}.nd-btn-primary:hover{background:var(--fp-navy-dark,#00246b)}
+.nd-btn-flame{background:var(--fp-flame,#c63d0c);color:#fff}.nd-btn-flame:hover{background:var(--fp-flame-dark,#a8330a)}
+.nd-btn-outline{background:#fff;border-color:var(--fp-navy,#003289);color:var(--fp-navy,#003289)}.nd-btn-outline:hover{background:var(--fp-navy-soft,#eef3fc)}
+.nd-btn-quiet{background:none;color:var(--fp-muted,#4b5262);border-color:var(--fp-line,#e3e6ee)}
+.nd-btn-wide{width:100%}
+.nd-inline-link{display:inline-flex;align-items:center;min-height:44px;padding:0 2px;border:0;background:none;color:var(--fp-navy,#003289);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.nd-btn svg,.nd-me svg,.nd-invite svg,.nd-install-box svg{flex:none}
+
+.nd-me{display:grid;gap:14px;max-width:720px;margin:0 auto;padding:14px 12px 24px}
+.nd-me-head{display:flex;align-items:center;gap:14px;padding:18px 16px;border:1px solid var(--fp-line,#e3e6ee);border-radius:16px;background:#fff}
+.nd-me-head h1{margin:0;font:800 24px/1.2 Manrope,sans-serif;color:var(--fp-navy,#003289)}
+.nd-me-head p{margin:4px 0 0;color:var(--fp-muted,#4b5262)}
+.nd-me-head-out{display:grid}
+.nd-me-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nd-me-fine{font-size:14px}
+.nd-me-avatar{display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:50%;background:var(--fp-navy,#003289);color:#fff;font:800 24px Manrope,sans-serif}
+
+.nd-points-card{display:grid;gap:8px;padding:18px 16px;border-radius:16px;background:linear-gradient(135deg,#003289,#00246b);color:#fff}
+.nd-points-card p{margin:0;color:#fff}
+.nd-points-kicker{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#ffd9c7!important}
+.nd-points-balance strong{font:800 44px/1 Manrope,sans-serif}.nd-points-balance span{font-size:16px;font-weight:700}
+.nd-points-level{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.nd-points-bar{height:10px;border-radius:999px;background:rgba(255,255,255,.25);overflow:hidden}
+.nd-points-bar span{display:block;height:100%;border-radius:inherit;background:#ffb08a}
+.nd-points-note{font-size:14px;color:#dbe4f7!important}
+.nd-points-card .nd-btn{justify-self:start;margin-top:4px}
+.nd-points-card .nd-btn-outline{background:#fff}
+.nd-points-wait{opacity:.9}
+
+.nd-me-links,.nd-install-box,.nd-invite{padding:16px;border:1px solid var(--fp-line,#e3e6ee);border-radius:16px;background:#fff}
+.nd-me-links h2,.nd-install-box h2,.nd-invite h2{display:flex;align-items:center;gap:10px;margin:0 0 8px;font:800 19px/1.25 Manrope,sans-serif;color:var(--fp-navy,#003289)}
+.nd-me-links h2 svg,.nd-install-box h2 svg,.nd-invite h2 svg{color:var(--fp-flame,#c63d0c)}
+.nd-me-links ul{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0;padding:0;list-style:none}
+.nd-me-links a{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px;border:1px solid var(--fp-line,#e3e6ee);border-radius:12px;color:var(--fp-ink,#14161c);font-weight:700;text-decoration:none}
+.nd-me-links a svg{color:var(--fp-navy,#003289)}
+.nd-me-links a:hover{border-color:var(--fp-navy,#003289);background:var(--fp-navy-soft,#eef3fc)}
+.nd-install-box p,.nd-invite p{margin:0 0 10px;color:var(--fp-muted,#4b5262)}
+.nd-install-status{font-size:14px}
+.nd-invite-row{display:flex;gap:8px;margin-bottom:6px}
+.nd-invite-input{flex:1;min-width:0;min-height:48px;padding:0 12px;border:1px solid #b7c3d8;border-radius:12px;background:var(--fp-paper,#f6f7fb);color:var(--fp-ink,#14161c);font:500 14px ui-monospace,Menlo,monospace}
+.nd-invite-note{font-size:14px}
+.nd-invite .nd-btn-wide{margin-top:4px}
+.nd-share-fallback{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.nd-share-fallback[hidden]{display:none}
+.nd-tips{margin-top:14px;padding:14px;border-radius:12px;background:var(--fp-flame-soft,#fff0e6)}
+.nd-tips h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font:800 16px Manrope,sans-serif;color:#7a2604}
+.nd-tips h3 svg{color:var(--fp-flame,#c63d0c)}
+.nd-tips ul{display:grid;gap:8px;margin:0 0 10px;padding:0;list-style:none}
+.nd-tips li{display:flex;align-items:flex-start;gap:10px;color:var(--fp-ink,#14161c);font-size:15px}
+.nd-tip-pts{flex:none;min-width:48px;padding:2px 8px;border-radius:999px;background:var(--fp-flame,#c63d0c);color:#fff;font-weight:800;text-align:center}
+.nd-tips p{color:#3d2a20}
+.nd-tips .nd-tips-fine{margin:0;font-size:13px}
+.nd-me-logout{justify-self:start}
+.nd-install-invite{padding-top:8px}
+.nd-install-invite .nd-invite{max-width:720px}
+@media (max-width:359px){.nd-me-links ul,.nd-me-actions,.nd-share-fallback{grid-template-columns:1fr}.nd-invite-row{flex-direction:column}}
+@media (min-width:600px){.nd-me{padding-top:20px}}
+.nd-btn[hidden],[data-install-app][hidden]{display:none}
+.nd-points-next{font-size:14px}

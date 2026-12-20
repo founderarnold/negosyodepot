@@ -136,7 +136,7 @@ try {
 
     // Signed in: avatar instead of sign-in, Inbox opens NegosyoDepot's own Inbox, and "Your next step" shows one action.
     const signed = await open(width, "/dashboard", { member });
-    check(await signed.page.locator(".nd-avatar").isVisible(), `${where}: avatar missing when signed in`);
+    check(await signed.page.locator(".nd-account .nd-avatar").isVisible(), `${where}: avatar missing when signed in`);
     const next = signed.page.locator(".nd-next:visible");
     check((await next.count()) === 1 && (await next.locator("a").count()) === 1, `${where}: "Your next step" should show once with one action`);
     if (width < 1024) {
