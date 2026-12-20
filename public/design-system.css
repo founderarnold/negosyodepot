@@ -212,6 +212,7 @@ body { background:#e8f4fb; padding:14px; color:#092f68; }
 .hero-brand-wordmark span { color:#084e9c; }
 .hero-brand-wordmark strong { color:#139b48; }
 .hero-brand-wordmark small { color:#064c9b; font-size:.55em; letter-spacing:-.06em; }
+.hero-brand-wordmark img { display:block; width:min(100%,420px); height:auto; }
 .hero h1 { max-width:700px; margin:0 0 14px; color:#0b3974; font-size:clamp(1.65rem,2.2vw,2.15rem); line-height:1.15; letter-spacing:-.045em; white-space:nowrap; }
 .hero-copy { max-width:600px; margin:0 0 19px; color:#1b3d67; font-size:14px; line-height:1.55; }
 .home-shortcuts { width:min(100%,630px); max-width:none; margin:18px 0 17px; padding:0; border:0; grid-template-columns:repeat(5,minmax(0,1fr)); }

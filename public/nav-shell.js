@@ -140,6 +140,10 @@
     return escapeHtml((m.name || m.email || "M").trim().slice(0, 1).toUpperCase());
   };
 
+  // New NegosyoDepot logo (owner, 20 Dec 2026): blue N, red D and a yellow cart. The wide file has the words beside the mark.
+  // Phones under 360px show the mark alone so the top bar keeps room for its buttons.
+  const LOGO = `<picture><source media="(max-width:359px)" srcset="/assets/nd2026-negosyodepot-mark-small.webp" width="184" height="120"><img class="nd-logo-img" src="/assets/nd2026-negosyodepot-logo-wide.webp" width="756" height="136" alt="NegosyoDepot.com" decoding="async"></picture>`;
+
   const ecosystemSwitcher = () => `<details class="nd-switcher"><summary aria-label="Apps: switch between FLAME PH apps">${icon("grid", 20)}<span class="nd-switcher-label">Apps</span></summary><div class="nd-popover" role="group" aria-label="FLAME PH ecosystem apps"><a href="${FLAME}" rel="noopener"><strong>FLAME PH</strong><small>Community, learning and your account</small></a><a href="${signedIn() ? MARKETPLACE_SSO : MARKETPLACE}" rel="noopener"><strong>MarketplacePH</strong><small>Products, delivery and jobs</small></a><a href="#/" aria-current="true"><strong>NegosyoDepot</strong><small>You are here: business opportunities and B2B</small></a></div></details>`;
 
   const accountButton = () => signedIn()
@@ -149,7 +153,7 @@
   window.header = function navShellHeader() {
     return `<header class="nd-topbar"><div class="nd-topbar-row">`
       + `<button class="nd-icon-btn nd-menu-btn" type="button" data-nd-open-menu aria-label="Open menu" aria-haspopup="dialog">${icon("menu")}</button>`
-      + `<a class="nd-logo" href="#/" aria-label="NegosyoDepot home"><span class="nd-wordmark"><b>negosyo</b><strong>depot</strong></span></a>`
+      + `<a class="nd-logo" href="#/" aria-label="NegosyoDepot home">${LOGO}</a>`
       + `<form class="nd-search" role="search" data-nd-search><label class="sr-only" for="ndSearch">Search businesses</label><input id="ndSearch" name="q" type="search" placeholder="Search businesses, suppliers, services" autocomplete="off"><button type="submit" aria-label="Search">${icon("search", 20)}</button></form>`
       + `<button class="nd-icon-btn nd-search-btn" type="button" data-mobile-search aria-label="Search businesses">${icon("search")}</button>`
       + ecosystemSwitcher() + accountButton()
@@ -238,7 +242,7 @@
   const acc = (key, iconName, label, body) => `<details class="nd-acc" name="nd-acc" data-nd-acc="${key}"><summary>${icon(iconName, 22)}<span>${label}</span>${icon("chev", 18)}</summary><div class="nd-acc-panel">${body}</div></details>`;
   const P = () => window.NDPoints;
   const menuDrawer = () => `<dialog class="nd-drawer" data-nd-menu aria-labelledby="ndMenuTitle">`
-    + `<div class="nd-drawer-head"><a class="nd-logo" href="#/" aria-label="NegosyoDepot home"><span class="nd-wordmark"><b>negosyo</b><strong>depot</strong></span></a><h2 id="ndMenuTitle" class="sr-only">Menu</h2><button class="nd-close-btn" type="button" data-nd-close aria-label="Close menu">${icon("close", 20)}<span aria-hidden="true">Close</span></button></div>`
+    + `<div class="nd-drawer-head"><a class="nd-logo" href="#/" aria-label="NegosyoDepot home">${LOGO}</a><h2 id="ndMenuTitle" class="sr-only">Menu</h2><button class="nd-close-btn" type="button" data-nd-close aria-label="Close menu">${icon("close", 20)}<span aria-hidden="true">Close</span></button></div>`
     + drawerAccount()
     + `<form class="nd-drawer-search" role="search" data-nd-search><label class="sr-only" for="ndDrawerSearch">Search businesses, suppliers and services</label><input id="ndDrawerSearch" name="q" type="search" placeholder="Search businesses, suppliers, services…" autocomplete="off"><button type="submit" aria-label="Search">${icon("search", 20)}</button></form>`
     + `<ul class="nd-quick">${QUICK.map(([l, h]) => `<li><a href="${h}">${linkIcon(h, 22)}<span>${l}</span></a></li>`).join("")}</ul>`

@@ -1,20 +1,24 @@
-const CACHE_NAME = "negosyodepot-shell-v8";
+const CACHE_NAME = "negosyodepot-shell-v9";
 const SHELL = [
   "/",
   "/index.html",
-  "/bundles/site.css?v=4ae73b54e0",
-  "/bundles/site.js?v=b9e15b5484",
+  "/bundles/site.css?v=8070dc1ead",
+  "/bundles/site.js?v=c0242f9b66",
   "/manifest.webmanifest",
   "/assets/app-icon-192.png",
   "/assets/app-icon-512.png",
+  "/assets/nd2026-app-icon-192.png",
+  "/assets/nd2026-app-icon-512.png",
   "/assets/negosyodepot-logo.png",
-  "/assets/negosyodepot-mark.png"
+  "/assets/negosyodepot-mark.png",
+  "/assets/nd2026-negosyodepot-logo-wide.webp",
+  "/favicon.ico"
 ];
 const STATIC_PATHS = new Set([
   "/", "/index.html", "/bundles/site.css", "/bundles/site.js", "/styles-fulfillment.css", "/design-system.css",
   "/app-fulfillment.js", "/extras-fulfillment.js", "/redesign.js", "/pwa.js", "/ecosystem-footer.js", "/ecosystem-footer.css", "/nav-shell.js", "/nav-shell.css", "/journey.js", "/journey.css", "/survey.js",
   "/manifest.webmanifest", "/assets/app-icon-192.png", "/assets/app-icon-512.png",
-  "/assets/negosyodepot-logo.png", "/assets/negosyodepot-mark.png"
+  "/assets/negosyodepot-logo.png", "/assets/negosyodepot-mark.png", "/assets/nd2026-negosyodepot-logo-wide.webp", "/favicon.ico"
 ]);
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
