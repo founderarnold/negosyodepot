@@ -11,6 +11,7 @@ html,body{overflow-x:clip}
 .nd-topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.97);border-bottom:1px solid var(--nd-line);backdrop-filter:blur(12px)}
 .nd-topbar-row{display:flex;align-items:center;gap:6px;min-height:var(--nd-top);padding:4px max(10px,env(safe-area-inset-right)) 4px max(10px,env(safe-area-inset-left))}
 .nd-logo{display:inline-flex;align-items:center;min-height:44px;margin-right:auto;text-decoration:none;color:var(--nd-ink)}
+.nd-logo-img{display:block;height:30px;width:auto;max-width:100%}
 .nd-wordmark{font:800 20px/1 Manrope,"DM Sans",sans-serif;letter-spacing:-.02em;white-space:nowrap}
 .nd-wordmark b{color:var(--nd-ink)}.nd-wordmark strong{color:var(--nd-green)}
 .nd-icon-btn,.nd-switcher>summary,.nd-account>summary{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:0 8px;border:0;border-radius:12px;background:transparent;color:var(--nd-ink);font:600 14px "DM Sans",sans-serif;cursor:pointer;list-style:none}
@@ -38,8 +39,8 @@ html,body{overflow-x:clip}
 .nd-tab.is-active::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 999px 999px;background:var(--nd-green)}
 .nd-tab:focus-visible,.nd-shell-on a:focus-visible,.nd-shell-on button:focus-visible,.nd-shell-on summary:focus-visible,.nd-search input:focus-visible{outline:3px solid #0b63c4;outline-offset:2px}
 @media (max-width:599px){.nd-topbar-row{gap:2px;padding-left:max(6px,env(safe-area-inset-left));padding-right:max(6px,env(safe-area-inset-right))}.nd-signin{padding:0 12px;font-size:14px}.nd-icon-btn,.nd-switcher>summary,.nd-account>summary{padding:0 4px}}
-@media (max-width:419px){.nd-wordmark{font-size:17px}}
-@media (max-width:359px){.nd-tab{font-size:11px}.nd-wordmark{display:grid;font-size:15px;line-height:1.05}}
+@media (max-width:419px){.nd-wordmark{font-size:17px}.nd-logo-img{height:24px}}
+@media (max-width:359px){.nd-logo-img{height:30px}.nd-tab{font-size:11px}.nd-wordmark{display:grid;font-size:15px;line-height:1.05}}
 body.nd-shell-on{padding-bottom:calc(var(--nd-tab) + env(safe-area-inset-bottom))}
 .nd-shell-on .main{padding-bottom:16px}
 
