@@ -134,14 +134,14 @@ try {
     }
     await ex.context.close();
 
-    // Signed in: avatar instead of sign-in, Inbox goes to FLAME PH, and "Your next step" shows one action.
+    // Signed in: avatar instead of sign-in, Inbox opens NegosyoDepot's own Inbox, and "Your next step" shows one action.
     const signed = await open(width, "/dashboard", { member });
     check(await signed.page.locator(".nd-avatar").isVisible(), `${where}: avatar missing when signed in`);
     const next = signed.page.locator(".nd-next:visible");
     check((await next.count()) === 1 && (await next.locator("a").count()) === 1, `${where}: "Your next step" should show once with one action`);
     if (width < 1024) {
       const inbox = await signed.page.locator(`${width < 600 ? ".nd-tabbar" : ".nd-rail"} a:has-text("Inbox")`).getAttribute("href");
-      check(inbox === "https://www.flameph.org/workspace/inbox", `${where}: Inbox goes to ${inbox}`);
+      check(inbox === "#/inbox", `${where}: Inbox goes to ${inbox}`);
     }
     if (screens) await signed.page.screenshot({ path: `${shotDir}/signed-in-${width}.jpg`, type: "jpeg", quality: 70 });
     await signed.context.close();

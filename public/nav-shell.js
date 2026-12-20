@@ -1,7 +1,7 @@
 /*
  * Navigation shell: one header, menu and tab bar for every hash route. Routes and pages are unchanged.
  * - Phone (below 600px): top bar plus a bottom tab bar in flameph.org's style: Home, Explore, Create (+), Inbox, Me.
- *   Create opens a sheet with four actions.
+ *   Create opens a sheet with four actions. Inbox opens NegosyoDepot's own Inbox (inbox.js) and shows how many are new.
  * - Foldable and tablet (600-1023px): a side rail with the same five places plus Menu. Explore shows the list and a
  *   detail pane side by side.
  * - Laptop and desktop (1024px and up): a side menu in two groups, "Buy or start" and "Sell or supply", plus
@@ -77,6 +77,7 @@
     if (path === "/") return "home";
     if (["/explore", "/find", "/compare"].includes(path) || path.startsWith("/opportunity/") || path === "/franchise" || path.startsWith("/franchise/") || path === "/buy-business" || path.startsWith("/buy-business/")) return "explore";
     if (["/post", "/looking-for", "/requirements/new", "/sell-business", "/fulfillment/provider-register"].includes(path) || path.startsWith("/franchisor") || path === "/sell" || path.startsWith("/sell/")) return "create";
+    if (path === "/inbox" || path.startsWith("/inbox/")) return "inbox";
     if (["/dashboard", "/profile", "/login", "/deal-rooms"].includes(path) || path.startsWith("/deal-room/")) return "me";
     return null;
   };
@@ -105,12 +106,19 @@
       + `</div></header>`;
   };
 
-  const tab = (key, label, href, extra = "") => {
+  const tab = (key, label, href, extra = "", badge = "") => {
     const active = activeTab() === key;
-    return `<li><a class="nd-tab${active ? " is-active" : ""}" href="${href}"${active ? ' aria-current="page"' : ""}${extra}>${icon(key)}<span>${label}</span></a></li>`;
+    return `<li><a class="nd-tab${active ? " is-active" : ""}" href="${href}"${active ? ' aria-current="page"' : ""}${extra}>${icon(key)}<span>${label}</span>${badge}</a></li>`;
+  };
+  // NegosyoDepot's own Inbox, with how many are new (inbox.js keeps the number fresh).
+  const unread = () => (signedIn() && window.NDInbox ? window.NDInbox.count() : 0);
+  const inboxTab = () => {
+    const n = unread();
+    const extra = signedIn() ? ` data-nd-inbox-tab aria-label="${n ? `Inbox, ${n} new` : "Inbox"}"` : signupAttr();
+    return tab("inbox", "Inbox", inboxHref(), extra, signedIn() ? `<span class="nd-tab-badge" data-nd-inbox-badge aria-hidden="true"${n ? "" : " hidden"}>${n > 99 ? "99+" : n}</span>` : "");
   };
   const createTab = (cls) => `<li><button class="${cls}${activeTab() === "create" ? " is-active" : ""}" type="button" data-nd-open-create aria-haspopup="dialog">${icon("create")}<span>Create</span></button></li>`;
-  const inboxHref = () => (signedIn() ? FLAME_INBOX : "#/login");
+  const inboxHref = () => (signedIn() ? "#/inbox" : "#/login");
   const meHref = () => (signedIn() ? "#/dashboard" : "#/login");
   const signupAttr = () => (signedIn() ? "" : " data-open-signup");
 
@@ -120,7 +128,7 @@
       + tab("home", "Home", "#/")
       + tab("explore", "Explore", "#/explore")
       + createTab("nd-tab nd-tab-create")
-      + tab("inbox", "Inbox", inboxHref(), signedIn() ? ' rel="noopener" aria-label="Inbox (opens on FLAME PH)"' : signupAttr())
+      + inboxTab()
       + tab("me", "Me", meHref(), signupAttr())
       + `</ul></nav>`;
   };
@@ -129,19 +137,28 @@
     + tab("home", "Home", "#/")
     + tab("explore", "Explore", "#/explore")
     + createTab("nd-tab nd-tab-create")
-    + tab("inbox", "Inbox", inboxHref(), signedIn() ? ' rel="noopener" aria-label="Inbox (opens on FLAME PH)"' : signupAttr())
+    + inboxTab()
     + tab("me", "Me", meHref(), signupAttr())
     + `<li><button class="nd-tab" type="button" data-nd-open-menu aria-haspopup="dialog">${icon("menu")}<span>Menu</span></button></li>`
     + `</ul></nav>`;
 
-  const sideMenu = () => `<nav class="nd-side" aria-label="Main menu"><button class="nd-create-btn" type="button" data-nd-open-create aria-haspopup="dialog">${icon("create", 20)}<span>Create</span></button>${menuLinks("side")}</nav>`;
+  const sideInbox = () => {
+    if (!signedIn()) return "";
+    const n = unread(), on = activeTab() === "inbox";
+    return `<a class="nd-side-inbox${on ? " is-active" : ""}" href="#/inbox" data-nd-inbox-tab aria-label="${n ? `Inbox, ${n} new` : "Inbox"}"${on ? ' aria-current="page"' : ""}>${icon("inbox", 20)}<span>Inbox</span><span class="nd-tab-badge" data-nd-inbox-badge aria-hidden="true"${n ? "" : " hidden"}>${n > 99 ? "99+" : n}</span></a>`;
+  };
+  const sideMenu = () => `<nav class="nd-side" aria-label="Main menu"><button class="nd-create-btn" type="button" data-nd-open-create aria-haspopup="dialog">${icon("create", 20)}<span>Create</span></button>${sideInbox()}${menuLinks("side")}</nav>`;
 
   // "Your next step": the member's journey, its stage and one action (rules in journey.js). Signed-in members only.
   // On Home before a goal is chosen, and on the welcome survey, the card stays away: the page itself is the next step.
   // In a deal room the page shows the next step for that room instead.
+  // New messages come first: the card keeps the member's journey and stage, with one action, "Open my Inbox".
   const nextStep = () => {
-    if (window.NDJourney) return window.NDJourney.nextStep();
-    return { journey: null, stage: null, stageNumber: 0, title: "Find a business that fits your budget", text: "Answer a few questions and see matching packages.", action: "Start the business finder", href: "#/find" };
+    const s = window.NDJourney ? window.NDJourney.nextStep()
+      : { journey: null, stage: null, stageNumber: 0, title: "Find a business that fits your budget", text: "Answer a few questions and see matching packages.", action: "Start the business finder", href: "#/find" };
+    const n = unread();
+    if (!n || route() === "/inbox" || route().startsWith("/inbox/")) return s;
+    return { ...s, title: n === 1 ? "Answer your new message" : `Answer your ${n} new messages`, text: "Someone is waiting on an inquiry, a quote, an offer or a deal room. Quick answers win more deals.", action: "Open my Inbox", href: "#/inbox" };
   };
   const nextStepCard = (cls) => {
     if (!signedIn()) return "";
@@ -251,6 +268,17 @@
     if (event.key !== "Escape") return;
     document.querySelectorAll("details.nd-switcher[open], details.nd-account[open]").forEach((d) => { d.open = false; d.querySelector("summary")?.focus(); });
   });
+
+  // inbox.js calls this when the number of new messages changes, so "Your next step" stays true without a reload.
+  window.NDNavShell = {
+    refreshNextStep() {
+      document.querySelectorAll(".nd-next").forEach((el) => {
+        const cls = el.classList.contains("nd-next-panel") ? "nd-next-panel" : "nd-next-inline";
+        const html = nextStepCard(cls);
+        if (html) el.outerHTML = html; else el.remove();
+      });
+    },
+  };
 
   if (typeof page === "function") page();
 })();

@@ -121,6 +121,10 @@ html,body{overflow-x:clip}
   .nd-side{display:block;position:sticky;top:var(--nd-top);height:calc(100vh - var(--nd-top));overflow:auto;border-right:1px solid var(--nd-line);background:#fff;padding:12px 10px 24px}
   .nd-create-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-bottom:6px;border:0;border-radius:999px;background:var(--nd-green);color:#fff;font:700 15px "DM Sans",sans-serif;cursor:pointer}
   .nd-create-btn:hover{background:var(--nd-green-dark)}
+  .nd-side-inbox{position:relative;display:flex;align-items:center;gap:10px;min-height:48px;margin-bottom:6px;padding:0 14px;border-radius:12px;color:var(--nd-ink);font:700 15px "DM Sans",sans-serif;text-decoration:none}
+  .nd-side-inbox:hover{background:var(--nd-paper)}
+  .nd-side-inbox.is-active{background:#e8f6e7;color:var(--nd-green)}
+  .nd-side-inbox .nd-tab-badge{position:static;margin-left:auto}
   .nd-search{display:flex;align-items:center;flex:0 1 460px;margin:0 auto 0 24px;border:1px solid var(--nd-line);border-radius:999px;background:var(--nd-paper)}
   .nd-search input{flex:1;min-width:0;min-height:44px;padding:0 16px;border:0;background:transparent;font:500 15px "DM Sans",sans-serif;color:var(--nd-ink)}
   .nd-search button{display:grid;place-items:center;min-width:44px;min-height:44px;border:0;border-radius:999px;background:none;color:var(--nd-ink);cursor:pointer}
