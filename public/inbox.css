@@ -11,13 +11,13 @@
 .nd-ib-filter-title{margin:4px 0 0;color:var(--nd-ink,#082a54);font:700 16px "DM Sans",sans-serif}
 .nd-ib-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
 .nd-ib-chip{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid #9fb2c3;border-radius:999px;background:#fff;color:var(--nd-ink,#082a54);font:700 15px "DM Sans",sans-serif;text-decoration:none}
-.nd-ib-chip[aria-current]{border-color:var(--nd-green,#087a24);background:#f2faf3;color:#06601c}
+.nd-ib-chip[aria-current]{border-color:var(--nd-green,#003289);background:#eef3fc;color:#00246b}
 .nd-ib-chip:focus-visible,.nd-ib-card:focus-visible{outline:3px solid #0b63c4;outline-offset:2px}
 .nd-ib-list{display:grid;gap:10px;margin:0;padding:0;list-style:none}
 .nd-ib-card{display:grid;gap:4px;min-height:44px;padding:12px 14px;border:1px solid var(--nd-line,#dbe4ea);border-radius:16px;background:#fff;color:var(--nd-ink,#082a54);text-decoration:none}
 .nd-ib-card:hover{border-color:#9fb2c3}
-.nd-ib-card.is-unread{border-left:5px solid var(--nd-green,#087a24);background:#f7fcf8}
-.nd-ib-card[aria-current]{border:2px solid var(--nd-green,#087a24)}
+.nd-ib-card.is-unread{border-left:5px solid var(--nd-green,#003289);background:#f7fcf8}
+.nd-ib-card[aria-current]{border:2px solid var(--nd-green,#003289)}
 .nd-ib-card-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:13px}
 .nd-ib-kind{color:var(--nd-muted,#4f6274);font:700 13px "DM Sans",sans-serif;text-transform:uppercase;letter-spacing:.02em}
 .nd-ib-side-tag{padding:1px 8px;border-radius:999px;background:#eef3f7;color:#2c4257;font:700 12px "DM Sans",sans-serif}
@@ -26,7 +26,7 @@
 .nd-ib-card.is-unread .nd-ib-title{color:#04213f}
 .nd-ib-last{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--nd-muted,#4f6274);font-size:15px}
 .nd-ib-card.is-unread .nd-ib-last{color:var(--nd-ink,#082a54);font-weight:700}
-.nd-ib-new{padding:1px 8px;border-radius:999px;background:var(--nd-green,#087a24);color:#fff;font:700 12px "DM Sans",sans-serif}
+.nd-ib-new{padding:1px 8px;border-radius:999px;background:var(--nd-green,#003289);color:#fff;font:700 12px "DM Sans",sans-serif}
 .nd-ib-detail{padding:16px;border:1px solid var(--nd-line,#dbe4ea);border-radius:16px;background:#fff}
 .nd-ib-detail>*+*{margin-top:12px}
 .nd-ib-h3{margin:16px 0 0;font:800 16px Manrope,sans-serif}

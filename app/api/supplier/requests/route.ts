@@ -3,6 +3,7 @@ import { dbCall } from "@/lib/listings-db";
 import { friendlyDbError, normalizeRequest, normalizeRequestUpdate } from "@/lib/supplier";
 import { context, isAnswer, json } from "@/lib/franchise-server";
 import { sendInboxAlerts } from "@/lib/inbox-server";
+import { sendPointEvents } from "@/lib/points-server";
 
 /**
  * Quote and sample requests. GET ?view=inbox: requests to the member's own supplier profiles (supplier).
@@ -24,7 +25,7 @@ export async function POST(req: NextRequest) {
   const ctx = context(req, { member: true });
   if (isAnswer(ctx)) return ctx;
   // Tells the other member on FLAME PH (short alert, no message text), after this answer has gone back.
-  after(() => sendInboxAlerts(ctx.cfg, ctx.sub));
+  after(() => Promise.all([sendInboxAlerts(ctx.cfg, ctx.sub), sendPointEvents(ctx.cfg, ctx.sub)]));
   const { row, errors } = normalizeRequest(await req.json().catch(() => null));
   if (errors.length) return json({ configured: true, errors }, 400);
   const r = await dbCall<{ id: string; status: string }[]>(ctx.cfg, "/supplier_requests?select=id,status", { subject: ctx.sub, method: "POST", body: row, returnRows: true });
@@ -36,7 +37,7 @@ export async function PATCH(req: NextRequest) {
   const ctx = context(req, { member: true });
   if (isAnswer(ctx)) return ctx;
   // Tells the other member on FLAME PH (short alert, no message text), after this answer has gone back.
-  after(() => sendInboxAlerts(ctx.cfg, ctx.sub));
+  after(() => Promise.all([sendInboxAlerts(ctx.cfg, ctx.sub), sendPointEvents(ctx.cfg, ctx.sub)]));
   const { id, patch, errors } = normalizeRequestUpdate(await req.json().catch(() => null));
   if (errors.length || !id) return json({ configured: true, errors }, 400);
   const r = await dbCall<unknown[]>(ctx.cfg, `/supplier_requests?id=eq.${id}&select=id,status,reply,quoted_unit_price_centavos,quote_valid_until,replied_at`, { subject: ctx.sub, method: "PATCH", body: patch, returnRows: true });

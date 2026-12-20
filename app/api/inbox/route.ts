@@ -3,6 +3,7 @@ import { dbCall } from "@/lib/listings-db";
 import { context, isAnswer, json } from "@/lib/franchise-server";
 import { isId, isThreadKind } from "@/lib/inbox";
 import { sendInboxAlerts } from "@/lib/inbox-server";
+import { sendPointEvents } from "@/lib/points-server";
 
 type Row = { unread?: number };
 
@@ -19,7 +20,7 @@ type Row = { unread?: number };
 export async function GET(req: NextRequest) {
   const ctx = context(req, { member: true });
   if (isAnswer(ctx)) return ctx;
-  after(() => sendInboxAlerts(ctx.cfg, ctx.sub));
+  after(() => Promise.all([sendInboxAlerts(ctx.cfg, ctx.sub), sendPointEvents(ctx.cfg, ctx.sub)]));
   const q = req.nextUrl.searchParams;
   const kind = q.get("kind"), id = q.get("id");
   if (kind || id) {

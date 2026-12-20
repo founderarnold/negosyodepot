@@ -6,7 +6,22 @@
 (() => {
   const auth = (window.NegosyoDepotAuth = { signedIn: false, member: null });
   const here = () => location.pathname + location.search + location.hash;
-  const go = (mode) => location.assign(`/auth/flame/start?mode=${mode}&next=${encodeURIComponent(here())}`);
+  // A friend's invite link (/?ref=FP-…) is kept for 30 days on this device, so joining later still counts for them.
+  const REF_KEY = "nd_invite_ref_v1";
+  try {
+    const ref = new URLSearchParams(location.search).get("ref");
+    if (ref && /^FP-\d{1,10}$/i.test(ref)) localStorage.setItem(REF_KEY, JSON.stringify({ ref: ref.toUpperCase(), at: Date.now() }));
+  } catch {}
+  const savedRef = () => {
+    try {
+      const v = JSON.parse(localStorage.getItem(REF_KEY) || "null");
+      return v && /^FP-\d{1,10}$/.test(v.ref) && Date.now() - v.at < 30 * 864e5 ? v.ref : "";
+    } catch { return ""; }
+  };
+  const go = (mode) => {
+    const ref = mode === "join" ? savedRef() : "";
+    location.assign(`/auth/flame/start?mode=${mode}&next=${encodeURIComponent(here())}${ref ? `&ref=${ref}` : ""}`);
+  };
   const rerender = () => window.dispatchEvent(new HashChangeEvent("hashchange"));
   let live = false;
 

@@ -37,7 +37,57 @@
     sell: '<path d="M3 9l9-5 9 5v11H3zM8 20v-6h8v6"/>',
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
     grid: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
+    store: '<path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM4 9a2.7 2.7 0 005.3 0 2.7 2.7 0 005.4 0 2.7 2.7 0 005.3 0M10 20v-5h4v5"/>',
+    tag: '<path d="M3 12V4h8l10 10-8 8zM7.5 8.5h.01"/>',
+    target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/>',
+    columns: '<path d="M4 4h6v16H4zM14 4h6v16h-6z"/>',
+    factory: '<path d="M3 21V10l6 4v-4l6 4V5h6v16z"/>',
+    briefcase: '<path d="M3 7h18v13H3zM8 7V4h8v3M3 12h18"/>',
+    chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+    sprout: '<path d="M12 21v-9M12 12C12 8 9 5 4 5c0 4 3 7 8 7zM12 14c0-3 2.5-6 8-6 0 4-3 6-8 6z"/>',
+    flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+    funnel: '<path d="M3 5h18l-7 8v6l-4 2v-8z"/>',
+    lock: '<path d="M5 11h14v10H5zM8 11V7a4 4 0 018 0v4"/>',
+    idcard: '<path d="M3 5h18v14H3zM7 10a2 2 0 104 0 2 2 0 00-4 0M6 16a3 3 0 016 0M14 9h4M14 13h4"/>',
+    arrows: '<path d="M4 7h13l-3-3M20 17H7l3 3"/>',
+    bell: '<path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4"/>',
+    network: '<circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5v4l-5.5 5.5M12 11.5l5.5 5.5"/>',
+    box: '<path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/>',
+    users: '<path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M16 3.5a4 4 0 010 7.5M22 21a7 7 0 00-4-6.3"/>',
+    truck: '<path d="M3 7h11v10H3zM14 11h4l3 3v3h-7"/><circle cx="7.5" cy="18.5" r="1.5"/><circle cx="17.5" cy="18.5" r="1.5"/>',
+    pin: '<path d="M12 21s7-6 7-11a7 7 0 00-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+    userplus: '<path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M19 8v6M16 11h6"/>',
+    peso: '<path d="M8 20V4h5a4 4 0 010 8H8M5 8h14M5 11h14"/>',
+    calc: '<path d="M5 3h14v18H5zM8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15v3"/>',
+    coins: '<ellipse cx="9" cy="6" rx="6" ry="3"/><path d="M3 6v5c0 1.7 2.7 3 6 3s6-1.3 6-3V6M9 14v4c0 1.7 2.7 3 6 3s6-1.3 6-3v-5c0-1.7-2.7-3-6-3"/>',
+    trend: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
+    book: '<path d="M12 7a3 3 0 00-3-3H4v14h5a3 3 0 013 3zM12 7a3 3 0 013-3h5v14h-5a3 3 0 00-3 3z"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/>',
+    shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+    star: '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',
+    sparkle: '<path d="M12 3l2 6 6 2-6 2-2 7-2-7-6-2 6-2z"/>',
+    link: '<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7L11.5 7M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1.5-1.5"/>',
+    phone: '<path d="M7 2h10v20H7zM11 18h2"/>',
+    mail: '<path d="M3 5h18v14H3z"/><path d="M3 6l9 7 9-7"/>',
+    cart: '<path d="M3 4h2l2.4 11h10.2L20 8H6.2M9 20h.01M17 20h.01"/>',
+    gift: '<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-1.5-3-5-3-5-1s3 1 5 1zm0 0c1.5-3 5-3 5-1s-3 1-5 1z"/>',
+    rocket: '<path d="M12 15l-3-3c1-4 4-8 10-9-1 6-5 9-9 10zM9 12l-4 1-2 4 5-1M12 15l-1 4-4 2 1-5"/>',
+    chev: '<path d="M6 9l6 6 6-6"/>',
   };
+  // A small icon for every menu link (by address). Anything not listed gets a plain arrow-free dot icon.
+  const LINK_ICONS = {
+    "#/": "home", "#/me": "gift", "#/explore": "explore", "#/franchise": "store", "#/buy-business": "tag", "#/find": "target",
+    "#/compare": "columns", "#/requirements/new": "need", "#/requirements": "listing", "#/suppliers": "factory",
+    "#/services": "briefcase", "#/consults?view=sent": "chat", "#/grow": "sprout", "#/post": "create", "#/franchisor": "flag",
+    "#/franchisor/leads": "funnel", "#/sell": "sell", "#/deal-rooms": "lock", "#/supplier": "idcard", "#/supplier/requests": "arrows",
+    "#/supplier/requirements": "bell", "#/fulfillment/b2b": "network", "#/pro/package": "service", "#/pro": "box", "#/consults": "chat",
+    "#/scale": "globe", "#/partners": "users", "#/fulfillment": "truck", "#/fulfillment/providers": "pin",
+    "#/fulfillment/provider-register": "userplus", "#/fulfillment/pricing": "peso", "#/fulfillment/cost-estimator": "calc",
+    "#/funder-finder": "coins", "#/investor-funder": "trend", "#/resources": "book", "#/faq": "help", "#/trust": "shield",
+    "#/membership": "star", "#/ai": "sparkle", "#/ecosystem": "link", "#/install": "phone", "#/contact": "mail", "#/inbox": "inbox",
+  };
+  const linkIcon = (href, size = 20) => icon(LINK_ICONS[href] || "listing", size);
   const icon = (name, size = 22) => `<svg aria-hidden="true" focusable="false" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`;
 
   // The four Create actions (phone sheet, rail and desktop share them).
@@ -50,11 +100,11 @@
 
   // Main menu. B2B Network now sits in "Sell or supply" instead of under More.
   const MENU_GROUPS = [
-    { title: "Buy or start", links: [["Explore businesses", "#/explore"], ["Franchises", "#/franchise"], ["Businesses for sale", "#/buy-business"], ["Business finder", "#/find"], ["Compare", "#/compare"], ["Post a buying requirement", "#/requirements/new"], ["My buying requirements", "#/requirements"], ["Find suppliers", "#/suppliers"], ["Find a professional", "#/services"], ["My consults", "#/consults?view=sent"], ["Grow locally", "#/grow"]] },
-    { title: "Sell or supply", links: [["Post a listing", "#/post"], ["List my franchise", "#/franchisor"], ["Franchise leads", "#/franchisor/leads"], ["Sell my business", "#/sell"], ["Deal rooms", "#/deal-rooms"], ["My supplier profile", "#/supplier"], ["Quote and sample requests", "#/supplier/requests"], ["Buying requirements for you", "#/supplier/requirements"], ["B2B Network", "#/fulfillment/b2b"], ["Offer a service", "#/pro/package"], ["My service packages", "#/pro"], ["Consult requests", "#/consults"], ["Scale globally", "#/scale"], ["Corporate partners", "#/partners"]] },
-    { title: "Fulfillment", links: [["Fulfillment by MSMEs", "#/fulfillment"], ["Find a provider", "#/fulfillment/providers"], ["Join as a provider", "#/fulfillment/provider-register"], ["Service pricing", "#/fulfillment/pricing"], ["Estimate order costs", "#/fulfillment/cost-estimator"]] },
-    { title: "Funding", links: [["Funder Finder", "#/funder-finder"], ["Investors and funders", "#/investor-funder"]] },
-    { title: "Resources", links: [["Resources", "#/resources"], ["FAQ", "#/faq"], ["Trust and safety", "#/trust"], ["Membership", "#/membership"], ["NegosyoDepot AI", "#/ai"], ["How the ecosystem connects", "#/ecosystem"], ["Add to Home Screen", "#/install"], ["Contact", "#/contact"]] },
+    { title: "Buy or start", icon: "cart", links: [["Explore businesses", "#/explore"], ["Franchises", "#/franchise"], ["Businesses for sale", "#/buy-business"], ["Business finder", "#/find"], ["Compare", "#/compare"], ["Post a buying requirement", "#/requirements/new"], ["My buying requirements", "#/requirements"], ["Find suppliers", "#/suppliers"], ["Find a professional", "#/services"], ["My consults", "#/consults?view=sent"], ["Grow locally", "#/grow"]] },
+    { title: "Sell or supply", icon: "store", links: [["Post a listing", "#/post"], ["List my franchise", "#/franchisor"], ["Franchise leads", "#/franchisor/leads"], ["Sell my business", "#/sell"], ["Deal rooms", "#/deal-rooms"], ["My supplier profile", "#/supplier"], ["Quote and sample requests", "#/supplier/requests"], ["Buying requirements for you", "#/supplier/requirements"], ["B2B Network", "#/fulfillment/b2b"], ["Offer a service", "#/pro/package"], ["My service packages", "#/pro"], ["Consult requests", "#/consults"], ["Scale globally", "#/scale"], ["Corporate partners", "#/partners"]] },
+    { title: "Fulfillment", icon: "truck", links: [["Fulfillment by MSMEs", "#/fulfillment"], ["Find a provider", "#/fulfillment/providers"], ["Join as a provider", "#/fulfillment/provider-register"], ["Service pricing", "#/fulfillment/pricing"], ["Estimate order costs", "#/fulfillment/cost-estimator"]] },
+    { title: "Funding", icon: "coins", links: [["Funder Finder", "#/funder-finder"], ["Investors and funders", "#/investor-funder"]] },
+    { title: "Resources", icon: "book", links: [["Resources", "#/resources"], ["FAQ", "#/faq"], ["Trust and safety", "#/trust"], ["Membership", "#/membership"], ["NegosyoDepot AI", "#/ai"], ["How the ecosystem connects", "#/ecosystem"], ["Add to Home Screen", "#/install"], ["Contact", "#/contact"]] },
   ];
 
   // Every page the old "More" menu listed stays one tap away under "All pages".
@@ -78,11 +128,11 @@
     if (["/explore", "/find", "/compare"].includes(path) || path.startsWith("/opportunity/") || path === "/franchise" || path.startsWith("/franchise/") || path === "/buy-business" || path.startsWith("/buy-business/")) return "explore";
     if (["/post", "/looking-for", "/requirements/new", "/sell-business", "/fulfillment/provider-register"].includes(path) || path.startsWith("/franchisor") || path === "/sell" || path.startsWith("/sell/")) return "create";
     if (path === "/inbox" || path.startsWith("/inbox/")) return "inbox";
-    if (["/dashboard", "/profile", "/login", "/deal-rooms"].includes(path) || path.startsWith("/deal-room/")) return "me";
+    if (["/me", "/dashboard", "/profile", "/login", "/deal-rooms"].includes(path) || path.startsWith("/deal-room/")) return "me";
     return null;
   };
 
-  const menuLinks = (prefix) => MENU_GROUPS.map((group, i) => `<section class="nd-menu-group" aria-labelledby="${prefix}-g${i}"><h2 id="${prefix}-g${i}">${group.title}</h2><ul>${group.links.map(([label, href]) => `<li><a href="${href}"${isActive(href) ? ' aria-current="page"' : ""}>${label}</a></li>`).join("")}</ul></section>`).join("")
+  const menuLinks = (prefix) => MENU_GROUPS.map((group, i) => `<section class="nd-menu-group" aria-labelledby="${prefix}-g${i}"><h2 id="${prefix}-g${i}">${group.title}</h2><ul>${group.links.map(([label, href]) => `<li><a href="${href}"${isActive(href) ? ' aria-current="page"' : ""}>${linkIcon(href, 18)}<span>${label}</span></a></li>`).join("")}</ul></section>`).join("")
     + `<details class="nd-menu-all"><summary>All pages</summary><ul>${allPages().map(([label, href]) => `<li><a href="${href}"${isActive(href) ? ' aria-current="page"' : ""}>${escapeHtml(label)}</a></li>`).join("")}</ul></details>`;
 
   const memberInitial = () => {
@@ -93,7 +143,7 @@
   const ecosystemSwitcher = () => `<details class="nd-switcher"><summary aria-label="Apps: switch between FLAME PH apps">${icon("grid", 20)}<span class="nd-switcher-label">Apps</span></summary><div class="nd-popover" role="group" aria-label="FLAME PH ecosystem apps"><a href="${FLAME}" rel="noopener"><strong>FLAME PH</strong><small>Community, learning and your account</small></a><a href="${signedIn() ? MARKETPLACE_SSO : MARKETPLACE}" rel="noopener"><strong>MarketplacePH</strong><small>Products, delivery and jobs</small></a><a href="#/" aria-current="true"><strong>NegosyoDepot</strong><small>You are here: business opportunities and B2B</small></a></div></details>`;
 
   const accountButton = () => signedIn()
-    ? `<details class="nd-account"><summary aria-label="Your account"><span class="nd-avatar" aria-hidden="true">${memberInitial()}</span></summary><div class="nd-popover nd-popover-end"><p class="nd-popover-name">${escapeHtml(auth().member?.name || "FLAME PH member")}</p><a href="#/dashboard">My workspace</a><a href="#/profile">My profile</a><a href="${FLAME_INBOX}" rel="noopener">Inbox on FLAME PH</a><button type="button" data-mobile-signout>Log out</button></div></details>`
+    ? `<details class="nd-account"><summary aria-label="Your account"><span class="nd-avatar" aria-hidden="true">${memberInitial()}</span></summary><div class="nd-popover nd-popover-end"><p class="nd-popover-name">${escapeHtml(auth().member?.name || "FLAME PH member")}</p><a href="#/me">Me and my points</a><a href="#/dashboard">My workspace</a><a href="#/profile">My profile</a><a href="${FLAME_INBOX}" rel="noopener">Inbox on FLAME PH</a><button type="button" data-mobile-signout>Log out</button></div></details>`
     : `<a class="nd-signin" href="#/login" data-open-signup>Sign in</a>`;
 
   window.header = function navShellHeader() {
@@ -119,7 +169,9 @@
   };
   const createTab = (cls) => `<li><button class="${cls}${activeTab() === "create" ? " is-active" : ""}" type="button" data-nd-open-create aria-haspopup="dialog">${icon("create")}<span>Create</span></button></li>`;
   const inboxHref = () => (signedIn() ? "#/inbox" : "#/login");
-  const meHref = () => (signedIn() ? "#/dashboard" : "#/login");
+  // Me always opens NegosyoDepot's own Me page. Signing in is a clear button there, so tapping Me never jumps to
+  // flameph.org by surprise (it used to send signed-out visitors straight to FLAME PH's login).
+  const meHref = () => "#/me";
   const signupAttr = () => (signedIn() ? "" : " data-open-signup");
 
   // Phone tab bar, same order and style as flameph.org: Home, Explore, Create (+), Inbox, Me.
@@ -129,7 +181,7 @@
       + tab("explore", "Explore", "#/explore")
       + createTab("nd-tab nd-tab-create")
       + inboxTab()
-      + tab("me", "Me", meHref(), signupAttr())
+      + tab("me", "Me", meHref())
       + `</ul></nav>`;
   };
 
@@ -138,7 +190,7 @@
     + tab("explore", "Explore", "#/explore")
     + createTab("nd-tab nd-tab-create")
     + inboxTab()
-    + tab("me", "Me", meHref(), signupAttr())
+    + tab("me", "Me", meHref())
     + `<li><button class="nd-tab" type="button" data-nd-open-menu aria-haspopup="dialog">${icon("menu")}<span>Menu</span></button></li>`
     + `</ul></nav>`;
 
@@ -176,7 +228,31 @@
 
   const createSheet = () => `<dialog class="nd-sheet" data-nd-create aria-labelledby="ndCreateTitle"><div class="nd-sheet-handle" aria-hidden="true"></div><div class="nd-sheet-head"><h2 id="ndCreateTitle">What do you want to create?</h2><button class="nd-icon-btn" type="button" data-nd-close aria-label="Close">${icon("close")}</button></div><ul class="nd-create-list">${CREATE_ACTIONS.map((a) => `<li><a href="${a.href}" data-nd-close-after>${icon(a.icon)}<span><strong>${a.label}</strong><small>${a.hint}</small></span></a></li>`).join("")}</ul></dialog>`;
 
-  const menuDrawer = () => `<dialog class="nd-drawer" data-nd-menu aria-labelledby="ndMenuTitle"><div class="nd-sheet-head"><h2 id="ndMenuTitle">Menu</h2><button class="nd-icon-btn" type="button" data-nd-close aria-label="Close menu">${icon("close")}</button></div><nav aria-label="Main menu">${menuLinks("drawer")}</nav></dialog>`;
+  // Phone and tablet menu, laid out like flameph.org's: account buttons, search, shortcuts, "What do you want to do?",
+  // Add to home screen and Invite friends, then each menu group as a section that opens in place. Every link has an icon.
+  const QUICK = [["Find suppliers", "#/suppliers"], ["Franchises", "#/franchise"], ["Fulfillment", "#/fulfillment"]];
+  const GOALS = [["rocket", "Start a business", "#/find"], ["store", "Buy a franchise", "#/franchise"], ["sell", "Sell or supply", "#/post"], ["need", "Buy in bulk", "#/requirements/new"]];
+  const drawerAccount = () => signedIn()
+    ? `<a class="nd-drawer-member" href="#/me"><span class="nd-avatar" aria-hidden="true">${memberInitial()}</span><span><strong>${escapeHtml(auth().member?.name || "FLAME PH member")}</strong><small>Me, my points and my invite link</small></span>${icon("chev", 18)}</a>`
+    : `<div class="nd-drawer-auth"><button class="nd-btn nd-btn-flame" type="button" data-nd-join>Join for Free</button><button class="nd-btn nd-btn-outline" type="button" data-nd-signin>Log in</button></div><p class="nd-drawer-fine">One free FLAME PH account for FLAME PH, NegosyoDepot and MarketplacePH.</p>`;
+  const acc = (key, iconName, label, body) => `<details class="nd-acc" name="nd-acc" data-nd-acc="${key}"><summary>${icon(iconName, 22)}<span>${label}</span>${icon("chev", 18)}</summary><div class="nd-acc-panel">${body}</div></details>`;
+  const P = () => window.NDPoints;
+  const menuDrawer = () => `<dialog class="nd-drawer" data-nd-menu aria-labelledby="ndMenuTitle">`
+    + `<div class="nd-drawer-head"><a class="nd-logo" href="#/" aria-label="NegosyoDepot home"><span class="nd-wordmark"><b>negosyo</b><strong>depot</strong></span></a><h2 id="ndMenuTitle" class="sr-only">Menu</h2><button class="nd-close-btn" type="button" data-nd-close aria-label="Close menu">${icon("close", 20)}<span aria-hidden="true">Close</span></button></div>`
+    + drawerAccount()
+    + `<form class="nd-drawer-search" role="search" data-nd-search><label class="sr-only" for="ndDrawerSearch">Search businesses, suppliers and services</label><input id="ndDrawerSearch" name="q" type="search" placeholder="Search businesses, suppliers, services…" autocomplete="off"><button type="submit" aria-label="Search">${icon("search", 20)}</button></form>`
+    + `<ul class="nd-quick">${QUICK.map(([l, h]) => `<li><a href="${h}">${linkIcon(h, 22)}<span>${l}</span></a></li>`).join("")}</ul>`
+    + `<h3 class="nd-drawer-q">What do you want to do?</h3>`
+    + `<ul class="nd-goals">${GOALS.map(([i, l, h]) => `<li><a href="${h}">${icon(i, 20)}<span>${l}</span></a></li>`).join("")}</ul>`
+    + `<div class="nd-acc-list">`
+    + (P() ? acc("install", "phone", "Add NegosyoDepot to my phone's home screen", P().installBlock("drawer")) + acc("invite", "userplus", "Copy link &amp; invite friends for rewards points", P().inviteBlock("drawer")) : "")
+    + `</div>`
+    + `<nav class="nd-drawer-nav" aria-label="Main menu">`
+    + `<a class="nd-drawer-link" href="#/"${route() === "/" ? ' aria-current="page"' : ""}>${icon("home", 22)}<span>Home</span></a>`
+    + `<a class="nd-drawer-link" href="#/me"${route() === "/me" ? ' aria-current="page"' : ""}>${icon("gift", 22)}<span>Me and my rewards points</span></a>`
+    + MENU_GROUPS.map((g) => `<details class="nd-menu-acc" name="nd-menu"${g.links.some(([, h]) => isActive(h)) ? " open" : ""}><summary>${icon(g.icon, 22)}<span>${g.title}</span>${icon("chev", 18)}</summary><ul>${g.links.map(([label, href]) => `<li><a href="${href}"${isActive(href) ? ' aria-current="page"' : ""}>${linkIcon(href, 18)}<span>${label}</span></a></li>`).join("")}</ul></details>`).join("")
+    + `<details class="nd-menu-acc"><summary>${icon("grid", 22)}<span>All pages</span>${icon("chev", 18)}</summary><ul>${allPages().map(([label, href]) => `<li><a href="${href}"${isActive(href) ? ' aria-current="page"' : ""}>${linkIcon(href, 18)}<span>${escapeHtml(label)}</span></a></li>`).join("")}</ul></details>`
+    + `</nav></dialog>`;
 
   // Explore on foldables and larger screens: list and detail side by side. The full page (#/opportunity/...) still works.
   const detailHtml = (x) => `<p class="nd-example-flag">Example listing, not a real offer</p><h2>${escapeHtml(x.name)}</h2><p class="nd-detail-meta">${escapeHtml(x.cat)} · ${escapeHtml(x.model)} · ${escapeHtml(x.city)}</p><p>${escapeHtml(x.desc)}</p><dl class="nd-detail-facts"><div><dt>Package from</dt><dd>${typeof money === "function" ? money(x.price) : escapeHtml(x.price)}</dd></div><div><dt>Estimated startup capital</dt><dd>${escapeHtml(x.capital)}</dd></div></dl><p class="nd-detail-note">Confirm prices, inclusions and terms with the seller, and get independent advice before paying.</p><a class="nd-detail-open" href="#/opportunity/${encodeURIComponent(x.id)}">Open full page</a>`;
@@ -251,11 +327,16 @@
         if (dialog._opener && document.contains(dialog._opener)) dialog._opener.focus();
       });
     });
-    appRoot.querySelector("[data-nd-search]")?.addEventListener("submit", (event) => {
+    appRoot.querySelectorAll("[data-nd-search]").forEach((form) => form.addEventListener("submit", (event) => {
       event.preventDefault();
       const q = new FormData(event.currentTarget).get("q")?.toString().trim() || "";
+      closeDialog(form.closest("dialog"));
       location.hash = q ? `/explore?q=${encodeURIComponent(q)}` : "/explore?focus=search";
-    });
+    }));
+    // In the menu, one section open at a time (like flameph.org).
+    appRoot.querySelectorAll("dialog.nd-drawer details").forEach((d) => d.addEventListener("toggle", () => {
+      if (d.open) appRoot.querySelectorAll("dialog.nd-drawer details").forEach((o) => { if (o !== d && o.parentElement === d.parentElement) o.open = false; });
+    }));
     // Popovers (app switcher, account): one open at a time, close on outside click or Escape.
     const pops = appRoot.querySelectorAll("details.nd-switcher, details.nd-account");
     pops.forEach((d) => d.addEventListener("toggle", () => { if (d.open) pops.forEach((o) => { if (o !== d) o.open = false; }); }));

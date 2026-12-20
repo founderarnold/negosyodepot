@@ -3,6 +3,7 @@ import { dbCall } from "@/lib/listings-db";
 import { friendlySaleError, normalizeDecision, normalizeRoomRequest } from "@/lib/sale";
 import { context, isAnswer, json } from "@/lib/franchise-server";
 import { sendInboxAlerts } from "@/lib/inbox-server";
+import { sendPointEvents } from "@/lib/points-server";
 
 /**
  * Deal room requests and rooms. GET: the member's rooms on both sides (as seller: requests to approve; as buyer:
@@ -21,7 +22,7 @@ export async function POST(req: NextRequest) {
   const ctx = context(req, { member: true });
   if (isAnswer(ctx)) return ctx;
   // Tells the other member on FLAME PH (short alert, no message text), after this answer has gone back.
-  after(() => sendInboxAlerts(ctx.cfg, ctx.sub));
+  after(() => Promise.all([sendInboxAlerts(ctx.cfg, ctx.sub), sendPointEvents(ctx.cfg, ctx.sub)]));
   const { args, errors } = normalizeRoomRequest(await req.json().catch(() => null));
   if (errors.length) return json({ configured: true, errors }, 400);
   const r = await dbCall<string>(ctx.cfg, "/rpc/request_deal_room", { subject: ctx.sub, method: "POST", body: args });
@@ -33,7 +34,7 @@ export async function PATCH(req: NextRequest) {
   const ctx = context(req, { member: true });
   if (isAnswer(ctx)) return ctx;
   // Tells the other member on FLAME PH (short alert, no message text), after this answer has gone back.
-  after(() => sendInboxAlerts(ctx.cfg, ctx.sub));
+  after(() => Promise.all([sendInboxAlerts(ctx.cfg, ctx.sub), sendPointEvents(ctx.cfg, ctx.sub)]));
   const { id, args, errors } = normalizeDecision(await req.json().catch(() => null));
   if (errors.length || !id) return json({ configured: true, errors }, 400);
   const r = await dbCall<string>(ctx.cfg, "/rpc/decide_deal_room", { subject: ctx.sub, method: "POST", body: args });

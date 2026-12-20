@@ -9,9 +9,9 @@
 .nd-rq-note{padding:10px 12px;border-radius:12px;background:#f6f9fb}
 .nd-rq-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0;font-size:15px;color:var(--nd-muted,#4f6274)}
 .nd-rq-status-open,.nd-rq-status-new,.nd-rq-status-q-submitted{background:#fff3d6;color:#6b4500}
-.nd-rq-status-awarded,.nd-rq-status-q-accepted{background:#e6f4e8;color:#06601c}
+.nd-rq-status-awarded,.nd-rq-status-q-accepted{background:#e6f4e8;color:#00246b}
 .nd-rq-status-expired{background:#fde8e8;color:#8a1c1c}
-.nd-rq-best{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--nd-green,#087a24);color:#fff;font:700 13px "DM Sans",sans-serif}
+.nd-rq-best{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--nd-green,#003289);color:#fff;font:700 13px "DM Sans",sans-serif}
 .nd-rq-layout{display:grid;gap:16px;align-items:start}
 .nd-rq-layout>*{min-width:0}
 .nd-rq-summary{display:grid;gap:12px;order:2}
@@ -23,7 +23,7 @@
 .nd-rq-main>*+*{margin-top:12px}
 .nd-rq-cards{display:grid;gap:12px;margin:0;padding:0;list-style:none}
 .nd-rq-quote{display:grid;gap:10px;overflow-wrap:anywhere}
-.nd-rq-quote.is-accepted{border:2px solid var(--nd-green,#087a24)}
+.nd-rq-quote.is-accepted{border:2px solid var(--nd-green,#003289)}
 .nd-rq-quote-title{margin:0;font:800 18px/1.25 Manrope,sans-serif;color:var(--nd-ink,#082a54)}
 .nd-rq-price{display:grid;gap:2px;margin:0;font-size:15px}
 .nd-rq-price strong{font:800 24px/1.2 Manrope,sans-serif;color:var(--nd-ink,#082a54)}

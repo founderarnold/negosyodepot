@@ -62,7 +62,8 @@ const routes = ["franchise/leads", "requirements", "requirements/quotes", "requi
 for (const r of routes) {
   const src = readFileSync(new URL(`../app/api/${r}/route.ts`, import.meta.url), "utf8");
   const writers = (src.match(/export async function (POST|PATCH)/g) || []).length;
-  assert.equal((src.match(/after\(\(\) => sendInboxAlerts\(ctx\.cfg, ctx\.sub\)\)/g) || []).length, writers, `${r}: every POST/PATCH sends alerts`);
+  assert.equal((src.match(/after\(\(\) => (?:Promise\.all\(\[)?sendInboxAlerts\(ctx\.cfg, ctx\.sub\)/g) || []).length, writers, `${r}: every POST/PATCH sends alerts`);
+  assert.equal((src.match(/sendPointEvents\(ctx\.cfg, ctx\.sub\)/g) || []).length, writers, `${r}: every POST/PATCH sends point events`);
 }
 const server = readFileSync(new URL("../lib/inbox-server.ts", import.meta.url), "utf8");
 assert.match(server, /^import "server-only";/, "alerts are sent from the server only");

@@ -3,6 +3,7 @@ import { dbCall } from "@/lib/listings-db";
 import { friendlyDbError, isId, normalizeRequirement } from "@/lib/requirements";
 import { context, isAnswer, json } from "@/lib/franchise-server";
 import { sendInboxAlerts } from "@/lib/inbox-server";
+import { sendPointEvents } from "@/lib/points-server";
 
 /**
  * Buying requirements. GET ?view=mine (default): the buyer's own requirements with quote counts.
@@ -38,7 +39,7 @@ export async function POST(req: NextRequest) {
   const ctx = context(req, { member: true });
   if (isAnswer(ctx)) return ctx;
   // Tells the other member on FLAME PH (short alert, no message text), after this answer has gone back.
-  after(() => sendInboxAlerts(ctx.cfg, ctx.sub));
+  after(() => Promise.all([sendInboxAlerts(ctx.cfg, ctx.sub), sendPointEvents(ctx.cfg, ctx.sub)]));
   const { row, errors } = normalizeRequirement(await req.json().catch(() => null));
   if (errors.length) return json({ configured: true, errors }, 400);
   const r = await dbCall<{ id: string; status: string }[]>(ctx.cfg, "/buying_requirements?select=id,status", { subject: ctx.sub, method: "POST", body: row, returnRows: true });
@@ -50,7 +51,7 @@ export async function PATCH(req: NextRequest) {
   const ctx = context(req, { member: true });
   if (isAnswer(ctx)) return ctx;
   // Tells the other member on FLAME PH (short alert, no message text), after this answer has gone back.
-  after(() => sendInboxAlerts(ctx.cfg, ctx.sub));
+  after(() => Promise.all([sendInboxAlerts(ctx.cfg, ctx.sub), sendPointEvents(ctx.cfg, ctx.sub)]));
   const body = (await req.json().catch(() => null)) as { id?: unknown; action?: unknown } | null;
   if (!isId(body?.id) || body?.action !== "close") return json({ configured: true, errors: ["This requirement could not be found."] }, 400);
   const r = await dbCall(ctx.cfg, "/rpc/close_buying_requirement", { subject: ctx.sub, method: "POST", body: { p_requirement: body.id } });

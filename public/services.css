@@ -22,7 +22,7 @@
 .nd-sv-thread-actions .nd-fr-btn{flex:1 1 180px}
 .nd-sv-status-open{background:#fff3d6;color:#6b4500}
 .nd-sv-status-talking{background:#eef5fc;color:#0b3d75}
-.nd-sv-status-agreed{background:#e6f4e8;color:#06601c}
+.nd-sv-status-agreed{background:#e6f4e8;color:#00246b}
 .nd-sv-status-declined,.nd-sv-status-closed{background:#eef1f4;color:#3c4b59}
 @media (min-width:600px){
   .nd-sv-slot{padding:20px}

@@ -79,5 +79,6 @@
   "/pro": "My service packages",
   "/pro/package": "Publish a service package",
   "/consults": "Consult requests",
-  "/inbox": "Inbox"
+  "/inbox": "Inbox",
+  "/me": "Your NegosyoDepot account"
 }

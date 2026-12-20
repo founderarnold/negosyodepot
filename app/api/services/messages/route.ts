@@ -3,6 +3,7 @@ import { dbCall } from "@/lib/listings-db";
 import { friendlyDbError, isId, normalizeMessage } from "@/lib/services";
 import { context, isAnswer, json } from "@/lib/franchise-server";
 import { sendInboxAlerts } from "@/lib/inbox-server";
+import { sendPointEvents } from "@/lib/points-server";
 
 /** The private thread of one consult, between the client and the professional only. GET ?consult=<id>; POST { consultId, body }. */
 export async function GET(req: NextRequest) {
@@ -19,7 +20,7 @@ export async function POST(req: NextRequest) {
   const ctx = context(req, { member: true });
   if (isAnswer(ctx)) return ctx;
   // Tells the other member on FLAME PH (short alert, no message text), after this answer has gone back.
-  after(() => sendInboxAlerts(ctx.cfg, ctx.sub));
+  after(() => Promise.all([sendInboxAlerts(ctx.cfg, ctx.sub), sendPointEvents(ctx.cfg, ctx.sub)]));
   const { row, errors } = normalizeMessage(await req.json().catch(() => null));
   if (errors.length) return json({ configured: true, errors }, 400);
   const r = await dbCall<unknown[]>(ctx.cfg, "/service_consult_messages?select=id,consult_id,author_side,body,created_at", { subject: ctx.sub, method: "POST", body: row, returnRows: true });

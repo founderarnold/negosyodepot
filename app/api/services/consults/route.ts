@@ -3,6 +3,7 @@ import { dbCall } from "@/lib/listings-db";
 import { friendlyDbError, normalizeConsult, normalizeConsultUpdate } from "@/lib/services";
 import { context, isAnswer, json } from "@/lib/franchise-server";
 import { sendInboxAlerts } from "@/lib/inbox-server";
+import { sendPointEvents } from "@/lib/points-server";
 
 /**
  * Consult requests. GET ?view=inbox: consults about the member's own packages (professional).
@@ -24,7 +25,7 @@ export async function POST(req: NextRequest) {
   const ctx = context(req, { member: true });
   if (isAnswer(ctx)) return ctx;
   // Tells the other member on FLAME PH (short alert, no message text), after this answer has gone back.
-  after(() => sendInboxAlerts(ctx.cfg, ctx.sub));
+  after(() => Promise.all([sendInboxAlerts(ctx.cfg, ctx.sub), sendPointEvents(ctx.cfg, ctx.sub)]));
   const { row, errors } = normalizeConsult(await req.json().catch(() => null));
   if (errors.length) return json({ configured: true, errors }, 400);
   const r = await dbCall<{ id: string; status: string }[]>(ctx.cfg, "/service_consults?select=id,status", { subject: ctx.sub, method: "POST", body: row, returnRows: true });
@@ -36,7 +37,7 @@ export async function PATCH(req: NextRequest) {
   const ctx = context(req, { member: true });
   if (isAnswer(ctx)) return ctx;
   // Tells the other member on FLAME PH (short alert, no message text), after this answer has gone back.
-  after(() => sendInboxAlerts(ctx.cfg, ctx.sub));
+  after(() => Promise.all([sendInboxAlerts(ctx.cfg, ctx.sub), sendPointEvents(ctx.cfg, ctx.sub)]));
   const { id, status, errors } = normalizeConsultUpdate(await req.json().catch(() => null));
   if (errors.length || !id) return json({ configured: true, errors }, 400);
   const r = await dbCall<unknown[]>(ctx.cfg, `/service_consults?id=eq.${id}&select=id,status,closed_by`, { subject: ctx.sub, method: "PATCH", body: { status }, returnRows: true });
