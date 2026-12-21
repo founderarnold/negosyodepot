@@ -1,0 +1,36 @@
+/* "NegosyoDepot is for buying and selling between businesses" on Home (site-guide.js). */
+.nd-guide{padding:20px 12px;background:#fff;border-bottom:1px solid var(--nd-line,#dbe4ea)}
+.nd-guide-inner{max-width:1080px;margin:0 auto}
+.nd-guide-kicker{margin:0 0 6px;color:var(--nd-green,#003289);font:800 12px "DM Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.nd-guide h2{margin:0 0 6px;color:var(--nd-ink,#082a54);font:800 clamp(22px,5.6vw,30px)/1.15 Manrope,sans-serif;letter-spacing:-.01em}
+.nd-guide-lead{margin:0 0 14px;color:var(--nd-muted,#4f6274);font-size:16px;line-height:1.45;max-width:62ch}
+.nd-guide-programs{display:grid;gap:8px;margin:0 0 16px;padding:0;list-style:none}
+.nd-guide-programs li{display:flex}
+.nd-guide-programs .nd-guide-program{flex:1;align-content:start}
+.nd-guide-program{position:relative;display:grid;gap:2px;min-height:64px;padding:12px 36px 12px 14px;border:1px solid var(--nd-line,#dbe4ea);border-radius:16px;background:#fff;color:var(--nd-ink,#082a54);text-decoration:none;box-shadow:0 1px 2px rgba(8,42,84,.05)}
+.nd-guide-program:hover{border-color:var(--nd-green,#003289)}
+.nd-guide-program strong{font:800 16px/1.25 Manrope,sans-serif}
+.nd-guide-program small{color:var(--nd-muted,#4f6274);font-size:14px;line-height:1.35}
+.nd-guide-go{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--nd-green,#003289);font:700 26px/1 sans-serif}
+.nd-guide-panels{display:grid;gap:12px}
+.nd-guide-panel{padding:16px;border-radius:16px}
+.nd-guide-panel h3{margin:0 0 6px;color:var(--nd-ink,#082a54);font:800 18px/1.25 Manrope,sans-serif}
+.nd-guide-panel p{margin:0 0 10px;color:var(--nd-ink,#082a54);line-height:1.45}
+.nd-guide-lead-panel{background:#eef3fc;border:2px solid var(--nd-green,#003289)}
+.nd-guide-yours{padding:10px 12px;border-radius:12px;background:#fff}
+.nd-guide-retail{background:#fff7ed;border:1px solid #f5c48b}
+.nd-guide-links{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.nd-guide-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;background:#fff;border:1px solid var(--nd-green,#003289);color:var(--nd-green-dark,#00246b);font-weight:700;text-decoration:none}
+.nd-guide-ticks{margin:0 0 12px;padding:0;list-style:none;display:grid;gap:4px;color:var(--nd-ink,#082a54)}
+.nd-guide-ticks li::before{content:"✓ ";color:#b45309;font-weight:800}
+.nd-guide-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#9a3412;color:#fff;font-weight:800;text-decoration:none}
+.nd-guide-btn:hover{background:#7c2d12}
+.nd-guide a:focus-visible{outline:3px solid var(--nd-ink,#082a54);outline-offset:2px}
+@media (min-width:600px){
+  .nd-guide{padding:28px 20px}
+  .nd-guide-programs{grid-template-columns:1fr 1fr}
+}
+@media (min-width:1024px){
+  .nd-guide-programs{grid-template-columns:repeat(4,1fr)}
+  .nd-guide-panels{grid-template-columns:3fr 2fr}
+}
