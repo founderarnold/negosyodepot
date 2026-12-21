@@ -96,6 +96,8 @@
     { label: "Post a buying requirement", hint: "Tell suppliers what you need and compare quotes", href: "#/requirements/new", icon: "need" },
     { label: "Offer a service", hint: "A fixed-scope professional service package", href: "#/pro/package", icon: "service" },
     { label: "Sell my business", hint: "Prepare a sale or pasalo with clear steps", href: "#/sell", icon: "sell" },
+    // Shared stories (owner, 20 Dec 2026): posted on FLAME PH, shown here too when the member ticks NegosyoDepot.
+    { label: "Post a story", hint: "A photo or video on FLAME PH, shown on NegosyoDepot too if you choose", href: "https://www.flameph.org/new-post?share=negosyodepot#post-photos", icon: "listing" },
   ];
 
   // Main menu. B2B Network now sits in "Sell or supply" instead of under More.

@@ -71,6 +71,9 @@ async function open(width, hash, { signedIn = true, sent = [], listings = [LISTI
 }
 
 async function quality(page, where) {
+  // Measure from the top of the page: after Playwright scrolls a control into view it can sit under the sticky top
+  // bar, and axe then reports the bar as covering it (depends on page height, not on the page itself).
+  if (!(await page.locator("dialog[open]").count())) await page.evaluate(() => window.scrollTo(0, 0));
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   check(overflow <= 1, `${where}: page scrolls sideways by ${overflow}px`);
   const cut = await page.$$eval("#main *, dialog[open] *", (els) => els.filter((el) => el.offsetParent !== null && el.getBoundingClientRect().right > document.documentElement.clientWidth + 1).map((el) => el.className || el.tagName).slice(0, 3));

@@ -86,7 +86,7 @@ try {
     await createButton.click();
     await page.waitForSelector("dialog.nd-sheet[open]");
     const actions = await page.$$eval("dialog.nd-sheet[open] .nd-create-list strong", (s) => s.map((x) => x.textContent));
-    check(actions.join("|") === "Post a listing|Post a buying requirement|Offer a service|Sell my business", `${where}: Create sheet shows ${actions.join("|")}`);
+    check(actions.join("|") === "Post a listing|Post a buying requirement|Offer a service|Sell my business|Post a story", `${where}: Create sheet shows ${actions.join("|")}`);
     if (screens && (width === 360 || width === 820)) await page.screenshot({ path: `${shotDir}/create-${width}.jpg`, type: "jpeg", quality: 70 });
     await page.keyboard.press("Escape");
     await page.waitForSelector("dialog.nd-sheet[open]", { state: "detached" }).catch(() => {});
