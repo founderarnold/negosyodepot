@@ -54,6 +54,7 @@
     required_suppliers: txt(d.suppliers), training_note: txt(d.training), support_included: Array.isArray(d.support) ? d.support : [],
     year_started: num(d.yearStarted, 1900, 2100), outlets_operating: num(d.outletsOpen, 0, 100000), outlets_closed: num(d.outletsClosed, 0, 100000),
     requirements: txt(d.requirements),
+    payback_months_min: num(d.paybackMin, 1, 240), payback_months_max: num(d.paybackMax, 1, 240), payback_note: txt(d.paybackNote),
     package_tiers: (Array.isArray(d.tiers) ? d.tiers : []).filter((t) => t && txt(t.name)).map((t) => ({
       format: t.format, name: txt(t.name), investment_min_centavos: toCentavos(t.investmentMin), investment_max_centavos: toCentavos(t.investmentMax),
       franchise_fee_centavos: toCentavos(t.fee), territory_level: t.format === "master" ? t.territoryLevel || null : null, territory_name: t.format === "master" ? txt(t.territoryName) : null,
@@ -79,6 +80,14 @@
     return out;
   };
 
+  const months = (n) => { const m = Number(n); return m % 12 === 0 ? `${m / 12} ${m === 12 ? "year" : "years"}` : `${m} ${m === 1 ? "month" : "months"}`; };
+  /** The franchisor's own payback estimate in plain words, or "" when they gave none. Never our own figure. */
+  const payback = (f) => {
+    const a = f.payback_months_min, b = f.payback_months_max;
+    if (a == null && b == null) return "";
+    if (a != null && b != null && Number(a) !== Number(b)) return Number(a) % 12 === 0 && Number(b) % 12 === 0 ? `${Number(a) / 12} to ${months(b)}` : `${a} to ${b} months`;
+    return months(a ?? b);
+  };
   const fee = (p, note, unit) => [p != null ? `${Number(p)}% ${unit}` : "", note ? esc(note) : ""].filter(Boolean).join(". ");
   const notGiven = `<span class="nd-fr-missing">Not given yet</span>`;
   const row = (term, value) => `<div><dt>${term}</dt><dd>${value || notGiven}</dd></div>`;
@@ -103,6 +112,7 @@
       + row("Required suppliers", f.required_suppliers ? esc(f.required_suppliers) : "")
       + row("Training and support", support)
       + row("Outlets", outlets)
+      + (payback(f) || f.payback_note ? row("Payback, the franchisor's estimate", [payback(f) ? esc(payback(f)) : "", f.payback_note ? esc(f.payback_note) : ""].filter(Boolean).join(". ")) : "")
       + `</dl><h${headingLevel + 1} class="nd-fr-tiers-title">Package tiers</h${headingLevel + 1}>`
       + ((f.package_tiers || []).length ? `<ul class="nd-fr-tiers">${f.package_tiers.map(tierRow).join("")}</ul>` : `<p>${notGiven}</p>`)
       + `<p class="nd-fr-advice">The franchisor gave these figures. NegosyoDepot has not checked them. Ask for the franchise agreement in writing, and get independent legal and financial advice before you pay anything.</p></section>`;
@@ -120,7 +130,7 @@
   const signInPrompt = (what) => `<div class="nd-fr-note" role="status"><p><strong>Sign in to ${what}.</strong> Use your FLAME PH account. It is free.</p><a class="nd-fr-btn" href="#/login" data-open-signup>Sign in or join free</a></div>`;
   const pageHead = (crumb, kicker, title, lead) => `<section class="page-hero nd-fr-hero"><div class="container"><div class="breadcrumbs"><a href="#/">Home</a> / ${crumb}</div><div class="section-kicker">${kicker}</div><h1 tabindex="-1">${title}</h1>${lead ? `<p>${lead}</p>` : ""}</div></section>`;
 
-  window.NDFranchise = { CATEGORIES, FORMATS, STAGES, TIMELINES, label, peso, range, toDetail, missing, disclosureCard, api, esc, read, write, signInPrompt, pageHead };
+  window.NDFranchise = { payback, CATEGORIES, FORMATS, STAGES, TIMELINES, label, peso, range, toDetail, missing, disclosureCard, api, esc, read, write, signInPrompt, pageHead };
 
   // =============================================================================================================
   // #/franchisor: readiness self-check
@@ -217,6 +227,7 @@
     + money("franchiseFee", "Franchise fee", "Write 0 if there is no franchise fee.")
     + `<fieldset class="nd-fr-pair"><legend>Royalty fee</legend><p class="nd-fr-hint">A percent of sales, a fixed amount, or both. Write 0 if there is none.</p><div class="nd-fr-pair-row">${field("royaltyPercent", "Percent of sales", { inputmode: "decimal", placeholder: "0" })}${field("royaltyNote", "Or describe it", { placeholder: "For example: ₱3,000 a month" })}</div></fieldset>`
     + `<fieldset class="nd-fr-pair"><legend>Marketing fee</legend><p class="nd-fr-hint">A percent of sales, a fixed amount, or both. Write 0 if there is none.</p><div class="nd-fr-pair-row">${field("marketingPercent", "Percent of sales", { inputmode: "decimal", placeholder: "0" })}${field("marketingNote", "Or describe it", { placeholder: "For example: ₱1,000 a month" })}</div></fieldset>`
+    + `<fieldset class="nd-fr-pair"><legend>Payback time (optional)</legend><p class="nd-fr-hint">How long an outlet usually takes to earn back the total investment, in months. Buyers see it as your estimate, with your note. Leave it empty if you do not know yet.</p><div class="nd-fr-pair-row">${field("paybackMin", "Shortest, in months", { inputmode: "numeric", placeholder: "12" })}${field("paybackMax", "Longest, in months", { inputmode: "numeric", placeholder: "24" })}</div>${field("paybackNote", "How you worked it out", { rows: 2, placeholder: "For example: at 80 cups a day, after rent and staff" })}</fieldset>`
     + `<p class="nd-fr-advice">Payments happen directly between you and the buyer. NegosyoDepot never holds money.</p>`;
 
   const stepTerms = () => field("termYears", "Contract term in years", { inputmode: "numeric", placeholder: "5" })
@@ -337,6 +348,8 @@
         termYears: f.contract_term_years ?? "", renewal: f.renewal_note || "", territory: f.territory_note || "", suppliers: f.required_suppliers || "",
         training: f.training_note || "", support: f.support_included || [], yearStarted: f.year_started ?? "", outletsOpen: f.outlets_operating ?? "", outletsClosed: f.outlets_closed ?? "",
         requirements: f.requirements || "",
+        paybackMin: f.payback_months_min ?? "", paybackMax: f.payback_months_max ?? "", paybackNote: f.payback_note || "",
+        paybackClear: f.payback_months_min != null || f.payback_months_max != null || !!f.payback_note,
         tiers: (f.package_tiers || []).map((t) => ({ format: t.format, name: t.name, investmentMin: p(t.investment_min_centavos), investmentMax: p(t.investment_max_centavos), fee: p(t.franchise_fee_centavos), territoryLevel: t.territory_level || "", territoryName: t.territory_name || "" })),
       },
     };

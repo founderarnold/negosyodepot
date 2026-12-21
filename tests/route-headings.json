@@ -80,5 +80,9 @@
   "/pro/package": "Publish a service package",
   "/consults": "Consult requests",
   "/inbox": "Inbox",
-  "/me": "Your NegosyoDepot account"
+  "/me": "Your NegosyoDepot account",
+  "/budget": "How much capital can you put in?",
+  "/budget/results": "Your matches",
+  "/ready": "Are you ready to start?",
+  "/launch": "Launch checklist"
 }

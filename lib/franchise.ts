@@ -77,6 +77,9 @@ export type Detail = {
   contract_term_years: number | null; renewal_note: string | null; territory_note: string | null; required_suppliers: string | null;
   training_note: string | null; support_included: string[]; year_started: number | null; outlets_operating: number | null;
   outlets_closed: number | null; requirements: string | null; package_tiers: Tier[];
+  // Optional (20261226000001_franchise_payback.sql). Only sent when the franchisor fills them in, so saving still
+  // works on a database where that migration is not applied yet.
+  payback_months_min?: number | null; payback_months_max?: number | null; payback_note?: string | null;
 };
 
 /** The form's draft -> rows for `listings` and `listing_franchise`, plus messages for anything that can't be saved. */
@@ -116,6 +119,9 @@ export function normalizeDraft(input: unknown) {
     requirements: longText(d.requirements, 2000),
     package_tiers: tiers,
   };
+  const payback = { payback_months_min: whole(d.paybackMin, 1, 240), payback_months_max: whole(d.paybackMax, 1, 240), payback_note: longText(d.paybackNote, 500) };
+  if (payback.payback_months_min !== null || payback.payback_months_max !== null || payback.payback_note !== null || d.paybackClear === true) Object.assign(detail, payback);
+  if (payback.payback_months_min !== null && payback.payback_months_max !== null && payback.payback_months_min > payback.payback_months_max) errors.push("Payback: the shortest time is longer than the longest.");
   pair(detail.total_investment_min_centavos, detail.total_investment_max_centavos, "Total investment");
   pair(detail.working_capital_min_centavos, detail.working_capital_max_centavos, "Working capital");
   const org = isObj(d.business) ? d.business : null;

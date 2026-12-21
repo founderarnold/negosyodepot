@@ -22,11 +22,20 @@
   };
   const profileFirst = (title, text) => (c) => (c.hasName ? null : ["Discover", title, text, "Finish my profile", "#/profile"]);
 
+  const launchStep = ["Grow", "Work through your launch checklist", "Permits, supplier set-up, FLAME PH's free POS, a MarketplacePH store and your first 30 days.", "Open the launch checklist", "#/launch"];
   const JOURNEYS = [
     { id: "start", side: "buy", label: "Start my first business", hint: "Set a budget and see packages that fit",
-      step: (c) => shopRules("#/find", ["Find a business that fits your budget", "Answer a few questions about budget, time and location to see matching packages.", "Start the business finder"])(c) },
+      step: (c) => {
+        // Budget plan, readiness and launch checklists (budget.js), saved in the profile on this device.
+        if (c.launchOpen) return launchStep;
+        if (c.compare > 0 || c.saved > 0) return shopRules(c.budgetDone ? "#/budget/results" : "#/find", [])(c);
+        if (!c.budgetDone) return ["Discover", "Plan your budget first", "Five short questions: capital, place, time, interests and risk. Then see franchises and packages that fit.", "Plan my budget", "#/budget"];
+        if (c.readyCount < 5) return ["Qualify", "Check if you are ready to start", `${c.readyCount} of 5 done: registration, permits, capital, location and supplier.`, "Open the readiness checklist", "#/ready"];
+        return ["Discover", "See what fits your budget", "Franchises whose packages fit your plan, with the total investment and the franchisor's payback estimate.", "See my matches", "#/budget/results"];
+      } },
     { id: "franchise", side: "buy", label: "Buy a franchise or package", hint: "Compare franchise kits and negosyo packages",
       step: (c) => {
+        if (c.launchOpen) return launchStep;
         const browse = c.max ? `#/franchise?max=${c.max}` : "#/franchise";
         if (c.frAsked > 0) return ["Connect", "See replies from franchisors", `You asked ${c.frAsked} ${c.frAsked === 1 ? "franchisor" : "franchisors"}. Read their replies and plan a discovery call.`, "Open my questions", "#/franchise/inquiries"];
         if (c.frCompare >= 2) return ["Qualify", "Compare your picks side by side", `You have ${c.frCompare} franchises in compare. Check the total investment, fees and territory before you ask.`, "Open compare", "#/franchise/compare"];
@@ -126,7 +135,10 @@
     return {
       saved: list("nd_saved"), compare: list("nd_compare"), requests: list("nd_looking_for"),
       pitch: !!readJson("nd_pitch_deck_draft", null), funderDraft: !!readJson("nd_funder_offer_draft", null),
-      max: Number(p.survey?.budgetMax) > 0 ? Number(p.survey.budgetMax) : 0,
+      max: /^\d+$/.test(String(p.budget?.answers?.capital || "")) ? Number(p.budget.answers.capital) : Number(p.survey?.budgetMax) > 0 ? Number(p.survey.budgetMax) : 0,
+      budgetDone: !!p.budget?.doneAt,
+      readyCount: Object.values(p.readiness || {}).filter((v) => v === true).length,
+      launchOpen: !!p.launch?.startedAt && Object.values(p.launchTicks || {}).filter((v) => v === true).length < 5,
       hasName: filled(p.businessName) || filled(p.displayName), hasOffering: filled(p.offering),
       frSaved: list("nd_franchise_saved"), frCompare: list("nd_franchise_compare"), frAsked: list("nd_franchise_asked"),
       franchiseReady: Object.keys(readJson("nd_franchisor_readiness_v1", {}) || {}).length >= 9,

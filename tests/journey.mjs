@@ -21,7 +21,11 @@ const check = (ok, message) => { if (!ok) failures.push(message); };
   check(J.JOURNEYS.filter((j) => j.side === "sell").map((j) => j.label).join("|") === "List my franchise|Sell or pasalo my business|Supply or manufacture|Offer professional services|Join Fulfillment by MSMEs", "rules: Sell or supply choices");
 
   const cases = [
-    ["start", ctx(), "Discover", "#/find"],
+    ["start", ctx(), "Discover", "#/budget"],
+    ["start", ctx({ budgetDone: true, readyCount: 2 }), "Qualify", "#/ready"],
+    ["start", ctx({ budgetDone: true, readyCount: 5 }), "Discover", "#/budget/results"],
+    ["start", ctx({ budgetDone: true, launchOpen: true }), "Grow", "#/launch"],
+    ["franchise", ctx({ frAsked: 1, launchOpen: true }), "Grow", "#/launch"],
     ["start", ctx({ saved: 1 }), "Qualify", "#/find"],
     ["start", ctx({ compare: 2 }), "Qualify", "#/compare"],
     ["franchise", ctx(), "Discover", "#/franchise"],
