@@ -51,3 +51,10 @@ recorded by FLAME PH as usual.
   It removes the triggers and functions. Points already counted stay on FLAME PH
   unless voided there.
 - Undo the site part: revert the pull request on GitHub; Vercel redeploys `main`.
+
+## One points system on all four sites (2026-12-21)
+
+FLAME PH levels are Spark (0), Kindle (100), Blaze (300), Torch (750) and Beacon (1,500 points earned). The old
+Bronze-to-Platinum names are gone; trust badges are named by confirmed deals (1+, 5+, 15+, 40+). The Me page says
+the same thing as flameph.org, MarketplacePH and Manager's Pizza: one balance, usable anywhere in the ecosystem,
+with "Share and earn" marked coming soon.

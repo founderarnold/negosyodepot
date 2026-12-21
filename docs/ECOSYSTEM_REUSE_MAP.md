@@ -87,7 +87,7 @@ Test results on `9d44703` in this audit: typecheck passed; 12 of the 14 runnable
 | FLAME PH feature | Where | How another site can use it today |
 | --- | --- | --- |
 | One-account SSO, logout everywhere, session check | 0025; `/sso/*`, `/api/sso/{establish-ticket,status,logout,token}` | Already used by NegosyoDepot `main` (`lib/sso.ts`, `hubCall`). |
-| Trust badge (level Bronze to Platinum by counted records, vetted flag, member since) | 0025 `ecosystem_badges`; `POST /api/ecosystem/badges` | Signed server-to-server, max 50 members a call, consent 3 required, switch `badges` starts OFF. Already called by `main` `/api/me`. |
+| Trust badge (level by counted records: 1+, 5+, 15+ or 40+ deals; the old Bronze to Platinum names were retired 2026-12-21, vetted flag, member since) | 0025 `ecosystem_badges`; `POST /api/ecosystem/badges` | Signed server-to-server, max 50 members a call, consent 3 required, switch `badges` starts OFF. Already called by `main` `/api/me`. |
 | Member's own businesses | 0039; `POST /api/ecosystem/my-businesses` | Signed server-to-server, purpose `business-share`, fixed public fields only, every call logged. Built for MarketplacePH; NegosyoDepot needs its own purpose or client entry. |
 | Member types (business, aspiring_entrepreneur, professional_expert, manufacturer_supplier, community_leader, investor_funder) | 0026, 0042 `profiles.member_type` | **Not shared with other sites yet.** No API or SSO claim returns it. |
 | Rewards points balance | 0003, 0022 `member_points()` | Computed from FLAME PH tables only (referrals 50, reviews 10, events 20, milestones 15, deals 10, counted records 20) minus redemptions. **There is no table or API for points from another site.** |
