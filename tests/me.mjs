@@ -16,7 +16,7 @@ const screens = process.argv.includes("--screens");
 const shotDir = "docs/screenshots/me";
 if (screens) mkdirSync(shotDir, { recursive: true });
 const member = { name: "Example Member", email: "member@example.com", badge: null };
-const POINTS = { balance: 245, earned: 265, fromSite: 75, level: { name: "Ka-FLAME Bronze", step: 2, of: 5, next: "Ka-FLAME Silver", toNext: 35, progress: 83 },
+const POINTS = { balance: 245, earned: 265, fromSite: 75, level: { name: "Kindle", step: 2, of: 5, next: "Blaze", toNext: 35, progress: 83 },
   code: "FP-000123", invite: "https://www.negosyodepot.com/?ref=FP-000123", redeem: "https://www.flameph.org/account/rewards" };
 const failures = [];
 const check = (ok, message) => { if (!ok) failures.push(message); };
@@ -88,8 +88,8 @@ try {
     const signed = await open(width, "/me", { signedIn: true });
     await signed.page.waitForSelector(".nd-points-balance");
     check((await signed.page.locator(".nd-points-balance strong").textContent()) === "245", `${where}: balance not shown`);
-    check(await signed.page.getByText("Level: Ka-FLAME Bronze").isVisible(), `${where}: level not shown`);
-    check(await signed.page.getByText("35 more points to Ka-FLAME Silver").isVisible(), `${where}: next level not shown`);
+    check(await signed.page.getByText("Level: Kindle").isVisible(), `${where}: level not shown`);
+    check(await signed.page.getByText("35 more points to Blaze").isVisible(), `${where}: next level not shown`);
     check((await signed.page.locator(".nd-points-card a", { hasText: "Redeem on FLAME PH" }).getAttribute("href")) === POINTS.redeem, `${where}: Redeem link wrong`);
     check((await signed.page.locator(".nd-me [data-nd-invite-link]").inputValue()) === POINTS.invite, `${where}: invite link has no member code`);
     await signed.page.locator(".nd-me [data-nd-copy-link]").click();
@@ -97,6 +97,11 @@ try {
     check(copied === POINTS.invite, `${where}: Copy Link copied "${copied}"`);
     check(await signed.page.locator(".nd-me [data-nd-share-invite]", { hasText: "Invite Friends for Rewards Points" }).isVisible(), `${where}: invite button missing`);
     check((await signed.page.locator(".nd-tips li").count()) >= 4, `${where}: points tips missing`);
+    // One points system on all four sites, no old Bronze-to-Platinum names.
+    const eco = (await signed.page.locator(".nd-me [data-nd-eco-points]").textContent()) || "";
+    check(/FLAME PH.*NegosyoDepot.*MarketplacePH.*Manager's Pizza/.test(eco) && /anywhere in the ecosystem/.test(eco), `${where}: ecosystem points note missing`);
+    check(/Share and earn \(coming soon\)/.test(eco), `${where}: share and earn note missing`);
+    check(!/bronze|silver|gold|platinum/i.test((await signed.page.locator("#main").textContent()) || ""), `${where}: old level names still shown`);
     const axe2 = await new AxeBuilder({ page: signed.page }).include("#main").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
     const serious2 = axe2.violations.filter((v) => ["serious", "critical"].includes(v.impact));
     check(!serious2.length, `${where}: signed-in Me accessibility: ${serious2.map((v) => `${v.id} (${v.nodes.length})`).join(", ")}`);

@@ -51,7 +51,7 @@ export function cleanPoints(a: { found?: unknown; balance?: unknown; earned?: un
   const progress = nextMin > min ? Math.min(100, Math.round(((earned - min) / (nextMin - min)) * 100)) : 100;
   return {
     balance: n(a.balance), earned, fromSite: n(a.fromSite),
-    level: { name: s(a.level?.name) ?? "Ka-FLAME Starter", step: n(a.level?.step) || 1, of: n(a.level?.of) || 5, next: s(a.level?.next), toNext: n(a.level?.toNext), progress: Math.max(0, progress) },
+    level: { name: s(a.level?.name) ?? "Spark", step: n(a.level?.step) || 1, of: n(a.level?.of) || 5, next: s(a.level?.next), toNext: n(a.level?.toNext), progress: Math.max(0, progress) },
     code, invite: inviteLink(code), redeem: REDEEM,
   };
 }

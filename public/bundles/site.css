@@ -1766,6 +1766,12 @@ html,body{overflow-x:clip}
 .nd-tips h3 svg{color:var(--fp-flame,#c63d0c)}
 .nd-tips ul{display:grid;gap:8px;margin:0 0 10px;padding:0;list-style:none}
 .nd-tips li{display:flex;align-items:flex-start;gap:10px;color:var(--fp-ink,#14161c);font-size:15px}
+.nd-eco-points{margin:12px 0 10px;padding:12px;border-radius:10px;background:#fff;border:1px solid rgba(0,50,137,.18)}
+.nd-eco-points h4{margin:0 0 6px;font:800 15px Manrope,sans-serif;color:var(--fp-navy,#003289)}
+.nd-eco-points p{margin:0 0 6px;font-size:14px;color:var(--fp-ink,#14161c)}
+.nd-eco-points p:last-child{margin-bottom:0}
+.nd-tips .nd-eco-sites{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px;padding:0;list-style:none}
+.nd-eco-sites a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(0,50,137,.3);color:var(--fp-navy,#003289);font-weight:700;text-decoration:none;background:#fff}
 .nd-tip-pts{flex:none;min-width:48px;padding:2px 8px;border-radius:999px;background:var(--fp-flame,#c63d0c);color:#fff;font-weight:800;text-align:center}
 .nd-tips p{color:#3d2a20}
 .nd-tips .nd-tips-fine{margin:0;font-size:13px}

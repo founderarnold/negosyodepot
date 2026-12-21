@@ -70,7 +70,7 @@
     box.className = "panel";
     box.setAttribute("data-flame-badge", "");
     const h = document.createElement("h3");
-    h.textContent = `FLAME PH ${b.level} badge${b.verified ? " · business documents reviewed by FLAME PH" : ""}`;
+    h.textContent = `FLAME PH trust badge: ${b.level}${b.verified ? " · business documents reviewed by FLAME PH" : ""}`;
     const top = Object.entries(b.categories || {}).sort((x, y) => y[1] - x[1]).slice(0, 3).map((x) => x[0]).join(", ");
     const p = document.createElement("p");
     p.textContent = [`${b.counted} confirmed ${b.counted === 1 ? "deal" : "deals"} on FLAME PH`, top && `mostly ${top}`, b.memberSince && `member since ${b.memberSince}`].filter(Boolean).join(" · ");
@@ -4864,7 +4864,7 @@ window.NDPsgc = (() => {
       + `<p class="nd-points-level">${icon("star", 18)} <strong>Level: ${esc(lv.name)}</strong></p>`
       + `<p class="nd-points-next">${lv.next ? `${esc(lv.toNext)} more points to ${esc(lv.next)}` : "You reached the top level"}</p>`
       + `<div class="nd-points-bar" role="progressbar" aria-label="Progress to the next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></div>`
-      + `<p class="nd-points-note">${p.fromSite ? `${esc(p.fromSite)} of your points came from NegosyoDepot. ` : ""}One balance across FLAME PH, NegosyoDepot and MarketplacePH.</p>`
+      + `<p class="nd-points-note">${p.fromSite ? `${esc(p.fromSite)} of your points came from NegosyoDepot. ` : ""}One balance across FLAME PH, NegosyoDepot, MarketplacePH and Manager's Pizza.</p>`
       + `<a class="nd-btn nd-btn-flame" href="${REDEEM}" rel="noopener">Redeem on FLAME PH ${icon("arrow", 18)}</a>`
       + `</section>`;
   };
@@ -4876,8 +4876,15 @@ window.NDPsgc = (() => {
     [20, "A deal is confirmed by both sides: an accepted quote, an accepted offer or an agreed consult"],
     [5, "You answer a quote request within 48 hours (up to 10 a month)"],
   ];
+  // One FLAME PH points system on all four sites (owner, 21 Dec 2026): same words as flameph.org's Rewards page.
+  const ECO_SITES = [["FLAME PH", "https://www.flameph.org"], ["NegosyoDepot", "https://www.negosyodepot.com"], ["MarketplacePH", "https://www.marketplaceph.com"], ["Manager's Pizza", "https://www.managerspizza.com"]];
+  const ecoBlock = () => `<div class="nd-eco-points" data-nd-eco-points><h4>One points balance for the whole FLAME PH ecosystem</h4>`
+    + `<p>Your FLAME PH reward points are the same points on FLAME PH, NegosyoDepot, MarketplacePH and Manager's Pizza. Earn them on any of these sites and use them anywhere in the ecosystem. Levels go Spark, Kindle, Blaze, Torch, Beacon.</p>`
+    + `<ul class="nd-eco-sites" aria-label="FLAME PH ecosystem sites">${ECO_SITES.map(([n, u]) => `<li><a href="${u}" rel="noopener">${esc(n)}</a></li>`).join("")}</ul>`
+    + `<p data-nd-share-earn><strong>Share and earn (coming soon).</strong> Members on higher membership tiers will be able to offer points to FLAME PH members who share links to their products and services.</p></div>`;
   const tipsBlock = () => `<div class="nd-tips"><h3>${icon("star", 18)} How rewards points work</h3><ul>${TIPS.map(([n, t]) => `<li><span class="nd-tip-pts">+${n}</span><span>${t}</span></li>`).join("")}</ul>`
     + `<p>Points also come from FLAME PH itself: trainings and events, reviews and growth milestones. Use them on FLAME PH Rewards, like event perks, merch and partner discounts.</p>`
+    + ecoBlock()
     + `<p class="nd-tips-fine">Tip: send your link to fellow entrepreneurs, suppliers and resellers who can use NegosyoDepot. Points are free, have no cash value and can't be sold. A friend counts once. Up to 100 points a day from NegosyoDepot.</p></div>`;
 
   const shareText = () => "Sali ka sa FLAME PH at NegosyoDepot, libre! Find franchises, suppliers and business opportunities, and post what you need. Join here:";

@@ -68,7 +68,7 @@
     box.className = "panel";
     box.setAttribute("data-flame-badge", "");
     const h = document.createElement("h3");
-    h.textContent = `FLAME PH ${b.level} badge${b.verified ? " · business documents reviewed by FLAME PH" : ""}`;
+    h.textContent = `FLAME PH trust badge: ${b.level}${b.verified ? " · business documents reviewed by FLAME PH" : ""}`;
     const top = Object.entries(b.categories || {}).sort((x, y) => y[1] - x[1]).slice(0, 3).map((x) => x[0]).join(", ");
     const p = document.createElement("p");
     p.textContent = [`${b.counted} confirmed ${b.counted === 1 ? "deal" : "deals"} on FLAME PH`, top && `mostly ${top}`, b.memberSince && `member since ${b.memberSince}`].filter(Boolean).join(" · ");

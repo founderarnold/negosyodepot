@@ -24,7 +24,7 @@ assert.equal(P.pointOutcome("added", 999999).points, 1000);
 
 // ---- What reaches the browser ----
 const clean = P.cleanPoints({ found: true, balance: 245, earned: 265, fromSite: 75, code: "FP-000123", email: "x@example.com",
-  level: { name: "Ka-FLAME Bronze", step: 2, of: 5, next: "Ka-FLAME Silver", toNext: 35, min: 100, nextMin: 300 } });
+  level: { name: "Kindle", step: 2, of: 5, next: "Blaze", toNext: 35, min: 100, nextMin: 300 } });
 assert.equal(clean.balance, 245);
 assert.equal(clean.level.progress, 83);
 assert.equal(clean.invite, "https://www.negosyodepot.com/?ref=FP-000123");
@@ -33,7 +33,7 @@ assert.equal("email" in clean, false, "nothing beyond the listed fields");
 assert.equal(P.cleanPoints({ found: false }), null);
 assert.equal(P.cleanPoints(null), null);
 assert.equal(P.cleanPoints({ found: true, code: "<script>", level: {} }).invite, null, "odd member codes are dropped");
-assert.equal(P.cleanPoints({ found: true, earned: 5000, level: { name: "Ka-FLAME Platinum", min: 1500, nextMin: null } }).level.progress, 100);
+assert.equal(P.cleanPoints({ found: true, earned: 5000, level: { name: "Beacon", min: 1500, nextMin: null } }).level.progress, 100);
 
 // ---- Invite links ----
 assert.equal(P.validRef("fp-12"), true);
