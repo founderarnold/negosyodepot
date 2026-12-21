@@ -11,7 +11,7 @@
     "test:bundles": "node tests/bundles.mjs",
     "test:routes": "node tests/public-routes.mjs",
     "test:mobile-quality": "node tests/mobile-quality.mjs",
-    "test": "node tests/bundles.mjs && node tests/brand.mjs && node tests/public-routes.mjs && node tests/mobile-quality.mjs && node tests/journey.mjs && node tests/survey.mjs && node tests/listings-db-client.mjs && node tests/franchise-lib.mjs && node tests/franchisor.mjs && node tests/franchise-buyer.mjs && node tests/sale-lib.mjs && node tests/sale.mjs && node tests/supplier-lib.mjs && node tests/supplier.mjs && node tests/requirements-lib.mjs && node tests/requirements.mjs && node tests/services-lib.mjs && node tests/services.mjs && node tests/inbox-lib.mjs && node tests/inbox.mjs && node tests/listings-db.mjs && node tests/points-lib.mjs && node tests/me.mjs && node tests/budget.mjs && node tests/stories.mjs",
+    "test": "node tests/bundles.mjs && node tests/brand.mjs && node tests/public-routes.mjs && node tests/mobile-quality.mjs && node tests/journey.mjs && node tests/survey.mjs && node tests/listings-db-client.mjs && node tests/franchise-lib.mjs && node tests/franchisor.mjs && node tests/franchise-buyer.mjs && node tests/sale-lib.mjs && node tests/sale.mjs && node tests/supplier-lib.mjs && node tests/supplier.mjs && node tests/requirements-lib.mjs && node tests/requirements.mjs && node tests/services-lib.mjs && node tests/services.mjs && node tests/inbox-lib.mjs && node tests/inbox.mjs && node tests/listings-db.mjs && node tests/points-lib.mjs && node tests/me.mjs && node tests/budget.mjs && node tests/stories.mjs && node tests/sso-preview.mjs",
     "test:journey": "node tests/journey.mjs",
     "test:survey": "node tests/survey.mjs",
     "test:listings-client": "node tests/listings-db-client.mjs",
@@ -32,7 +32,8 @@
     "test:me": "node tests/me.mjs",
     "test:budget": "node tests/budget.mjs",
     "test:stories": "node tests/stories.mjs",
-    "test:points-lib": "node tests/points-lib.mjs"
+    "test:points-lib": "node tests/points-lib.mjs",
+    "test:sso-preview": "node tests/sso-preview.mjs"
   },
   "dependencies": {
     "next": "15.5.27",

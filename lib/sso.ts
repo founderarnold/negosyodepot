@@ -11,8 +11,37 @@ import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 export const SSO_CLIENT = "negosyodepot";
 export const SSO_HUB = "flameph";
-export const HUB_URL = "https://www.flameph.org";
-export const SITE_ORIGINS = ["https://www.negosyodepot.com", "https://negosyodepot.com"];
+const LIVE_HUB = "https://www.flameph.org";
+const LIVE_ORIGINS = ["https://www.negosyodepot.com", "https://negosyodepot.com"];
+
+/**
+ * Preview testing only. On a Vercel Preview deployment (VERCEL_ENV=preview) the site can sign in through FLAME PH's
+ * own preview instead of flameph.org:
+ *   FLAME_HUB_URL        FLAME PH preview address, e.g. https://flameph-web2-git-<branch>-<team>.vercel.app
+ *   SITE_ORIGIN          this preview's own fixed address (its branch address), which FLAME PH's preview sends people back to
+ *   FLAME_HUB_BYPASS     optional: FLAME PH's Vercel "Protection Bypass for Automation" secret, so server-to-server calls
+ *                        reach a preview that sits behind Vercel login
+ * Ignored on Production and locally, so the live site always talks to flameph.org and only returns to negosyodepot.com.
+ */
+type PreviewEnv = { VERCEL_ENV?: string; FLAME_HUB_URL?: string; SITE_ORIGIN?: string; FLAME_HUB_BYPASS?: string };
+const httpsOrigin = (v: string | undefined) => {
+  try {
+    const u = new URL(v ?? "");
+    return u.protocol === "https:" && !u.username && !u.password ? u.origin : null;
+  } catch {
+    return null;
+  }
+};
+export function hubSettings(env: PreviewEnv = process.env as PreviewEnv) {
+  const preview = env.VERCEL_ENV === "preview";
+  const hub = (preview && httpsOrigin(env.FLAME_HUB_URL)) || LIVE_HUB;
+  const site = preview ? httpsOrigin(env.SITE_ORIGIN) : null;
+  const bypass = preview && hub !== LIVE_HUB && env.FLAME_HUB_BYPASS && /^[\w-]{16,128}$/.test(env.FLAME_HUB_BYPASS) ? env.FLAME_HUB_BYPASS : null;
+  return { hub, origins: site ? [site] : LIVE_ORIGINS, bypass };
+}
+const settings = hubSettings();
+export const HUB_URL = settings.hub;
+export const SITE_ORIGINS = settings.origins;
 /** "checked" for a while after asking the hub, "off" after logging out: stops repeat checks. */
 export const CHECK_COOKIE = "flame_sso";
 export const SESSION_COOKIE = "nd_session";
@@ -114,7 +143,7 @@ export async function hubCall<T = Record<string, unknown>>(path: string, purpose
   if (!token) return null;
   try {
     const r = await fetch(`${HUB_URL}${path}`, {
-      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ client: SSO_CLIENT, token }),
+      method: "POST", headers: { "content-type": "application/json", ...(settings.bypass ? { "x-vercel-protection-bypass": settings.bypass } : {}) }, body: JSON.stringify({ client: SSO_CLIENT, token }),
       cache: "no-store", signal: AbortSignal.timeout(waitMs),
     });
     return r.ok ? ((await r.json()) as T) : null;
@@ -150,7 +179,7 @@ export function backTo(next: string | null, origin: string): string {
   return `${origin}/`;
 }
 
-/** flameph.org only returns visitors to the real NegosyoDepot addresses, so ask for the www one. */
+/** flameph.org only returns visitors to the real NegosyoDepot addresses (on a preview: SITE_ORIGIN), so ask for that one. */
 export const publicUrl = (url: string) => {
   const u = new URL(url);
   return SITE_ORIGINS.includes(u.origin) ? u.toString() : `${SITE_ORIGINS[0]}${u.pathname}${u.search}${u.hash}`;
