@@ -4879,7 +4879,7 @@ window.NDPsgc = (() => {
   // One FLAME PH points system on all four sites (owner, 21 Dec 2026): same words as flameph.org's Rewards page.
   const ECO_SITES = [["FLAME PH", "https://www.flameph.org"], ["NegosyoDepot", "https://www.negosyodepot.com"], ["MarketplacePH", "https://www.marketplaceph.com"], ["Manager's Pizza", "https://www.managerspizza.com"]];
   const ecoBlock = () => `<div class="nd-eco-points" data-nd-eco-points><h4>One points balance for the whole FLAME PH ecosystem</h4>`
-    + `<p>Your FLAME PH reward points are the same points on FLAME PH, NegosyoDepot, MarketplacePH and Manager's Pizza. Earn them on any of these sites and use them anywhere in the ecosystem. Levels go Spark, Kindle, Blaze, Torch, Beacon.</p>`
+    + `<p>Your FLAME PH reward points are the same points on FLAME PH, NegosyoDepot, MarketplacePH and Manager's Pizza. Earn them on any of these sites and use them anywhere in the ecosystem. Levels, by points earned: Silver (start), Gold (100), Platinum (300), Diamond (750) and Black Diamond (1,500).</p>`
     + `<ul class="nd-eco-sites" aria-label="FLAME PH ecosystem sites">${ECO_SITES.map(([n, u]) => `<li><a href="${u}" rel="noopener">${esc(n)}</a></li>`).join("")}</ul>`
     + `<p data-nd-share-earn><strong>Share and earn (coming soon).</strong> Members on higher membership tiers will be able to offer points to FLAME PH members who share links to their products and services.</p></div>`;
   const tipsBlock = () => `<div class="nd-tips"><h3>${icon("star", 18)} How rewards points work</h3><ul>${TIPS.map(([n, t]) => `<li><span class="nd-tip-pts">+${n}</span><span>${t}</span></li>`).join("")}</ul>`
