@@ -53,4 +53,12 @@ assert.deepEqual(f.normalizeLeadUpdate({ id: "0b0b0b0b-0b0b-4b0b-8b0b-0b0b0b0b0b
 
 assert.match(f.friendlyDbError("Finish the disclosure card first: territory"), /^Finish the disclosure card first: territory\.$/);
 assert.match(f.friendlyDbError('duplicate key value violates unique constraint "franchise_leads_one_open"'), /already sent/);
+// Payback (20261226000001): optional, only sent when filled in, so older databases keep saving.
+assert.equal("payback_months_min" in ok.detail, false);
+const pb = f.normalizeDraft({ ...full, paybackMin: "12", paybackMax: "24", paybackNote: " At 80 cups a day " });
+assert.equal(pb.detail.payback_months_min, 12);
+assert.equal(pb.detail.payback_months_max, 24);
+assert.equal(pb.detail.payback_note, "At 80 cups a day");
+assert.ok(f.normalizeDraft({ ...full, paybackMin: "30", paybackMax: "12" }).errors.some((e) => e.startsWith("Payback")));
+assert.equal(f.normalizeDraft({ ...full, paybackClear: true }).detail.payback_months_min, null);
 console.log("franchise-lib: ok");

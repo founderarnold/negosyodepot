@@ -1,0 +1,20 @@
+/* Step 13: budget plan, matches, readiness and launch checklists (budget.js). Reuses the survey and franchise styles. */
+.nd-budget-grid{grid-template-columns:1fr}
+@media (min-width:600px){.nd-budget-grid{grid-template-columns:1fr 1fr}}
+.nd-budget-summary{margin:0 0 16px}
+.nd-budget-list{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+@media (min-width:820px){.nd-budget-list{grid-template-columns:1fr 1fr}}
+.nd-budget-facts dd small{display:block;margin-top:2px;color:var(--nd-muted,#4f6274);font-size:13px;font-weight:400}
+.nd-budget-sub{margin:10px 0 4px;font-weight:700;color:var(--nd-ink,#082a54)}
+.nd-budget-tiers,.nd-budget-notes{margin:0 0 8px;padding-left:20px}
+.nd-budget-tiers li,.nd-budget-notes li{margin:2px 0;overflow-wrap:anywhere}
+.nd-budget-notes{color:#7a3d00}
+.nd-budget-aside{margin:20px 0 0;padding:16px;border:1px solid var(--nd-line,#dbe4ea);border-radius:16px;background:#fff}
+.nd-budget-aside h2{margin:0 0 6px;font:800 20px/1.25 Manrope,sans-serif;color:var(--nd-ink,#082a54)}
+.nd-budget-aside .nd-fr-btn{margin:6px 0}
+.nd-budget-progress{margin:0 0 10px;font-weight:800;color:var(--nd-ink,#082a54)}
+.nd-budget-check{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.nd-budget-check li{padding:0;border-radius:14px}
+.nd-budget-check li.is-done .nd-survey-option strong{text-decoration:line-through;text-decoration-thickness:2px}
+.nd-budget-links{display:flex;flex-wrap:wrap;gap:0 12px;margin:4px 4px 0}
+.nd-budget-links a{display:inline-flex;align-items:center;min-height:44px}

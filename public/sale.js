@@ -606,6 +606,8 @@
     const action = r.status === "approved" ? MAIN_ACTION[tab] : null;
     box.innerHTML = (r.status === "closed" ? `<div class="nd-fr-note" role="status"><p><strong>This deal room is closed.</strong> ${me === "seller" ? "You can still read it. Nothing in it can change." : ""}</p></div>` : "")
       + (next ? nextCard(next[1], next[2], next[3], `data-nd-sl-tab="${next[0]}" data-nd-sl-go`) : r.status === "closed" ? nextCard("Look for your next opportunity", "This deal room is closed.", me === "seller" ? "Back to selling" : "Browse businesses for sale", me === "seller" ? "#/sell" : "#/buy-business") : "")
+      + (me === "buyer" && d.offers.some((o) => o.status === "accepted") && d.items.some((i) => i.stage === "handover") && d.items.filter((i) => i.stage === "handover").every((i) => i.seller_done_at && i.buyer_done_at)
+        ? `<div class="nd-fr-note nd-fr-note-ok"><p><strong>Handover done.</strong> Plan your first month as the new owner: permits, supplier, POS and your online store.</p><a class="nd-fr-btn" href="#/launch?start=1&from=sale">Start my launch checklist</a></div>` : "")
       + `<div class="nd-sl-room">`
       + `<div class="nd-sl-tabs" role="tablist" aria-label="Deal room sections">${SECTIONS.map(([k, n]) => `<button type="button" role="tab" id="slt-${k}" aria-controls="slp-${k}" aria-selected="${tab === k}" tabindex="${tab === k ? 0 : -1}" data-nd-sl-tab="${k}" class="nd-sl-tab nd-sl-tab-${k}">${esc(n)} <span class="nd-fr-count">${esc(c[k])}</span></button>`).join("")}</div>`
       + `<div class="nd-sl-panel" role="tabpanel" id="slp-${tab}" aria-labelledby="slt-${tab}"><h2 class="nd-sl-panel-title" tabindex="-1">${esc(SECTIONS.find(([k]) => k === tab)[1])}</h2>${SECTION_BODY[tab](d)}</div>`

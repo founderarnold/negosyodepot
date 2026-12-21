@@ -2,8 +2,8 @@ const CACHE_NAME = "negosyodepot-shell-v9";
 const SHELL = [
   "/",
   "/index.html",
-  "/bundles/site.css?v=8070dc1ead",
-  "/bundles/site.js?v=c0242f9b66",
+  "/bundles/site.css?v=b33ce01627",
+  "/bundles/site.js?v=a5135983af",
   "/manifest.webmanifest",
   "/assets/app-icon-192.png",
   "/assets/app-icon-512.png",

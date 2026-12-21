@@ -1,4 +1,4 @@
-// Runs the listings, franchise, business sale, supplier profile, buying requirement, service package, inbox and points migrations, their row level security tests and their rollbacks against a throwaway PostgreSQL database.
+// Runs the listings, franchise, business sale, supplier profile, buying requirement, service package, inbox, points and franchise payback migrations, their row level security tests and their rollbacks against a throwaway PostgreSQL database.
 // Needs `psql` and LISTINGS_TEST_DATABASE_URL: an admin connection to a disposable server (never a real project).
 // Example: LISTINGS_TEST_DATABASE_URL=postgres://postgres@localhost:5432/postgres npm run test:db
 import { spawnSync } from "node:child_process";
@@ -78,7 +78,11 @@ try {
     && step("apply points migration", dbUrl, ["-f", "supabase/migrations/20261225000001_points.sql"])
     && step("points row level security tests", dbUrl, ["-f", "supabase/tests/points_rls.sql"], "All points RLS tests passed")
     && step("points rollback", dbUrl, ["-f", "supabase/rollbacks/20261225000001_points.rollback.sql"])
-    && step("re-apply points after rollback", dbUrl, ["-f", "supabase/migrations/20261225000001_points.sql"]);
+    && step("re-apply points after rollback", dbUrl, ["-f", "supabase/migrations/20261225000001_points.sql"])
+    && step("apply franchise payback migration", dbUrl, ["-f", "supabase/migrations/20261226000001_franchise_payback.sql"])
+    && step("franchise payback tests", dbUrl, ["-f", "supabase/tests/franchise_payback.sql"], "All payback tests passed")
+    && step("franchise payback rollback", dbUrl, ["-f", "supabase/rollbacks/20261226000001_franchise_payback.rollback.sql"])
+    && step("re-apply franchise payback after rollback", dbUrl, ["-f", "supabase/migrations/20261226000001_franchise_payback.sql"]);
 } finally {
   psql(admin, ["-c", `drop database if exists ${name}`]);
 }
