@@ -621,7 +621,7 @@
     if (!status && !String(payload.reply || "").trim() && !String(payload.price || "").trim()) { msg.textContent = "Write an answer or a price first."; fm.querySelector("textarea").focus(); return; }
     msg.textContent = "Sending…";
     const { status: code, body } = await api("/api/supplier/requests", { method: "PATCH", body: JSON.stringify(payload) });
-    if (code === 200) { say(status === "declined" ? "Request declined" : status === "closed" ? "Request closed" : "Answer sent"); if (typeof page === "function") page(); }
+    if (code === 200) { if (!status) window.NDChatSound?.play("sent"); say(status === "declined" ? "Request declined" : status === "closed" ? "Request closed" : "Answer sent"); if (typeof page === "function") page(); }
     else msg.textContent = body?.error || (body?.errors || []).join(" ") || "Could not send. Please try again.";
   };
 

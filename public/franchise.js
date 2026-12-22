@@ -493,6 +493,7 @@
       msg.textContent = "Saving…";
       const { status, body } = await api("/api/franchise/leads", { method: "PATCH", body: JSON.stringify(payload) });
       if (status === 200 && body?.lead) {
+        if (String(payload.reply).trim()) window.NDChatSound?.play("sent");
         const l = leads.list.find((x) => x.id === payload.id);
         Object.assign(l, body.lead, { owner_note: payload.note });
         leads.message = "Saved.";

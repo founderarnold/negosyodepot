@@ -692,7 +692,7 @@
       if (!text) { msg.textContent = "Write a message first."; return; }
       msg.textContent = "Sending…";
       const { status, body } = await api("/api/services/messages", { method: "POST", body: JSON.stringify({ consultId: current.c.id, body: text }) });
-      if (status === 201) { say("Sent"); keepChatInView(mf); if (typeof page === "function") page(); }
+      if (status === 201) { say("Sent"); window.NDChatSound?.play("sent"); keepChatInView(mf); if (typeof page === "function") page(); }
       else msg.textContent = body?.error || (body?.errors || []).join(" ") || "Could not send. Please try again.";
     }
   });
