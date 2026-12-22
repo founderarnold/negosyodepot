@@ -476,7 +476,7 @@
       if (!text) { msg.textContent = "Write your message first."; af.querySelector("textarea").focus(); return; }
       msg.textContent = "Sending…";
       const { status, body } = await api("/api/requirements/messages", { method: "POST", body: JSON.stringify({ quoteId, body: text }) });
-      if (status === 201) { af.reset(); msg.textContent = "Sent."; loadThread(quoteId, cur.side); return; }
+      if (status === 201) { af.reset(); msg.textContent = "Sent."; window.NDChatSound?.play("sent"); loadThread(quoteId, cur.side); return; }
       msg.textContent = body?.error || (body?.errors || []).join(" ") || "Could not send. Please try again.";
     }
   });

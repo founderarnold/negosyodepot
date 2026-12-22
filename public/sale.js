@@ -642,7 +642,7 @@
   const roomAction = async (payload, msgBox) => {
     if (msgBox) msgBox.textContent = "Saving…";
     const { status, body } = await api(`/api/sale/rooms/${encodeURIComponent(room.id)}`, { method: "POST", body: JSON.stringify(payload) });
-    if (status === 200 && body?.ok) { await loadRoom(); return true; }
+    if (status === 200 && body?.ok) { if (payload.action === "message") window.NDChatSound?.play("sent"); await loadRoom(); return true; }
     const text = body?.error || (body?.errors || []).join(" ") || "Could not save. Please try again.";
     if (msgBox) msgBox.textContent = text; else say(text);
     return false;

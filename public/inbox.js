@@ -102,6 +102,8 @@
     const before = cached();
     try { localStorage.setItem(COUNT_KEY, JSON.stringify({ n: v, at: Date.now() })); } catch { /* private mode */ }
     paintBadges(v);
+    // More unread than before: a new message arrived, so play the chat sound (chat-sound.js).
+    if (v > before) window.NDChatSound?.play("message");
     // The "Your next step" card mentions new messages, so redraw it when the number changes.
     if (before !== v && typeof window.NDNavShell?.refreshNextStep === "function") window.NDNavShell.refreshNextStep();
   };
@@ -224,7 +226,7 @@
       + `<div data-nd-ib-list aria-live="polite">${listHtml(flt, selected)}</div></div>`
       + `<section class="nd-ib-detail" data-nd-ib-detail aria-label="Conversation" aria-live="polite">${selected ? `<p class="nd-fr-hint">Loading…</p>` : ""}</section>`
       + `</div>`
-      + `<p class="nd-fr-hint nd-ib-flame">You also get a short alert in your <a class="nd-fr-link" href="https://www.flameph.org/workspace/inbox" rel="noopener">FLAME PH Inbox</a>, so you can check one place. The message itself stays on NegosyoDepot.</p>`
+      + `<p class="nd-ib-sound">${window.NDChatSound ? window.NDChatSound.toggleHtml() : ""}</p><p class="nd-fr-hint nd-ib-flame">You also get a short alert in your <a class="nd-fr-link" href="https://www.flameph.org/workspace/inbox" rel="noopener">FLAME PH Inbox</a>, so you can check one place. The message itself stays on NegosyoDepot.</p>`
       + `</div></section>`
       + `<dialog class="nd-sheet nd-fb-sheet" data-nd-ib-sheet aria-labelledby="ibSheetTitle"><div class="nd-sheet-handle" aria-hidden="true"></div><div class="nd-sheet-head"><h2 id="ibSheetTitle">Filters</h2><button class="nd-icon-btn" type="button" data-nd-ib-close aria-label="Close filters"><span aria-hidden="true">✕</span></button></div>${filterNav(flt, "ibs")}</dialog>`;
   };
@@ -274,6 +276,8 @@
   window.addEventListener("hashchange", () => refreshCount());
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refreshCount(); });
   setTimeout(() => refreshCount(true), 0);
+  // Check for new messages about once a minute while the screen is on, so the chat sound plays without a page change.
+  setInterval(() => { if (document.visibilityState === "visible") refreshCount(); }, 30000);
 
   window.NDInbox = { KINDS, EVENTS, FILTERS, SIDES, eventLabel, matches, filtersFrom, conversationHref, listingHref, count: cached, refreshCount, paintBadges };
 })();
