@@ -54,7 +54,7 @@ recorded by FLAME PH as usual.
 
 ## One points system on all four sites (2026-12-21)
 
-FLAME PH levels are Silver (0), Gold (100), Platinum (300), Diamond (750) and Black Diamond (1,500 points earned),
+FLAME PH levels are Bronze (0), Silver (50), Gold (100), Platinum (300), Diamond (750) and Black Diamond (1,500 points earned),
 renamed from Spark-to-Beacon on 2026-12-21 at the owner's request so the value is clear; trust badges are named by confirmed deals (1+, 5+, 15+, 40+). The Me page says
 the same thing as flameph.org, MarketplacePH and Manager's Pizza: one balance, usable anywhere in the ecosystem,
 with "Share and earn" marked coming soon.
