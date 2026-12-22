@@ -72,3 +72,28 @@ assert.match(server, /\/rpc\/take_inbox_alerts/);
 assert.match(server, /\/rpc\/finish_inbox_alerts/);
 
 console.log("inbox-lib: all checks passed");
+
+// ---- One inbox on FLAME PH (Phase 2): rows carry no message text and no names ----
+{
+  const own = I.ownChatRows([
+    { thread_kind: "deal_room", thread_id: ID, side: "selling", title: "Kape stall www.x.com", unread: 3, last_at: "2026-12-20T00:00:00Z" },
+    { thread_kind: "bogus", thread_id: ID, side: "buying", title: "x", unread: 1, last_at: "2026-12-20T00:00:00Z" },
+  ], ME);
+  assert.equal(own.length, 1, "unknown kinds are left out");
+  assert.deepEqual(own[0], { sub: ME, ref: `deal_room:${ID}`, kind: "deal_room", title: "Deal room", path: `/#/inbox/deal_room/${ID}`, business: true, unread: 3, last_at: "2026-12-20T00:00:00.000Z" });
+  const add = I.addChatRows([
+    { recipient: OTHER, thread_kind: "supplier_request", thread_id: ID, title: "Coffee beans 10kg" },
+    { recipient: OTHER, thread_kind: "supplier_request", thread_id: ID, title: "Coffee beans 10kg" },
+    { recipient: ME, thread_kind: "supplier_request", thread_id: ID, title: "Coffee beans 10kg" },
+  ], new Date("2026-12-22T00:00:00Z"));
+  assert.equal(add.length, 2, "one row per member and conversation");
+  assert.equal(add[0].unread, 2);
+  assert.equal(add[0].add, true);
+  assert.equal(add[0].title, "Coffee beans 10kg");
+  for (const r of [...own, ...add]) assert.ok(!("body" in r) && !("other" in r), "no message text, no names");
+  const route = readFileSync(new URL("../app/api/inbox/route.ts", import.meta.url), "utf8");
+  assert.match(route, /after\(\(\) => syncOwnChats\(ctx\.cfg, ctx\.sub\)\)/, "marking read updates FLAME PH");
+  const server = readFileSync(new URL("../lib/inbox-server.ts", import.meta.url), "utf8");
+  assert.match(server, /hubCall\("\/api\/ecosystem\/chat-threads", "chat-thread", \{ threads: addChatRows\(delivered\) \}/);
+}
+console.log("one inbox rows: ok");

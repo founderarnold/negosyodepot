@@ -92,3 +92,45 @@ export function alertOutcome(result: unknown): "sent" | "skipped" | "failed" {
   if (result === "invalid" || result === "off" || result === "unknown_member" || result === "skipped" || result === "limited") return "skipped";
   return "failed";
 }
+
+// ---- One inbox (FLAME PH Chat, Phase 2): rows for flameph.org/messages. No message text, no names. ----
+const KIND_TITLES: Record<string, string> = {
+  franchise_lead: "Franchise inquiry", deal_room: "Deal room", supplier_request: "Supplier request",
+  requirement_quote: "Quote", service_consult: "Consult",
+};
+const chatTitle = (title: unknown, kind: string) => {
+  const t = String(title ?? "").replace(/\s+/g, " ").trim().slice(0, 100);
+  return t && !LINKY.test(t) ? t : KIND_TITLES[kind] ?? "NegosyoDepot";
+};
+
+/** The member's own conversations, with the exact unread counts this site knows (sent when they use their Inbox). */
+export function ownChatRows(threads: { thread_kind: string; thread_id: string; side?: string; title?: string | null; unread?: number; last_at: string }[], sub: string) {
+  return threads.filter((t) => isThreadKind(t.thread_kind) && isId(t.thread_id)).slice(0, 20).map((t) => ({
+    sub,
+    ref: `${t.thread_kind}:${t.thread_id}`,
+    kind: t.thread_kind,
+    title: chatTitle(t.title, t.thread_kind),
+    path: `/#/inbox/${t.thread_kind}/${t.thread_id}`,
+    business: t.side === "selling",
+    unread: Math.max(0, Math.min(999, Math.floor(Number(t.unread) || 0))),
+    last_at: new Date(t.last_at).toISOString(),
+  }));
+}
+
+/**
+ * "This many more" rows for the other members, one per conversation, from the alerts just sent. This site can't read
+ * another member's unread count, so FLAME PH adds these to the count it has (the exact count is sent again the next
+ * time that member uses their Inbox here).
+ */
+export function addChatRows(rows: { recipient: string; thread_kind: string; thread_id: string; title: string | null }[], now = new Date()) {
+  const by = new Map<string, { sub: string; ref: string; kind: string; title: string; path: string; unread: number; add: true; last_at: string }>();
+  for (const r of rows) {
+    if (!isThreadKind(r.thread_kind) || !isId(r.thread_id) || !r.recipient) continue;
+    const key = `${r.recipient}|${r.thread_kind}:${r.thread_id}`;
+    const had = by.get(key);
+    if (had) { had.unread = Math.min(20, had.unread + 1); continue; }
+    by.set(key, { sub: r.recipient, ref: `${r.thread_kind}:${r.thread_id}`, kind: r.thread_kind, title: chatTitle(r.title, r.thread_kind),
+      path: `/#/inbox/${r.thread_kind}/${r.thread_id}`, unread: 1, add: true, last_at: now.toISOString() });
+  }
+  return [...by.values()].slice(0, 20);
+}
