@@ -2,7 +2,7 @@ import { after, type NextRequest } from "next/server";
 import { dbCall } from "@/lib/listings-db";
 import { context, isAnswer, json } from "@/lib/franchise-server";
 import { isId, isThreadKind } from "@/lib/inbox";
-import { sendInboxAlerts } from "@/lib/inbox-server";
+import { sendInboxAlerts, syncOwnChats } from "@/lib/inbox-server";
 import { sendPointEvents } from "@/lib/points-server";
 
 type Row = { unread?: number };
@@ -36,6 +36,7 @@ export async function GET(req: NextRequest) {
   const r = await dbCall<Row[]>(ctx.cfg, "/my_inbox?select=*&order=last_at.desc&limit=200", { subject: ctx.sub });
   if (!r.ok) return json({ configured: true, error: "The Inbox could not be loaded. Please try again.", threads: [], unread: 0 }, 503);
   const threads = r.data ?? [];
+  after(() => syncOwnChats(ctx.cfg, ctx.sub, threads as Parameters<typeof syncOwnChats>[2])); // one inbox on FLAME PH
   return json({ configured: true, threads, unread: threads.reduce((n, x) => n + (Number(x.unread) || 0), 0) });
 }
 
@@ -45,10 +46,12 @@ export async function POST(req: NextRequest) {
   const body = (await req.json().catch(() => null)) as { kind?: unknown; id?: unknown; all?: unknown } | null;
   if (body?.all === true) {
     const r = await dbCall(ctx.cfg, "/rpc/mark_all_inbox_read", { subject: ctx.sub, method: "POST", body: {} });
+    if (r.ok) after(() => syncOwnChats(ctx.cfg, ctx.sub));
     return r.ok ? json({ configured: true, ok: true }) : json({ configured: true, error: "Could not mark them read. Please try again." }, 400);
   }
   if (!isThreadKind(body?.kind) || !isId(body?.id)) return json({ configured: true, error: "Choose a conversation." }, 400);
   const r = await dbCall(ctx.cfg, "/rpc/mark_inbox_read", { subject: ctx.sub, method: "POST", body: { p_kind: body.kind, p_thread: body.id } });
+  if (r.ok) after(() => syncOwnChats(ctx.cfg, ctx.sub)); // read here: the unread count on FLAME PH goes down too
   return r.ok ? json({ configured: true, ok: true }) : json({ configured: true, error: "Could not mark it read. Please try again." }, 400);
 }
 

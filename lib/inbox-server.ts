@@ -1,7 +1,7 @@
 import "server-only";
 import { dbCall, type DbConfig } from "@/lib/listings-db";
 import { hubCall } from "@/lib/sso";
-import { alertFor, alertOutcome } from "@/lib/inbox";
+import { addChatRows, alertFor, alertOutcome, ownChatRows } from "@/lib/inbox";
 
 type Taken = { id: number; recipient: string; event: string; thread_kind: string; thread_id: string; title: string | null };
 
@@ -28,7 +28,32 @@ export async function sendInboxAlerts(cfg: DbConfig, sub: string | undefined): P
       (outcome === "sent" ? sent : outcome === "skipped" ? skipped : failed).push(r.id);
     });
     await dbCall(cfg, "/rpc/finish_inbox_alerts", { subject: sub, method: "POST", body: { p_sent: sent, p_failed: failed, p_skipped: skipped } });
+    // One inbox: the conversations these alerts are about move to the top of each member's FLAME PH Messages.
+    const delivered = rows.filter((r) => sent.includes(r.id));
+    if (delivered.length) await hubCall("/api/ecosystem/chat-threads", "chat-thread", { threads: addChatRows(delivered) }, 6000);
   } catch {
     // The rows stay 'sending' and are picked up again after 5 minutes.
+  }
+}
+
+type Own = { thread_kind: string; thread_id: string; side?: string; title?: string | null; unread?: number; last_at: string };
+
+/**
+ * One inbox (FLAME PH Chat, Phase 2): sends this member's own newest conversations, with their exact unread counts, to
+ * flameph.org/messages. Runs after the Inbox answer has gone back. Only titles, links and counts; never the messages.
+ * `threads`: the list just read for the member, if any (saves a second read). Never throws.
+ */
+export async function syncOwnChats(cfg: DbConfig, sub: string | undefined, threads?: Own[]): Promise<void> {
+  if (!sub) return;
+  try {
+    let list = threads;
+    if (!list) {
+      const r = await dbCall<Own[]>(cfg, "/my_inbox?select=thread_kind,thread_id,side,title,unread,last_at&order=last_at.desc&limit=20", { subject: sub });
+      list = r.ok && Array.isArray(r.data) ? r.data : [];
+    }
+    const rows = ownChatRows(list, sub);
+    if (rows.length) await hubCall("/api/ecosystem/chat-threads", "chat-thread", { threads: rows }, 6000);
+  } catch {
+    /* FLAME PH is a nice-to-have here */
   }
 }
