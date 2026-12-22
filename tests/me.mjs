@@ -102,8 +102,8 @@ try {
     const eco = (await signed.page.locator(".nd-me [data-nd-eco-points]").textContent()) || "";
     check(/FLAME PH.*NegosyoDepot.*MarketplacePH.*Manager's Pizza/.test(eco) && /anywhere in the ecosystem/.test(eco), `${where}: ecosystem points note missing`);
     check(/Share and earn \(coming soon\)/.test(eco), `${where}: share and earn note missing`);
-    check(/Silver \(start\), Gold \(100\), Platinum \(300\), Diamond \(750\) and Black Diamond \(1,500\)/.test(eco), `${where}: gem level names missing`);
-    check(!/Spark|Kindle|Blaze|Torch|Beacon|Bronze/.test((await signed.page.locator("#main").textContent()) || ""), `${where}: old level names still shown`);
+    check(/Bronze \(start\), Silver \(50\), Gold \(100\), Platinum \(300\), Diamond \(750\) and Black Diamond \(1,500\)/.test(eco), `${where}: gem level names missing`);
+    check(!/Spark|Kindle|Blaze|Torch|Beacon/.test((await signed.page.locator("#main").textContent()) || ""), `${where}: old level names still shown`);
     const axe2 = await new AxeBuilder({ page: signed.page }).include("#main").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
     const serious2 = axe2.violations.filter((v) => ["serious", "critical"].includes(v.impact));
     check(!serious2.length, `${where}: signed-in Me accessibility: ${serious2.map((v) => `${v.id} (${v.nodes.length})`).join(", ")}`);
