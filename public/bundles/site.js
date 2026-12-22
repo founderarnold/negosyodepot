@@ -4391,6 +4391,18 @@ window.NDPsgc = (() => {
     if (e.target.closest?.("[data-nd-sv-form]") && (e.target.tagName === "SELECT" || e.target.type === "checkbox")) e.target.dispatchEvent(new Event("input", { bubbles: true }));
   });
 
+  // After sending a message the page is drawn again. Keep the conversation on screen: bring the write box back to the middle
+  // of the screen, with the newest messages just above it, instead of leaving the screen down at the footer (owner, 22 Dec 2026).
+  const keepChatInView = (oldForm) => {
+    const started = Date.now();
+    const look = () => {
+      const f = document.querySelector("[data-nd-sv-msg-form]");
+      if (f && f !== oldForm && document.contains(f)) { f.scrollIntoView({ block: "center" }); return; }
+      if (Date.now() - started < 5000) setTimeout(look, 100);
+    };
+    setTimeout(look, 50);
+  };
+
   document.addEventListener("submit", async (e) => {
     if (e.target.closest?.("[data-nd-sv-form]")) { e.preventDefault(); return; }
     const ff = e.target.closest?.("[data-nd-sv-filters]");
@@ -4428,7 +4440,7 @@ window.NDPsgc = (() => {
       if (!text) { msg.textContent = "Write a message first."; return; }
       msg.textContent = "Sending…";
       const { status, body } = await api("/api/services/messages", { method: "POST", body: JSON.stringify({ consultId: current.c.id, body: text }) });
-      if (status === 201) { say("Sent"); if (typeof page === "function") page(); }
+      if (status === 201) { say("Sent"); keepChatInView(mf); if (typeof page === "function") page(); }
       else msg.textContent = body?.error || (body?.errors || []).join(" ") || "Could not send. Please try again.";
     }
   });
