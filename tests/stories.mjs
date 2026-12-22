@@ -2,8 +2,9 @@
 //  - "What's your next move?" opens the Create sheet; the photo button and Create story open flameph.org's New Post
 //    with NegosyoDepot already ticked.
 //  - The Stories row shows FLAME PH posts that members chose to share here (faked answer of
-//    https://www.flameph.org/api/ecosystem/stories?site=negosyodepot), and tapping one opens a viewer with the
-//    caption and a link to the post on FLAME PH. With no shared stories, a short note says how to be first.
+//    https://www.flameph.org/api/ecosystem/stories?site=negosyodepot), and tapping one opens the full-screen viewer
+//    (public/story-viewer.js, 22 Dec 2026): several stories per member, next/close, reactions and replies that hand
+//    over to flameph.org's story page. With no shared stories, a short note says how to be first.
 //  - Home still starts with "What do you want to do?" as its only h1.
 // `--screens` saves screenshots to docs/screenshots/stories/.
 import { mkdirSync } from "node:fs";
@@ -14,10 +15,14 @@ const WIDTHS = [320, 360, 412, 600, 820, 1024, 1440];
 const screens = process.argv.includes("--screens");
 const shotDir = "docs/screenshots/stories";
 if (screens) mkdirSync(shotDir, { recursive: true });
-const CREATE = "https://www.flameph.org/new-post?share=negosyodepot#post-photos";
+const CREATE = "https://www.flameph.org/new-post?share=negosyodepot&story=1#post-photos";
 const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
 const STORIES = [
-  { id: "1", name: "Example Tea House", avatar: null, picture: "https://ltkvrqaihkmpsdmcwhtg.supabase.co/storage/v1/object/public/media/a/1.jpg", video: null, caption: "Example: our new milk tea flavor is out today", url: "https://www.flameph.org/posts/1" },
+  { id: "1", name: "Example Tea House", avatar: null, picture: "https://ltkvrqaihkmpsdmcwhtg.supabase.co/storage/v1/object/public/media/a/1.jpg", video: null, caption: "Example: our new milk tea flavor is out today", url: "https://www.flameph.org/posts/1",
+    items: [
+      { id: "1:0", picture: "https://ltkvrqaihkmpsdmcwhtg.supabase.co/storage/v1/object/public/media/a/1.jpg", video: null, caption: "Example: our new milk tea flavor is out today", url: "https://www.flameph.org/posts/1", storyUrl: "https://www.flameph.org/stories/1", sound: { title: "Kapihan Lo-fi", url: "https://www.flameph.org/sounds/stories/kapihan-lofi.mp3" } },
+      { id: "1:1", picture: "https://ltkvrqaihkmpsdmcwhtg.supabase.co/storage/v1/object/public/media/a/2.jpg", video: null, caption: "Example: second photo", url: "https://www.flameph.org/posts/1", storyUrl: "https://www.flameph.org/stories/1", sound: { title: "Evil", url: "https://evil.example/x.mp3" } },
+    ] },
   { id: "2", name: "Example Bakery <b>", avatar: "https://ltkvrqaihkmpsdmcwhtg.supabase.co/storage/v1/object/public/media/b/a.jpg", picture: "https://ltkvrqaihkmpsdmcwhtg.supabase.co/storage/v1/object/public/media/b/2.jpg", video: null, caption: "Example: pandesal for bulk orders", url: "https://www.flameph.org/posts/2" },
   { id: "3", name: "Bad link", picture: "javascript:alert(1)", url: "https://www.flameph.org/posts/3" },
 ];
@@ -60,18 +65,32 @@ try {
     check(!bad.length, `${where}: accessibility: ${bad.map((v) => `${v.id} (${v.nodes[0].target.join(" ")})`).join(", ")}`);
     if (screens && [320, 360, 412, 600, 820, 1024, 1440].includes(width)) await page.screenshot({ path: `${shotDir}/home-${width}.png` });
 
-    // A story opens the viewer with its caption and the FLAME PH link; Close returns focus.
+    // A story opens full screen (shared viewer): caption, FLAME PH links, next story, reply hand-over, Close.
+    check((await page.locator("[data-nd-story='0'] .nd-story-count").innerText()) === "2", `${where}: shows 2 stories for the member`);
     await page.locator("[data-nd-story='0']").click();
-    const dlg = page.locator("dialog.nd-story-viewer[open]");
+    const dlg = page.locator("dialog.fsv[open]");
     await dlg.waitFor();
-    check((await dlg.locator("[data-caption]").innerText()).includes("milk tea"), `${where}: viewer caption`);
-    check((await dlg.locator("[data-open]").getAttribute("href")) === "https://www.flameph.org/posts/1", `${where}: viewer link`);
-    const vAxe = await new AxeBuilder({ page }).include("dialog.nd-story-viewer").withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();
-    check(!vAxe.violations.filter((v) => ["serious", "critical"].includes(v.impact)).length, `${where}: viewer accessibility`);
+    const box = await dlg.boundingBox();
+    check(width >= 640 || (box && box.width >= width - 1), `${where}: viewer is full screen`);
+    check((await dlg.locator(".fsv-caption").innerText()).includes("milk tea"), `${where}: viewer caption`);
+    check((await dlg.locator(".fsv-link").getAttribute("href")) === "https://www.flameph.org/posts/1", `${where}: See post link`);
+    check((await dlg.locator(".fsv-note").innerText()).includes("Kapihan Lo-fi"), `${where}: sound name`);
+    check((await dlg.locator("a[data-react='love']").getAttribute("href")) === "https://www.flameph.org/stories/1", `${where}: Love opens the story on FLAME PH`);
+    check((await dlg.locator("a[data-handoff]").first().getAttribute("href")).startsWith("https://www.flameph.org/stories/1?say="), `${where}: quick reply hands over with the text`);
+    check((await dlg.locator(".fsv-bar").count()) === 2, `${where}: one bar per story`);
+    const vAxe = await new AxeBuilder({ page }).include("dialog.fsv").withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();
+    const vBad = vAxe.violations.filter((v) => ["serious", "critical"].includes(v.impact));
+    check(!vBad.length, `${where}: viewer accessibility: ${vBad.map((v) => `${v.id} (${v.nodes[0].target.join(" ")})`).join(", ")}`);
     if (screens && (width === 360 || width === 1440)) await page.screenshot({ path: `${shotDir}/viewer-${width}.png` });
-    await dlg.locator("[data-close]").click();
-    check((await page.locator("dialog.nd-story-viewer[open]").count()) === 0, `${where}: viewer closes`);
+    await dlg.locator(".fsv-tap.next").click();
+    check((await dlg.locator("[data-where]").innerText()).includes("2 of 2"), `${where}: next story`);
+    check((await dlg.locator(".fsv-note").count()) === 0, `${where}: a sound from another site is never played`);
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(100);
+    check((await page.locator("dialog.fsv[open]").count()) === 0, `${where}: viewer closes`);
     check(await page.evaluate(() => document.activeElement?.dataset?.ndStory === "0"), `${where}: focus back on the story`);
+    check(await page.locator("[data-nd-story='0']").evaluate((b) => b.classList.contains("nd-story-seen")), `${where}: seen ring after viewing`);
+    await page.evaluate(() => localStorage.removeItem("flame_story_seen_v1"));
 
     // "What's your next move?" opens the Create sheet, which also offers Post a story.
     await page.locator(".nd-composer-box").click();
