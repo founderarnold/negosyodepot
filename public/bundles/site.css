@@ -1770,6 +1770,14 @@ html,body{overflow-x:clip}
 .nd-eco-points h4{margin:0 0 6px;font:800 15px Manrope,sans-serif;color:var(--fp-navy,#003289)}
 .nd-eco-points p{margin:0 0 6px;font-size:14px;color:var(--fp-ink,#14161c)}
 .nd-eco-points p:last-child{margin-bottom:0}
+.nd-share-earn p{margin:0 0 6px}
+.nd-share-offers{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+@media (min-width:600px){.nd-share-offers{grid-template-columns:1fr 1fr}}
+.nd-share-offers li{min-width:0;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;border:1px solid rgba(0,50,137,.18);background:#f5f8ff;overflow-wrap:anywhere}
+.nd-share-offers strong{color:var(--fp-navy,#003289)}
+.nd-share-offers span{font-size:13px}
+.nd-share-pts{font-variant-numeric:tabular-nums;font-weight:700;color:var(--fp-flame,#c63d0c)}
+.nd-share-offers a,.nd-share-all{display:inline-flex;align-items:center;min-height:44px;font-weight:800;color:var(--fp-navy,#003289);text-decoration:underline}
 .nd-tips .nd-eco-sites{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px;padding:0;list-style:none}
 .nd-eco-sites a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(0,50,137,.3);color:var(--fp-navy,#003289);font-weight:700;text-decoration:none;background:#fff}
 .nd-tip-pts{flex:none;min-width:48px;padding:2px 8px;border-radius:999px;background:var(--fp-flame,#c63d0c);color:#fff;font-weight:800;text-align:center}

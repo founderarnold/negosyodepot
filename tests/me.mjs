@@ -24,7 +24,7 @@ const check = (ok, message) => { if (!ok) failures.push(message); };
 const site = await startSite(Number(process.env.ME_TEST_PORT || 3284));
 const browser = await launchBrowser();
 
-async function open(width, hash, { signedIn = false, live = true, toasts = [] } = {}) {
+async function open(width, hash, { signedIn = false, live = true, toasts = [], shareEarn = null } = {}) {
   const phone = width < 600;
   const context = await browser.newContext({ viewport: { width, height: phone ? 780 : 900 }, serviceWorkers: "block", hasTouch: width < 1024, isMobile: phone });
   await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: site.origin });
@@ -41,6 +41,7 @@ async function open(width, hash, { signedIn = false, live = true, toasts = [] } 
     if (only) toastCalls += 1;
     return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(only ? { toasts: toastCalls > 1 ? toasts : [] } : { points: POINTS, toasts: [] }) });
   });
+  if (shareEarn) await page.route("https://www.flameph.org/api/ecosystem/share-earn?site=negosyodepot", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": site.origin }, body: JSON.stringify(shareEarn) }));
   await page.route("**/api/requirements**", (r) => r.fulfill({ status: 200, contentType: "application/json", body: '{"configured":true,"ok":true}' }));
   await page.goto(`${site.origin}/#${hash}`, { waitUntil: "domcontentloaded" });
   await page.waitForSelector("#main h1");
@@ -109,6 +110,28 @@ try {
     if (screens) await signed.page.screenshot({ path: `${shotDir}/me-signed-in-${width}.jpg`, type: "jpeg", quality: 70, fullPage: true });
     if (signed.errors.length) failures.push(`${where}: ${signed.errors.join(" | ")}`);
     await signed.context.close();
+
+    // ---- Share and earn switched on at FLAME PH: live offers (visits only), safe links, no sideways scroll ----
+    const offer = (i, extra = {}) => ({ id: `o${i}`, title: `Franchise starter package number ${i} with a long name`, business: "Example Franchise Hub Incorporated", visitPoints: 3, salePoints: 0, poolLeft: 999999, url: `https://www.flameph.org/account/rewards/share/o${i}`, ...extra });
+    const se = await open(width, "/me", { signedIn: true, shareEarn: { on: true, url: "https://www.flameph.org/account/rewards/share", offers: [offer(1), offer(2, { url: "javascript:alert(1)" }), offer(3, { title: "<img src=x onerror=alert(1)>" }), offer(4)] } });
+    await se.page.waitForSelector(".nd-me [data-nd-share-earn='live']", { timeout: 5000 }).catch(() => {});
+    const live = se.page.locator(".nd-me [data-nd-share-earn='live']");
+    check(await live.isVisible(), `${where}: live share and earn offers not shown`);
+    check((await live.locator(".nd-share-offers li").count()) === 3, `${where}: expected 3 safe offers`);
+    check(!(await live.locator("img").count()), `${where}: offer title was not escaped`);
+    check(!(await live.locator("a[href^='javascript']").count()), `${where}: unsafe offer link shown`);
+    check(/Points lang ito, hindi pera/.test((await live.textContent()) || "") && !/₱|peso/i.test((await live.textContent()) || ""), `${where}: share and earn must say points only`);
+    for (const a of await live.locator("a").all()) { const b = await a.boundingBox(); check(b && b.height >= 44, `${where}: share link under 44px tall`); }
+    const ov2 = await se.page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    check(ov2 <= 1, `${where}: live offers scroll sideways by ${ov2}px`);
+    const cut = await se.page.evaluate(() => [...document.querySelectorAll(".nd-share-offers li")].some((li) => li.getBoundingClientRect().right > document.documentElement.clientWidth + 1));
+    check(!cut, `${where}: an offer card is cut off at the right`);
+    const axe3 = await new AxeBuilder({ page: se.page }).include(".nd-share-earn").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+    const serious3 = axe3.violations.filter((v) => ["serious", "critical"].includes(v.impact));
+    check(!serious3.length, `${where}: share and earn accessibility: ${serious3.map((v) => `${v.id} (${v.nodes.length})`).join(", ")}`);
+    if (screens) await se.page.screenshot({ path: `${shotDir}/me-share-earn-${width}.jpg`, type: "jpeg", quality: 70, fullPage: true });
+    if (se.errors.length) failures.push(`${where}: ${se.errors.join(" | ")}`);
+    await se.context.close();
 
     // ---- "+20 points" after an action ----
     const act = await open(width, "/requirements", { signedIn: true, toasts: [{ event_type: "deal_confirmed", points: 20 }] });

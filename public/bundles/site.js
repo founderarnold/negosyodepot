@@ -4881,7 +4881,39 @@ window.NDPsgc = (() => {
   const ecoBlock = () => `<div class="nd-eco-points" data-nd-eco-points><h4>One points balance for the whole FLAME PH ecosystem</h4>`
     + `<p>Your FLAME PH reward points are the same points on FLAME PH, NegosyoDepot, MarketplacePH and Manager's Pizza. Earn them on any of these sites and use them anywhere in the ecosystem. Levels, by points earned: Silver (start), Gold (100), Platinum (300), Diamond (750) and Black Diamond (1,500).</p>`
     + `<ul class="nd-eco-sites" aria-label="FLAME PH ecosystem sites">${ECO_SITES.map(([n, u]) => `<li><a href="${u}" rel="noopener">${esc(n)}</a></li>`).join("")}</ul>`
-    + `<p data-nd-share-earn><strong>Share and earn (coming soon).</strong> Members on higher membership tiers will be able to offer points to FLAME PH members who share links to their products and services.</p></div>`;
+    + shareEarnHtml() + `</div>`;
+
+  // Share and earn (FLAME PH 0063, owner approved 22 Dec 2026). FLAME PH keeps the rules and the one balance; this only
+  // shows its public list of live NegosyoDepot offers. "Coming soon" until FLAME PH switches it on, or if FLAME PH can't
+  // be reached. NegosyoDepot has no checkout, so offers here reward verified visits only. Points only, never pesos.
+  const SHARE_API = "https://www.flameph.org/api/ecosystem/share-earn?site=negosyodepot";
+  const SHARE_PAGE = "https://www.flameph.org/account/rewards/share";
+  const share = { offers: null, asked: false };
+  const shareOffers = (j) => (j && j.on === true && Array.isArray(j.offers) ? j.offers : [])
+    .filter((o) => o && typeof o.title === "string" && typeof o.url === "string" && o.url.startsWith(SHARE_PAGE + "/") && !/[\s"'<>]/.test(o.url))
+    .slice(0, 3)
+    .map((o) => ({ title: o.title.slice(0, 80), business: String(o.business || "").slice(0, 120), visit: Math.max(0, Math.min(5, Number(o.visitPoints) | 0)), url: o.url }))
+    .filter((o) => o.visit > 0);
+  const shareEarnHtml = () => {
+    if (!share.asked) { share.asked = true; setTimeout(loadShareEarn, 0); }
+    if (!share.offers) {
+      return `<p data-nd-share-earn><strong>Share and earn (coming soon).</strong> Members on higher membership tiers will be able to offer points to FLAME PH members who share links to their products and services.</p>`;
+    }
+    return `<div class="nd-share-earn" data-nd-share-earn="live"><p><strong>Share and earn.</strong> I-share ang alok ng isang NegosyoDepot business mula sa FLAME PH. May points ka kapag binuksan ng naka-sign in na FLAME PH member ang link mo. Points lang ito, hindi pera.</p>`
+      + (share.offers.length ? `<ul class="nd-share-offers">${share.offers.map((o) => `<li><strong>${esc(o.title)}</strong>${o.business ? `<span>${esc(o.business)}</span>` : ""}`
+        + `<span class="nd-share-pts">+${esc(o.visit.toLocaleString("en-PH"))} points bawat bisita</span>`
+        + `<a href="${esc(o.url)}" rel="noopener">I-share ito sa FLAME PH</a></li>`).join("")}</ul>` : "")
+      + `<a class="nd-share-all" href="${SHARE_PAGE}" rel="noopener">Tingnan lahat ng alok</a></div>`;
+  };
+  const loadShareEarn = async () => {
+    try {
+      const r = await fetch(SHARE_API, { credentials: "omit", cache: "default" });
+      const j = r.ok ? await r.json() : null;
+      if (!j || j.on !== true) return;
+      share.offers = shareOffers(j);
+    } catch { return; }
+    document.querySelectorAll("[data-nd-share-earn]").forEach((el) => { el.outerHTML = shareEarnHtml(); });
+  };
   const tipsBlock = () => `<div class="nd-tips"><h3>${icon("star", 18)} How rewards points work</h3><ul>${TIPS.map(([n, t]) => `<li><span class="nd-tip-pts">+${n}</span><span>${t}</span></li>`).join("")}</ul>`
     + `<p>Points also come from FLAME PH itself: trainings and events, reviews and growth milestones. Use them on FLAME PH Rewards, like event perks, merch and partner discounts.</p>`
     + ecoBlock()
@@ -4993,7 +5025,7 @@ window.NDPsgc = (() => {
   let looked = false;
   addEventListener("hashchange", () => { if (signedIn() && !looked) { looked = true; checkToasts(); } });
 
-  window.NDPoints = { load: loadPoints, card: pointsCard, inviteBlock, installBlock, state };
+  window.NDPoints = { load: loadPoints, card: pointsCard, inviteBlock, installBlock, state, shareOffers, share };
 })();
 ;
 /* ---- budget.js ---- */
