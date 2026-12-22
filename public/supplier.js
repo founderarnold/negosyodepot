@@ -499,11 +499,11 @@
     + (r.delivery_psgc ? `<div><dt>Deliver to</dt><dd>${esc(areaName(r.delivery_psgc))}</dd></div>` : "")
     + (!mine && r.contact_note ? `<div><dt>How to reach the buyer</dt><dd>${esc(r.contact_note)}</dd></div>` : "")
     + `<div><dt>Status</dt><dd><span class="nd-fr-status nd-sp-status-${esc(r.status)}">${esc(REQ_STATUS[r.status] || r.status)}</span></dd></div></dl>`;
-  const answerBlock = (r) => (r.reply || r.quoted_unit_price_centavos != null
-    ? `<div class="nd-fr-note nd-fr-note-ok"><p><strong>Supplier's answer${r.replied_at ? `, ${esc(day(r.replied_at))}` : ""}:</strong></p>${r.reply ? `<p class="nd-sp-reply">${esc(r.reply)}</p>` : ""}${r.quoted_unit_price_centavos != null ? `<p>Price per unit: <strong>${unitPrice(r.quoted_unit_price_centavos)}</strong>${r.quote_valid_until ? `, good until ${esc(day(r.quote_valid_until))}` : ""}</p>` : ""}</div>`
+  const answerBlock = (r, mine) => (r.reply || r.quoted_unit_price_centavos != null
+    ? `<div class="nd-fr-note nd-fr-note-ok"><p><strong>Supplier's answer${r.replied_at ? `, ${esc(day(r.replied_at))}` : ""}:</strong></p>${r.reply ? `<p class="nd-sp-reply">${esc(r.reply)}</p>${mine ? (window.NDScam ? window.NDScam.note(r.reply) : "") : ""}` : ""}${r.quoted_unit_price_centavos != null ? `<p>Price per unit: <strong>${unitPrice(r.quoted_unit_price_centavos)}</strong>${r.quote_valid_until ? `, good until ${esc(day(r.quote_valid_until))}` : ""}</p>` : ""}</div>`
     : "");
   const inboxItem = (r) => `<li><article class="nd-fr-lead-detail" aria-labelledby="spr-${esc(r.id)}"><h2 id="spr-${esc(r.id)}">${requestHead(r)}</h2>${requestFacts(r, false)}`
-    + (r.message ? `<blockquote class="nd-fr-quote">${esc(r.message)}</blockquote>` : "")
+    + (r.message ? `<blockquote class="nd-fr-quote">${esc(r.message)}</blockquote>${window.NDScam ? window.NDScam.note(r.message) : ""}` : "")
     + answerBlock(r)
     + (["open", "answered"].includes(r.status) ? `<form class="nd-fr-form" data-nd-sp-answer="${esc(r.id)}"><div class="nd-fr-field"><label for="spa-${esc(r.id)}">${r.reply ? "Change your answer" : "Your answer"}</label><textarea id="spa-${esc(r.id)}" name="reply" rows="3" maxlength="2000" placeholder="Price, delivery and payment terms">${esc(r.reply || "")}</textarea></div>`
       + `<div class="nd-fr-pair-row"><div class="nd-fr-field"><label for="spp-${esc(r.id)}">Price per unit (optional)</label><div class="nd-fr-prefix"><span aria-hidden="true">₱</span><input id="spp-${esc(r.id)}" name="price" inputmode="decimal" value="${r.quoted_unit_price_centavos != null ? esc(Number(r.quoted_unit_price_centavos) / 100) : ""}" autocomplete="off"></div></div>`
@@ -513,7 +513,7 @@
     + `</article></li>`;
   const sentItem = (r) => `<li><article class="nd-fr-lead-detail" aria-labelledby="sps-${esc(r.id)}"><h2 id="sps-${esc(r.id)}">${requestHead(r)}</h2>${requestFacts(r, true)}`
     + (r.message ? `<blockquote class="nd-fr-quote">${esc(r.message)}</blockquote>` : "")
-    + (answerBlock(r) || `<p class="nd-fr-hint">No answer yet.</p>`)
+    + (answerBlock(r, true) || `<p class="nd-fr-hint">No answer yet.</p>`)
     + `<a class="nd-fr-link" href="#/suppliers/${encodeURIComponent(r.listing_id)}">See the supplier</a></article></li>`;
 
   const requestsPage = () => {

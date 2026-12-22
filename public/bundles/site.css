@@ -1714,6 +1714,9 @@ html,body{overflow-x:clip}
 .nd-tab-badge{position:absolute;top:4px;left:calc(50% + 4px);min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#c62828;color:#fff;font:700 11px/18px "DM Sans",sans-serif;text-align:center}
 .nd-tab-badge[hidden]{display:none}
 
+/* Payment-scam warning under a message from the other side (FLAME PH Chat, Phase 1, public/scam-check.js). */
+.nd-scam-note{margin:6px 0 0;padding:8px 12px;border:1px solid #f2c94c;border-radius:12px;background:#fff8e1;color:#5c4400;font-size:13px;font-weight:600;line-height:1.4}
+
 /* ---- me.css ---- */
 /* Me page, FLAME PH points, Add to Home Screen and invite boxes (public/me.js). Phone first. */
 .nd-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border:2px solid transparent;border-radius:12px;font:700 16px/1.2 "DM Sans",sans-serif;text-decoration:none;cursor:pointer}
