@@ -3,7 +3,11 @@
  *   #/inbox                      Franchise inquiries, RFQs and sample requests, quotes on buying requirements, consults
  *                                with professionals, deal-room requests, messages and offers, newest first. Each one is
  *                                tied to its listing or requirement and shows what happened last and how many are new.
- *                                ?f=all|unread|inquiries|rfqs|quotes|offers|deals  ?side=all|buying|selling
+ *                                ?f=all|unread|inquiries|rfqs|quotes|offers|deals|archived  ?side=all|buying|selling
+ *                                ?q=words  searches the listing names and what happened last.
+ * Pin, mute and archive (Phase 3, 22 Dec 2026) are kept on this device (localStorage nd_inbox_prefs_v1): pinned
+ * conversations stay on top, muted ones make no sound, archived ones leave the list until something new happens.
+ * The messages themselves are never changed here: NegosyoDepot keeps deal, quote and consult messages as a record.
  *   #/inbox/<kind>/<id>          One conversation: what happened, in order, and "Open the conversation" on its own page
  *                                (the deal room, the quote, the consult...). Opening it marks it read.
  * Phones: the list, with filters in a bottom sheet; a conversation opens on its own screen. From 600px: list and
@@ -17,6 +21,7 @@
   if (!F || typeof infoPage !== "function") return;
   const { esc, api, signInPrompt, pageHead } = F;
   const COUNT_KEY = "nd_inbox_unread_v1";
+  const PREFS_KEY = "nd_inbox_prefs_v1";
   const signedIn = () => window.NegosyoDepotAuth?.signedIn === true;
   const say = (text) => { if (typeof toast === "function") toast(text); };
   const query = () => new URLSearchParams(location.hash.split("?").slice(1).join("?"));
@@ -42,10 +47,31 @@
   };
   const STAGES = { inquiry: "Inquiry", call: "Discovery call", site_check: "Site check", offer: "Offer", signed: "Signed", lost: "Closed" };
   const eventLabel = (e) => (String(e).startsWith("stage_") ? `Moved to: ${STAGES[e.slice(6)] || "a new stage"}` : EVENTS[e] || "Update");
-  const FILTERS = [["all", "All"], ["unread", "Unread"], ["inquiries", "Inquiries"], ["rfqs", "RFQs"], ["quotes", "Quotes"], ["offers", "Offers"], ["deals", "Deal rooms"]];
+  const FILTERS = [["all", "All"], ["unread", "Unread"], ["inquiries", "Inquiries"], ["rfqs", "RFQs"], ["quotes", "Quotes"], ["offers", "Offers"], ["deals", "Deal rooms"], ["archived", "Archived"]];
+
+  // ---- Pin, mute, archive (this device) ----
+  const keyOf = (t) => `${t.thread_kind}/${t.thread_id}`;
+  const readPrefs = () => { try { const v = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}"); return v && typeof v === "object" ? v : {}; } catch { return {}; } };
+  const prefOf = (t) => readPrefs()[keyOf(t)] || {};
+  const setPref = (t, change) => {
+    const all = readPrefs();
+    const next = { ...(all[keyOf(t)] || {}), ...change };
+    Object.keys(next).forEach((k) => { if (!next[k]) delete next[k]; });
+    if (Object.keys(next).length) all[keyOf(t)] = next; else delete all[keyOf(t)];
+    try { localStorage.setItem(PREFS_KEY, JSON.stringify(all)); } catch { /* private mode */ }
+  };
+  const isPinned = (t) => !!prefOf(t).pinned;
+  const isMuted = (t) => !!prefOf(t).muted;
+  // Archived until something newer happens in it (then it comes back, like other chat apps).
+  const isArchived = (t) => { const a = prefOf(t).archived; return !!a && !(t.last_at && Date.parse(t.last_at) > Date.parse(a)); };
+  const searchText = (t) => `${t.title || ""} ${KINDS[t.thread_kind] || ""} ${eventLabel(t.last_event)} ${t.side === "selling" ? "selling" : "buying"}`.toLowerCase();
+  const order = (rows) => rows.map((t, i) => [t, i]).sort((a, b) => (isPinned(b[0]) - isPinned(a[0])) || (a[1] - b[1])).map(([t]) => t);
   const SIDES = [["all", "Buying and selling"], ["buying", "Buying"], ["selling", "Selling"]];
-  const matches = (t, f, side) => {
+  const matches = (t, f, side, q = "") => {
     if (side && side !== "all" && t.side !== side) return false;
+    if (q && !q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => searchText(t).includes(w))) return false;
+    if (f === "archived") return isArchived(t);
+    if (isArchived(t) && !q) return false;
     if (f === "unread") return t.unread > 0;
     if (f === "inquiries") return t.thread_kind === "franchise_lead" || t.thread_kind === "service_consult";
     if (f === "rfqs") return t.thread_kind === "supplier_request";
@@ -56,9 +82,10 @@
   };
   const filtersFrom = (q) => {
     const f = q.get("f"), side = q.get("side");
-    return { f: FILTERS.some(([k]) => k === f) ? f : "all", side: SIDES.some(([k]) => k === side) ? side : "all" };
+    const words = String(q.get("q") || "").replace(/\s+/g, " ").trim().slice(0, 80);
+    return { f: FILTERS.some(([k]) => k === f) ? f : "all", side: SIDES.some(([k]) => k === side) ? side : "all", q: words };
   };
-  const toQuery = (x) => { const p = new URLSearchParams(); if (x.f !== "all") p.set("f", x.f); if (x.side !== "all") p.set("side", x.side); const s = p.toString(); return s ? `?${s}` : ""; };
+  const toQuery = (x) => { const p = new URLSearchParams(); if (x.f !== "all") p.set("f", x.f); if (x.side !== "all") p.set("side", x.side); if (x.q) p.set("q", x.q); const s = p.toString(); return s ? `?${s}` : ""; };
 
   // Where each conversation lives (the pages that already hold its messages and actions).
   const conversationHref = (t) => {
@@ -102,10 +129,22 @@
     const before = cached();
     try { localStorage.setItem(COUNT_KEY, JSON.stringify({ n: v, at: Date.now() })); } catch { /* private mode */ }
     paintBadges(v);
-    // More unread than before: a new message arrived, so play the chat sound (chat-sound.js).
-    if (v > before) window.NDChatSound?.play("message");
+    // More unread than before: a new message arrived, so play the chat sound (chat-sound.js), unless it was in a muted one.
+    if (v > before) newMessageSound();
     // The "Your next step" card mentions new messages, so redraw it when the number changes.
     if (before !== v && typeof window.NDNavShell?.refreshNextStep === "function") window.NDNavShell.refreshNextStep();
+  };
+  // With muted conversations, look at the list first: only new messages in conversations that are not muted make a sound.
+  let loudUnread = null;
+  const loudCount = (threads) => threads.reduce((n, t) => n + (isMuted(t) ? 0 : Number(t.unread) || 0), 0);
+  const anyMuted = () => Object.values(readPrefs()).some((p) => p && p.muted);
+  const newMessageSound = async () => {
+    if (!anyMuted()) { window.NDChatSound?.play("message"); return; }
+    const { status, body } = await api("/api/inbox");
+    if (status !== 200 || !Array.isArray(body?.threads)) return;
+    const loud = loudCount(body.threads);
+    if (loudUnread === null || loud > loudUnread) { if (loud > 0) window.NDChatSound?.play("message"); }
+    loudUnread = loud;
   };
   let lastAsk = 0;
   const refreshCount = async (force = false) => {
@@ -122,30 +161,36 @@
   const load = async () => {
     const { status, body } = await api("/api/inbox");
     data = { configured: body?.configured !== false, threads: Array.isArray(body?.threads) ? body.threads : [], loaded: true, error: status === 200 || body?.configured === false ? "" : body?.error || "The Inbox could not be loaded. Please try again." };
-    if (status === 200) setCount(body.unread);
+    if (status === 200) { loudUnread = loudCount(data.threads); setCount(body.unread); }
     return data;
   };
   const find = (kind, id) => data.threads.find((t) => t.thread_kind === kind && t.thread_id === id);
 
   // ---- Pieces ----
+  const searchForm = (flt) => `<form class="nd-ib-search" role="search" data-nd-ib-search><label class="sr-only" for="ndIbQ">Search your Inbox</label>`
+    + `<input id="ndIbQ" type="search" name="q" maxlength="80" value="${esc(flt.q)}" placeholder="Search your Inbox" autocomplete="off" enterkeyhint="search">`
+    + `<button type="submit" class="nd-fr-btn nd-fr-btn-soft">Search</button>`
+    + (flt.q ? `<a class="nd-fr-link nd-ib-clear" href="#/inbox${toQuery({ ...flt, q: "" })}">Clear</a>` : "") + `</form>`;
   const filterNav = (flt, id) => `<div class="nd-ib-filters"><p class="nd-ib-filter-title" id="${id}-show">Show</p><ul class="nd-ib-chips" aria-labelledby="${id}-show">`
     + FILTERS.map(([k, l]) => `<li><a class="nd-ib-chip" href="#/inbox${toQuery({ ...flt, f: k })}"${flt.f === k ? ' aria-current="true"' : ""} data-nd-ib-close>${esc(l)}</a></li>`).join("")
     + `</ul><p class="nd-ib-filter-title" id="${id}-side">Side</p><ul class="nd-ib-chips" aria-labelledby="${id}-side">`
     + SIDES.map(([k, l]) => `<li><a class="nd-ib-chip" href="#/inbox${toQuery({ ...flt, side: k })}"${flt.side === k ? ' aria-current="true"' : ""} data-nd-ib-close>${esc(l)}</a></li>`).join("")
     + `</ul></div>`;
-  const active = (flt) => (flt.f !== "all" ? 1 : 0) + (flt.side !== "all" ? 1 : 0);
+  const active = (flt) => (flt.f !== "all" ? 1 : 0) + (flt.side !== "all" ? 1 : 0) + (flt.q ? 1 : 0);
   const card = (t, selected) => {
     const unread = Number(t.unread) || 0;
     const last = `${t.last_by_me ? "You: " : ""}${eventLabel(t.last_event)}`;
     return `<li><a class="nd-ib-card${unread ? " is-unread" : ""}" href="#/inbox/${esc(t.thread_kind)}/${esc(t.thread_id)}" data-nd-ib-open="${esc(t.thread_kind)}/${esc(t.thread_id)}"${selected ? ' aria-current="true"' : ""}>`
-      + `<span class="nd-ib-card-top"><span class="nd-ib-kind">${esc(KINDS[t.thread_kind] || "Conversation")}</span><span class="nd-ib-side-tag">${t.side === "selling" ? "Selling" : "Buying"}</span><span class="nd-ib-time">${esc(when(t.last_at))}</span></span>`
+      + `<span class="nd-ib-card-top">${isPinned(t) ? `<span class="nd-ib-flag" title="Pinned"><span aria-hidden="true">📌</span><span class="sr-only">Pinned. </span></span>` : ""}${isMuted(t) ? `<span class="nd-ib-flag" title="Muted"><span aria-hidden="true">🔕</span><span class="sr-only">Muted. </span></span>` : ""}<span class="nd-ib-kind">${esc(KINDS[t.thread_kind] || "Conversation")}</span><span class="nd-ib-side-tag">${t.side === "selling" ? "Selling" : "Buying"}</span><span class="nd-ib-time">${esc(when(t.last_at))}</span></span>`
       + `<span class="nd-ib-title">${esc(t.title || "Untitled listing")}</span>`
       + `<span class="nd-ib-last">${esc(last)}${unread ? `<span class="nd-ib-new">${unread} new</span>` : ""}</span>`
       + (unread ? `<span class="sr-only">, ${unread} new</span>` : "")
       + `</a></li>`;
   };
-  const emptyState = (flt) => (active(flt)
-    ? `<div class="nd-fr-empty"><p>Nothing here with these filters.</p><a class="nd-fr-link" href="#/inbox">Show all conversations</a></div>`
+  const emptyState = (flt) => (flt.f === "archived" && !flt.q && flt.side === "all"
+    ? `<div class="nd-fr-empty"><p>No archived conversations. Archive one to tidy your list; it comes back when something new happens.</p><a class="nd-fr-link" href="#/inbox">Show all conversations</a></div>`
+    : active(flt)
+    ? `<div class="nd-fr-empty"><p>${flt.q ? `Nothing matches “${esc(flt.q)}”.` : "Nothing here with these filters."}</p><a class="nd-fr-link" href="#/inbox">Show all conversations</a></div>`
     : `<div class="nd-fr-note"><p><strong>No conversations yet.</strong> When you send or get an inquiry, an RFQ, a quote, a consult request, an offer or a deal-room message, it shows here, tied to its listing or requirement.</p>`
       + `<div class="nd-ib-starts"><a class="nd-fr-btn nd-fr-btn-soft" href="#/franchise">Ask about a franchise</a><a class="nd-fr-btn nd-fr-btn-soft" href="#/suppliers">Ask a supplier for a quote</a><a class="nd-fr-btn nd-fr-btn-soft" href="#/requirements/new">Post a buying requirement</a></div></div>`);
   const countLine = (shown) => {
@@ -156,9 +201,16 @@
     if (!data.loaded) return `<p class="nd-fr-hint">Loading your Inbox…</p>`;
     if (!data.configured) return `<div class="nd-fr-note"><p><strong>Your Inbox opens when NegosyoDepot's database is switched on.</strong> Until then, inquiries and requests you make on this device are kept on the pages where you made them.</p></div>`;
     if (data.error) return `<div class="nd-fr-note nd-fr-note-warn" role="alert"><p>${esc(data.error)}</p><a class="nd-fr-link" href="#/inbox">Try again</a></div>`;
-    const rows = data.threads.filter((t) => matches(t, flt.f, flt.side));
+    const rows = order(data.threads.filter((t) => matches(t, flt.f, flt.side, flt.q)));
     return countLine(rows.length)
       + (rows.length ? `<ul class="nd-ib-list">${rows.map((t) => card(t, selected && t.thread_kind === selected.kind && t.thread_id === selected.id)).join("")}</ul>` : emptyState(flt));
+  };
+  const prefButtons = (t) => {
+    const pinned = isPinned(t), muted = isMuted(t), archived = isArchived(t);
+    const b = (act, on, label, icon) => `<button type="button" class="nd-fr-btn nd-fr-btn-soft" data-nd-ib-pref="${act}" aria-pressed="${on}"><span aria-hidden="true">${icon}</span> ${label}</button>`;
+    return `<div class="nd-ib-prefs" role="group" aria-label="Arrange this conversation">`
+      + b("pin", pinned, pinned ? "Unpin" : "Pin to top", "📌") + b("mute", muted, muted ? "Unmute" : "Mute sounds", muted ? "🔔" : "🔕") + b("archive", archived, archived ? "Unarchive" : "Archive", "🗂️")
+      + `</div><p class="nd-fr-hint">Pin, mute and archive are kept on this device.</p>`;
   };
   const detailHtml = (t, events) => {
     if (!t) return `<p class="nd-fr-empty">${data.loaded && data.threads.length ? "Choose a conversation to see what happened." : "Your conversations show here."}</p>`;
@@ -169,6 +221,7 @@
       + (events === null ? `<p class="nd-fr-hint">Loading…</p>` : `<ol class="nd-ib-timeline">${(events.length ? events : [{ event: t.last_event, by_me: t.last_by_me, created_at: t.last_at }]).map((e) => `<li><span class="nd-ib-who">${e.by_me ? "You" : t.side === "selling" ? "The buyer" : "The other side"}</span><span>${esc(eventLabel(e.event))}</span><time datetime="${esc(e.created_at)}">${esc(when(e.created_at))}</time></li>`).join("")}</ol>`)
       + `<p class="nd-fr-hint">Messages, quotes and offers are read and answered on the conversation's own page.</p>`
       + `<div class="nd-fr-actions nd-ib-actions"><a class="nd-fr-btn" href="${conversationHref(t)}">Open the conversation</a>${link && lLabel ? `<a class="nd-fr-link" href="${link}">${lLabel}</a>` : ""}</div>`
+      + prefButtons(t)
       + `<p class="nd-fr-advice">Payments happen directly between members. Get the price, scope and terms in writing, and get independent advice before you pay.</p>`;
   };
 
@@ -198,7 +251,7 @@
       if (c) { c.classList.remove("is-unread"); c.querySelector(".nd-ib-new")?.remove(); c.querySelector(".sr-only")?.remove(); }
       // The list stays as it is while reading (even under "Unread"); only the count line changes.
       const count = document.querySelector("[data-nd-ib-list] .nd-fb-count");
-      if (count) count.outerHTML = countLine(data.threads.filter((x) => { const f = filtersFrom(query()); return matches(x, f.f === "unread" ? "all" : f.f, f.side); }).length);
+      if (count) count.outerHTML = countLine(data.threads.filter((x) => { const f = filtersFrom(query()); return matches(x, f.f === "unread" ? "all" : f.f, f.side, f.q); }).length);
     }
   };
 
@@ -222,6 +275,7 @@
       + `<aside class="nd-ib-side" aria-label="Inbox filters">${filterNav(flt, "ibw")}</aside>`
       + `<div class="nd-ib-main">`
       + (selected ? `<p class="nd-ib-back"><a class="nd-fr-link" href="#/inbox${toQuery(flt)}">← All conversations</a></p>` : "")
+      + searchForm(flt)
       + `<div class="nd-ib-bar"><button type="button" class="nd-fr-btn nd-fr-btn-soft nd-ib-filter-btn" data-nd-ib-open-filters aria-haspopup="dialog">Filters${n ? ` (${n})` : ""}</button><button type="button" class="nd-fr-btn nd-fr-btn-soft" data-nd-ib-all-read>Mark all read</button></div>`
       + `<div data-nd-ib-list aria-live="polite">${listHtml(flt, selected)}</div></div>`
       + `<section class="nd-ib-detail" data-nd-ib-detail aria-label="Conversation" aria-live="polite">${selected ? `<p class="nd-fr-hint">Loading…</p>` : ""}</section>`
@@ -269,6 +323,30 @@
     const dlg = t.closest?.("dialog[data-nd-ib-sheet]");
     if (dlg && (t === dlg || t.closest("[data-nd-ib-close]"))) dlg.close();
   });
+  document.addEventListener("submit", (e) => {
+    const form = e.target.closest?.("[data-nd-ib-search]");
+    if (!form) return;
+    e.preventDefault();
+    const q = String(new FormData(form).get("q") || "").replace(/\s+/g, " ").trim().slice(0, 80);
+    location.hash = `#/inbox${toQuery({ ...filtersFrom(query()), q })}`;
+  });
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest?.("[data-nd-ib-pref]");
+    if (!btn) return;
+    const m = location.hash.match(/^#\/inbox\/([a-z_]+)\/([0-9a-f-]{36})/i);
+    const t = m && find(m[1], m[2].toLowerCase());
+    if (!t) return;
+    const act = btn.dataset.ndIbPref;
+    if (act === "pin") { setPref(t, { pinned: !isPinned(t) }); say(isPinned(t) ? "Pinned to the top" : "Unpinned"); }
+    if (act === "mute") { setPref(t, { muted: !isMuted(t) }); say(isMuted(t) ? "Muted: no sound for this conversation" : "Sounds back on for this conversation"); }
+    if (act === "archive") { const was = isArchived(t); setPref(t, { archived: was ? "" : new Date().toISOString() }); say(was ? "Back in your Inbox" : "Archived. It comes back when something new happens"); }
+    const flt = filtersFrom(query());
+    const box = document.querySelector("[data-nd-ib-list]");
+    if (box) box.innerHTML = listHtml(flt, { kind: t.thread_kind, id: t.thread_id });
+    const group = document.querySelector(".nd-ib-prefs");
+    if (group) { group.nextElementSibling?.remove(); group.outerHTML = prefButtons(t); }
+    document.querySelector(`[data-nd-ib-pref="${act}"]`)?.focus();
+  });
   document.addEventListener("close", (e) => {
     if (e.target.matches?.("dialog[data-nd-ib-sheet]") && e.target._opener && document.contains(e.target._opener)) e.target._opener.focus();
   }, true);
@@ -279,5 +357,5 @@
   // Check for new messages about once a minute while the screen is on, so the chat sound plays without a page change.
   setInterval(() => { if (document.visibilityState === "visible") refreshCount(); }, 30000);
 
-  window.NDInbox = { KINDS, EVENTS, FILTERS, SIDES, eventLabel, matches, filtersFrom, conversationHref, listingHref, count: cached, refreshCount, paintBadges };
+  window.NDInbox = { KINDS, EVENTS, FILTERS, SIDES, eventLabel, matches, filtersFrom, toQuery, isPinned, isMuted, isArchived, conversationHref, listingHref, count: cached, refreshCount, paintBadges };
 })();
