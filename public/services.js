@@ -564,7 +564,7 @@
   };
 
   const thread = (msgs, mine) => (msgs.length
-    ? `<ol class="nd-rq-thread">${msgs.map((m) => `<li class="${m.author_side === mine ? "is-mine" : ""}"><p class="nd-rq-who">${m.author_side === mine ? "You" : m.author_side === "client" ? "Member" : "Professional"} · ${esc(day(m.created_at))}</p><p>${esc(m.body)}</p></li>`).join("")}</ol>`
+    ? `<ol class="nd-rq-thread">${msgs.map((m) => `<li class="${m.author_side === mine ? "is-mine" : ""}"><p class="nd-rq-who">${m.author_side === mine ? "You" : m.author_side === "client" ? "Member" : "Professional"} · ${esc(day(m.created_at))}</p><p>${esc(m.body)}</p>${m.author_side === mine ? "" : (window.NDScam ? window.NDScam.note(m.body) : "")}</li>`).join("")}</ol>`
     : `<p class="nd-fr-hint">No messages yet.</p>`);
   let current = null;
   const threadPage = (id) => {
