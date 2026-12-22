@@ -181,6 +181,49 @@ try {
     await context.close();
   }
 
+  // 4b. Phase 3: search, pin, mute and archive (kept on this device), at a phone and a desktop width.
+  for (const width of [360, 1440]) {
+    const where = `${width}px comforts`;
+    const { page, context, errors } = await open(width, "/inbox");
+    await page.waitForSelector(".nd-ib-card");
+    await page.fill("#ndIbQ", "coffee");
+    await page.locator("[data-nd-ib-search] button").click();
+    await page.waitForFunction(() => location.hash.includes("q=coffee"));
+    await page.waitForFunction(() => document.querySelectorAll(".nd-ib-card").length === 2, null, { timeout: 5000 }).catch(() => {});
+    check(await page.locator(".nd-ib-card").count() === 2, `${where}: search for coffee shows ${await page.locator(".nd-ib-card").count()}`);
+    await page.goto(`${site.origin}/#/inbox?q=nothing-like-this`);
+    await page.waitForFunction(() => /Nothing matches/.test(document.querySelector("[data-nd-ib-list]")?.textContent || ""), null, { timeout: 5000 }).catch(() => {});
+    check(/Nothing matches/.test(await page.locator("[data-nd-ib-list]").innerText()), `${where}: no-match message`);
+    // Pin the fourth conversation; it moves to the top with a pin.
+    await page.goto(`${site.origin}/#/inbox/franchise_lead/${id("4")}`);
+    await page.waitForSelector("[data-nd-ib-pref=pin]");
+    await page.locator("[data-nd-ib-pref=pin]").click();
+    check(await page.locator("[data-nd-ib-pref=pin]").getAttribute("aria-pressed") === "true", `${where}: pin not pressed`);
+    await page.locator("[data-nd-ib-pref=mute]").click();
+    check(await page.evaluate(() => { const p = JSON.parse(localStorage.getItem("nd_inbox_prefs_v1") || "{}"); return Object.values(p).some((x) => x.pinned && x.muted); }), `${where}: pin and mute not saved`);
+    await quality(page, `${where} conversation`);
+    await page.goto(`${site.origin}/#/inbox`);
+    await page.waitForSelector(".nd-ib-card");
+    const top = await page.locator(".nd-ib-card").first().innerText();
+    check(/Example Tea Kiosk/.test(top) && /Pinned/.test(top) && /Muted/.test(top), `${where}: pinned card not on top: ${top}`);
+    // Archive it: it leaves All and shows under Archived.
+    await page.goto(`${site.origin}/#/inbox/franchise_lead/${id("4")}`);
+    await page.waitForSelector("[data-nd-ib-pref=archive]");
+    await page.locator("[data-nd-ib-pref=archive]").click();
+    await page.goto(`${site.origin}/#/inbox`);
+    await page.waitForFunction(() => document.querySelectorAll(".nd-ib-card").length === 4, null, { timeout: 5000 }).catch(() => {});
+    check(await page.locator(".nd-ib-card").count() === 4, `${where}: archived still in All (${await page.locator(".nd-ib-card").count()})`);
+    await page.goto(`${site.origin}/#/inbox?f=archived`);
+    await page.waitForFunction(() => document.querySelectorAll(".nd-ib-card").length === 1, null, { timeout: 5000 }).catch(() => {});
+    check(await page.locator(".nd-ib-card").count() === 1, `${where}: Archived filter`);
+    await quality(page, `${where} archived`);
+    // Something new in an archived conversation brings it back.
+    const back = await page.evaluate((t) => { const a = { ...t, last_at: new Date(Date.now() + 60000).toISOString() }; return window.NDInbox.isArchived(a); }, THREADS[3]);
+    check(back === false, `${where}: new activity does not un-archive`);
+    check(!errors.length, `${where}: script errors: ${errors.join(" | ")}`);
+    await context.close();
+  }
+
   // 5. Empty, signed out, and "Your next step".
   {
     const { page, context } = await open(412, "/inbox", { threads: [] });
