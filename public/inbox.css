@@ -66,3 +66,7 @@
 
 /* Payment-scam warning under a message from the other side (FLAME PH Chat, Phase 1, public/scam-check.js). */
 .nd-scam-note{margin:6px 0 0;padding:8px 12px;border:1px solid #f2c94c;border-radius:12px;background:#fff8e1;color:#5c4400;font-size:13px;font-weight:600;line-height:1.4}
+
+/* Chat sounds on/off (chat-sound.js) */
+.nd-ib-sound { margin: 0.75rem 0 0; }
+.nd-chat-sound { min-height: 44px; }
