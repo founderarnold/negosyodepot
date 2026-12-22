@@ -4,12 +4,16 @@
  * when posting on flameph.org; FLAME PH keeps them and sends only the picture, name, one-line caption and link
  * (GET https://www.flameph.org/api/ecosystem/stories?site=negosyodepot, public, cached). Create story opens
  * flameph.org's New Post with NegosyoDepot already ticked. No NegosyoDepot database.
+ * Full screen since 22 Dec 2026 (owner: "like Facebook's"): a tap opens public/story-viewer.js, an exact copy of
+ * flameph-web2/src/lib/story-viewer.js, so all FLAME PH sites look and work the same. Each member can have several
+ * stories (`items`), with FLAME PH's background sounds. Reactions and replies hand over to flameph.org's story page,
+ * where the member is signed in; a reply typed here arrives there ready to send.
  * Loaded after journey.js (wraps home) and nav-shell.js (wraps layout). Rollback: remove it from the bundle list.
  */
 (() => {
   const SITE = "negosyodepot";
   const API = `https://www.flameph.org/api/ecosystem/stories?site=${SITE}`;
-  const CREATE = `https://www.flameph.org/new-post?share=${SITE}#post-photos`;
+  const CREATE = `https://www.flameph.org/new-post?share=${SITE}&story=1#post-photos`;
   const CACHE_KEY = "nd_stories_v1", CACHE_MS = 120000;
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const safeUrl = (u) => (typeof u === "string" && /^https:\/\//.test(u) ? u : null);
@@ -38,17 +42,35 @@
     window.home = function storiesHome() { return top() + previousHome(); };
   }
 
-  const card = (s, i) => {
-    const pic = safeUrl(s.picture), vid = safeUrl(s.video), av = safeUrl(s.avatar);
+  const viewerApi = () => window.FlameStoryViewer || null;
+  const seenAll = (g) => Boolean(viewerApi()?.allSeen(g.items.map((it) => it.id)));
+  const card = (g, i) => {
+    const s = g.items[g.items.length - 1];
+    const pic = safeUrl(s.picture), vid = safeUrl(s.video), av = safeUrl(g.avatar);
     const media = pic ? `<img src="${esc(pic)}" alt="" loading="lazy" decoding="async">`
       : vid ? `<video src="${esc(vid)}#t=0.5" muted playsinline preload="metadata" aria-hidden="true"></video>` : "";
-    const face = av ? `<img src="${esc(av)}" alt="" decoding="async">` : `<span>${esc((s.name || "F").slice(0, 1).toUpperCase())}</span>`;
-    return `<li><button class="nd-story" type="button" data-nd-story="${i}" aria-label="Story from ${esc(s.name)}">${media}<span class="nd-story-shade" aria-hidden="true"></span><span class="nd-story-face" aria-hidden="true">${face}</span><span class="nd-story-name" aria-hidden="true">${esc(s.name)}</span></button></li>`;
+    const face = av ? `<img src="${esc(av)}" alt="" decoding="async">` : `<span>${esc((g.name || "F").slice(0, 1).toUpperCase())}</span>`;
+    const n = g.items.length, seen = seenAll(g);
+    const label = `Story from ${esc(g.name)}, ${n} ${n === 1 ? "story" : "stories"}${seen ? ", seen" : ""}`;
+    return `<li><button class="nd-story${seen ? " nd-story-seen" : ""}" type="button" data-nd-story="${i}" aria-label="${label}">${media}<span class="nd-story-shade" aria-hidden="true"></span><span class="nd-story-face" aria-hidden="true">${face}</span>${n > 1 ? `<span class="nd-story-count" aria-hidden="true">${n}</span>` : ""}${s.sound ? `<span class="nd-story-note" aria-hidden="true">\u266A</span>` : ""}<span class="nd-story-name" aria-hidden="true">${esc(g.name)}</span></button></li>`;
+  };
+
+  // One member's stories from the answer: `items` (several, since 22 Dec 2026) or the single story older answers had.
+  const okItem = (it) => it && (safeUrl(it.picture) || safeUrl(it.video)) && safeUrl(it.url);
+  const toGroup = (s) => {
+    const raw = Array.isArray(s.items) && s.items.length ? s.items : [s];
+    const items = raw.filter(okItem).slice(0, 10).map((it, n) => ({
+      id: String(it.id || `${s.id}:${n}`), picture: safeUrl(it.picture), video: safeUrl(it.video), caption: String(it.caption || ""),
+      postedAt: it.postedAt || s.postedAt, url: safeUrl(it.url), storyUrl: safeUrl(it.storyUrl),
+      sound: it.sound && safeUrl(it.sound.url) && /^https:\/\/www\.flameph\.org\//.test(it.sound.url) ? { title: String(it.sound.title || "Story sound"), url: it.sound.url } : null,
+      mine: null,
+    }));
+    return { key: String(s.id), name: String(s.name || "FLAME PH member"), avatar: safeUrl(s.avatar), profileUrl: null, own: false, items };
   };
 
   let stories = [];
   const fill = (list, items) => {
-    stories = (Array.isArray(items) ? items : []).filter((s) => s && (safeUrl(s.picture) || safeUrl(s.video)) && safeUrl(s.url)).slice(0, 12);
+    stories = (Array.isArray(items) ? items : []).filter((s) => s && typeof s === "object").map(toGroup).filter((g) => g.items.length).slice(0, 12);
     list.querySelectorAll(".nd-story-wait, .nd-story-empty, li:not(:first-child)").forEach((li) => li.remove());
     list.insertAdjacentHTML("beforeend", stories.length ? stories.map(card).join("")
       : `<li class="nd-story-empty">Photo and video posts from FLAME PH members show here when they choose to share them. Be the first: tap Create story.</li>`);
@@ -69,35 +91,29 @@
     } catch { return []; } finally { clearTimeout(timer); }
   };
 
-  const viewer = () => {
-    let d = document.querySelector("dialog.nd-story-viewer");
-    if (!d) {
-      document.body.insertAdjacentHTML("beforeend", `<dialog class="nd-story-viewer" aria-labelledby="ndStoryWho"><div class="nd-story-viewer-media" data-media></div><div class="nd-story-viewer-text"><p class="nd-story-viewer-who" id="ndStoryWho"></p><p class="nd-story-viewer-caption" data-caption></p><p class="nd-story-viewer-note">Shared from FLAME PH by the member.</p><div class="nd-story-viewer-actions"><a class="nd-story-viewer-open" data-open rel="noopener">See the post on FLAME PH</a><button type="button" class="nd-story-viewer-close" data-close>Close</button></div></div></dialog>`);
-      d = document.querySelector("dialog.nd-story-viewer");
-      d.addEventListener("click", (e) => { if (e.target === d || e.target.closest("[data-close]")) d.close(); });
-    }
-    return d;
+  // Reactions and replies need the member's FLAME PH sign-in: they open the story on flameph.org, the reply typed.
+  const handoff = (it, text) => {
+    const base = it.storyUrl || it.url;
+    return text ? `${base}${base.includes("?") ? "&" : "?"}say=${encodeURIComponent(text)}` : base;
   };
-
-  const open = (i, from) => {
-    const s = stories[i];
-    if (!s) return;
-    const d = viewer();
-    const media = d.querySelector("[data-media]");
-    media.textContent = "";
-    if (safeUrl(s.picture)) { const img = document.createElement("img"); img.src = s.picture; img.alt = s.caption ? `Photo: ${s.caption}` : `Photo from ${s.name}`; media.append(img); }
-    else { const v = document.createElement("video"); v.src = s.video; v.controls = true; v.playsInline = true; v.preload = "metadata"; media.append(v); }
-    d.querySelector("#ndStoryWho").textContent = s.name || "FLAME PH member";
-    d.querySelector("[data-caption]").textContent = s.caption || "";
-    d.querySelector("[data-open]").href = s.url;
-    d._from = from;
-    if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", "");
-    d.addEventListener("close", () => { media.querySelector("video")?.pause(); d._from?.focus(); }, { once: true });
+  const open = (i) => {
+    const v = viewerApi();
+    if (!v || !stories[i]) return;
+    const g = stories[i];
+    const first = Math.max(0, g.items.findIndex((it) => !v.seen(it.id)));
+    v.open({
+      groups: stories, group: i, item: first, mode: "partner", handoff, addUrl: CREATE,
+      onClose: () => { const list = document.querySelector("[data-nd-stories]"); if (list) markSeen(list); },
+    });
   };
+  const markSeen = (list) => list.querySelectorAll("[data-nd-story]").forEach((b) => {
+    const g = stories[Number(b.dataset.ndStory)];
+    if (g && seenAll(g)) b.classList.add("nd-story-seen");
+  });
 
   document.addEventListener("click", (e) => {
     const b = e.target.closest?.("[data-nd-story]");
-    if (b) open(Number(b.dataset.ndStory), b);
+    if (b) open(Number(b.dataset.ndStory));
   });
 
   const hydrate = () => {
