@@ -3,8 +3,9 @@
 //    with NegosyoDepot already ticked.
 //  - The Stories row shows FLAME PH posts that members chose to share here (faked answer of
 //    https://www.flameph.org/api/ecosystem/stories?site=negosyodepot), and tapping one opens the full-screen viewer
-//    (public/story-viewer.js, 22 Dec 2026): several stories per member, next/close, reactions and replies that hand
-//    over to flameph.org's story page. With no shared stories, a short note says how to be first.
+//    (public/story-viewer.js, 22 Dec 2026): several stories per member, next/close. Since 23 Dec 2026 reactions and
+//    replies are saved right here (POST /api/stories, faked here), with no jump to flameph.org; See post opens a new tab.
+//    With no shared stories, a short note says how to be first.
 //  - Home still starts with "What do you want to do?" as its only h1.
 // `--screens` saves screenshots to docs/screenshots/stories/.
 import { mkdirSync } from "node:fs";
@@ -28,10 +29,19 @@ const STORIES = [
 ];
 const failures = [];
 const check = (ok, message) => { if (!ok) failures.push(message); };
+// This site's story server route: own pages only, the signed-in member's FLAME PH id, signed call to flameph.org.
+{
+  const { readFileSync } = await import("node:fs");
+  const r = readFileSync(new URL("../app/api/stories/route.ts", import.meta.url), "utf8");
+  check(/SITE_ORIGINS\.includes\(origin\)/.test(r) && /site !== "same-origin"/.test(r), "route: only this site's own pages");
+  check(/readSession\(req\.cookies\.get\(SESSION_COOKIE\)/.test(r), "route: the signed-in member only");
+  check(/hubCall<[^>]+>\("\/api\/ecosystem\/story-actions", "story-action", \{ sub: session\.sub/.test(r), "route: signed call to flameph.org");
+  check(/text\.length <= 500/.test(r), "route: replies up to 500 characters");
+}
 const site = await startSite(Number(process.env.STORIES_TEST_PORT || 3291));
 const browser = await launchBrowser();
 
-async function open(width, { stories = STORIES, signedIn = false } = {}) {
+async function open(width, { stories = STORIES, signedIn = false, result = "signin" } = {}) {
   const context = await browser.newContext({ viewport: { width, height: width < 600 ? 780 : 900 }, serviceWorkers: "block", hasTouch: width < 1024, isMobile: width < 600 });
   const page = await context.newPage();
   const errors = [];
@@ -39,6 +49,9 @@ async function open(width, { stories = STORIES, signedIn = false } = {}) {
   await isolate(page, { member: signedIn ? { name: "Example Member", email: "m@example.com", badge: null } : null });
   await page.route("https://www.flameph.org/api/ecosystem/stories**", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ site: "negosyodepot", stories }) }));
   await page.route("https://ltkvrqaihkmpsdmcwhtg.supabase.co/**", (r) => r.fulfill({ status: 200, contentType: "image/png", body: PIXEL }));
+  const sent = [];
+  await page.route("**/api/stories", (r) => { sent.push(r.request().postDataJSON()); return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ result }) }); });
+  page.sentStories = sent;
   await page.goto(`${site.origin}/#/`, { waitUntil: "domcontentloaded" });
   await page.waitForSelector("#main h1");
   // Wait until the Stories row is filled (or shows its note).
@@ -75,8 +88,14 @@ try {
     check((await dlg.locator(".fsv-caption").innerText()).includes("milk tea"), `${where}: viewer caption`);
     check((await dlg.locator(".fsv-link").getAttribute("href")) === "https://www.flameph.org/posts/1", `${where}: See post link`);
     check((await dlg.locator(".fsv-note").innerText()).includes("Kapihan Lo-fi"), `${where}: sound name`);
-    check((await dlg.locator("a[data-react='love']").getAttribute("href")) === "https://www.flameph.org/stories/1", `${where}: Love opens the story on FLAME PH`);
-    check((await dlg.locator("a[data-handoff]").first().getAttribute("href")).startsWith("https://www.flameph.org/stories/1?say="), `${where}: quick reply hands over with the text`);
+    check((await dlg.locator(".fsv-link").getAttribute("target")) === "_blank", `${where}: See post opens in a new tab, this page stays`);
+    check((await dlg.locator("a[data-react], a[data-handoff]").count()) === 0, `${where}: no reaction or quick reply leaves for flameph.org`);
+    await dlg.locator("button[data-react='love']").click();
+    await page.waitForTimeout(300);
+    check(page.url().startsWith(site.origin), `${where}: still on NegosyoDepot after Love`);
+    check(page.sentStories.some((b) => b.action === "react" && b.kind === "love" && b.post === "1"), `${where}: Love sent to this site's server for post 1`);
+    check((await dlg.locator(".fsv-toast").innerText()).includes("sign in"), `${where}: signed out: asked to sign in, in place`);
+    check((await dlg.locator("button[data-react='love']").getAttribute("aria-pressed")) === "false", `${where}: signed out: the heart goes back`);
     check((await dlg.locator(".fsv-bar").count()) === 2, `${where}: one bar per story`);
     const vAxe = await new AxeBuilder({ page }).include("dialog.fsv").withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();
     const vBad = vAxe.violations.filter((v) => ["serious", "critical"].includes(v.impact));
@@ -98,6 +117,24 @@ try {
     await sheet.waitFor();
     check((await sheet.locator("a", { hasText: "Post a story" }).getAttribute("href")) === CREATE, `${where}: Create sheet Post a story link`);
     check(!errors.length, `${where}: page errors: ${errors.join(" | ")}`);
+    await context.close();
+  }
+  // Signed in (this site's server answers ok): Love and a quick reply are saved in place, and the member is told so.
+  {
+    const { page, context, errors } = await open(360, { result: "ok" });
+    await page.locator("[data-nd-story='0']").click();
+    const dlg = page.locator("dialog.fsv[open]");
+    await dlg.waitFor();
+    await dlg.locator("button[data-react='love']").click();
+    await page.waitForTimeout(300);
+    check((await dlg.locator("button[data-react='love']").getAttribute("aria-pressed")) === "true", "signed in: Love stays on");
+    await dlg.locator("button[data-quick]").nth(1).click();
+    await page.waitForTimeout(300);
+    check(page.sentStories.some((b) => b.action === "reply" && /Interested/.test(b.text)), "signed in: quick reply sent");
+    check((await dlg.locator(".fsv-toast").innerText()).includes("Sent to Example in FLAME PH Messages"), "signed in: told it was sent");
+    check(page.url().startsWith(site.origin), "signed in: still on NegosyoDepot");
+    if (screens) await page.screenshot({ path: `${shotDir}/viewer-sent-360.png` });
+    check(!errors.length, `signed in: page errors: ${errors.join(" | ")}`);
     await context.close();
   }
   // Nothing shared yet (or FLAME PH not reachable): a short note, never an error.
