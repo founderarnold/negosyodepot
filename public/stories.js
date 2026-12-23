@@ -6,8 +6,10 @@
  * flameph.org's New Post with NegosyoDepot already ticked. No NegosyoDepot database.
  * Full screen since 22 Dec 2026 (owner: "like Facebook's"): a tap opens public/story-viewer.js, an exact copy of
  * flameph-web2/src/lib/story-viewer.js, so all FLAME PH sites look and work the same. Each member can have several
- * stories (`items`), with FLAME PH's background sounds. Reactions and replies hand over to flameph.org's story page,
- * where the member is signed in; a reply typed here arrives there ready to send.
+ * stories (`items`), with FLAME PH's background sounds.
+ * Since 23 Dec 2026 (owner: stories must work like flameph.org's, with no flameph.org screen popping up) a heart or a
+ * reply goes to this site's server (POST /api/stories), which sends it to flameph.org's server; the member stays here.
+ * A slow answer from FLAME PH is waited for longer (6 s) and tried once more, so the row isn't left empty.
  * Loaded after journey.js (wraps home) and nav-shell.js (wraps layout). Rollback: remove it from the bundle list.
  */
 (() => {
@@ -82,27 +84,49 @@
       const hit = JSON.parse(sessionStorage.getItem(CACHE_KEY) || "null");
       if (hit && Date.now() - hit.at < CACHE_MS) return hit.stories;
     } catch {}
-    const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 2500);
-    try {
-      const r = await fetch(API, { credentials: "omit", signal: controller.signal });
-      const body = r.ok ? await r.json() : { stories: [] };
-      try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), stories: body.stories || [] })); } catch {}
-      return body.stories || [];
-    } catch { return []; } finally { clearTimeout(timer); }
+    const once = async () => {
+      const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 6000);
+      try {
+        const r = await fetch(API, { credentials: "omit", signal: controller.signal });
+        if (!r.ok) return null;
+        const body = await r.json();
+        return Array.isArray(body.stories) ? body.stories : [];
+      } catch { return null; } finally { clearTimeout(timer); }
+    };
+    // A failed read (slow phone network, FLAME PH starting up) is tried once more and never kept as "no stories".
+    const got = (await once()) ?? (await new Promise((ok) => setTimeout(ok, 1200)).then(once));
+    if (got) { try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), stories: got })); } catch {} }
+    return got || [];
   };
 
-  // Reactions and replies need the member's FLAME PH sign-in: they open the story on flameph.org, the reply typed.
-  const handoff = (it, text) => {
-    const base = it.storyUrl || it.url;
-    return text ? `${base}${base.includes("?") ? "&" : "?"}say=${encodeURIComponent(text)}` : base;
+  // A heart or a reply, saved right here: this site's server sends it to flameph.org's server (23 Dec 2026).
+  const SAY = {
+    signin: "Please sign in with your FLAME PH account to react or reply.",
+    failed: "Not sent. Please check your connection and try again.",
+    blocked: "You can't react or reply to this member.",
+    slow_down: "You're replying very fast. Please wait a few minutes.",
+    words: "Your reply has words FLAME PH doesn't allow. Please change it.",
+    not_found: "This story is no longer available.",
+    off: "Story replies are paused for now. Please try again later.",
   };
+  const postOf = (it) => String(it.id || "").split(":")[0];
+  const act = async (body) => {
+    try {
+      const r = await fetch("/api/stories", { method: "POST", headers: { "content-type": "application/json" }, credentials: "same-origin", body: JSON.stringify(body) });
+      const j = await r.json().catch(() => ({}));
+      return j.result === "ok" ? true : SAY[j.result] || SAY.failed;
+    } catch { return SAY.failed; }
+  };
+  const react = (it, kind) => act(kind ? { action: "react", post: postOf(it), kind } : { action: "unreact", post: postOf(it) });
+  const reply = (it, text) => act({ action: "reply", post: postOf(it), text });
   const open = (i) => {
     const v = viewerApi();
     if (!v || !stories[i]) return;
     const g = stories[i];
     const first = Math.max(0, g.items.findIndex((it) => !v.seen(it.id)));
     v.open({
-      groups: stories, group: i, item: first, mode: "partner", handoff, addUrl: CREATE,
+      groups: stories, group: i, item: first, mode: "partner", react, reply, addUrl: CREATE,
+      sentLabel: (name) => `Sent to ${name} in FLAME PH Messages`,
       onClose: () => { const list = document.querySelector("[data-nd-stories]"); if (list) markSeen(list); },
     });
   };
