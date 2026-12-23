@@ -563,9 +563,11 @@
       + `<p class="nd-fr-advice">Agree on the scope, price and timeline in writing. Payments happen directly between the member and the professional. NegosyoDepot never holds money.</p></div></section>`;
   };
 
+  // Chat words and Translate (FLAME PH Chat, Phase 6, public/chat-language.js): the other side's messages get a Translate button.
+  const cw = (key, en) => (window.NDChat ? window.NDChat.t(key) : en);
   const thread = (msgs, mine) => (msgs.length
-    ? `<ol class="nd-rq-thread">${msgs.map((m) => `<li class="${m.author_side === mine ? "is-mine" : ""}"><p class="nd-rq-who">${m.author_side === mine ? "You" : m.author_side === "client" ? "Member" : "Professional"} · ${esc(day(m.created_at))}</p><p>${esc(m.body)}</p>${m.author_side === mine ? "" : (window.NDScam ? window.NDScam.note(m.body) : "")}</li>`).join("")}</ol>`
-    : `<p class="nd-fr-hint">No messages yet.</p>`);
+    ? `<ol class="nd-rq-thread">${msgs.map((m) => `<li class="${m.author_side === mine ? "is-mine" : ""}"><p class="nd-rq-who">${m.author_side === mine ? esc(cw("chat.you", "You")) : m.author_side === "client" ? "Member" : "Professional"} · ${esc(day(m.created_at))}</p><p>${esc(m.body)}</p>${m.author_side === mine ? "" : (window.NDScam ? window.NDScam.note(m.body) : "") + (window.NDChat ? window.NDChat.translateButton("consult", m.id) : "")}</li>`).join("")}</ol>`
+    : `<p class="nd-fr-hint">${esc(cw("chat.no_messages_yet", "No messages yet."))}</p>`);
   let current = null;
   const threadPage = (id) => {
     const view = viewOf();
@@ -573,7 +575,7 @@
     const load1 = async () => {
       const box = document.querySelector("[data-nd-sv-thread]");
       if (!box || !signedIn()) return;
-      const [list, msgs] = await Promise.all([api(`/api/services/consults?view=${view}`), api(`/api/services/messages?consult=${encodeURIComponent(id)}`)]);
+      const [list, msgs] = await Promise.all([api(`/api/services/consults?view=${view}`), api(`/api/services/messages?consult=${encodeURIComponent(id)}`), window.NDChat?.ready]);
       if (!document.contains(box)) return;
       if (list.body?.configured === false) { box.innerHTML = `<div class="nd-fr-note"><p>Consults open when NegosyoDepot's database is switched on.</p></div>`; return; }
       const c = (Array.isArray(list.body?.consults) ? list.body.consults : []).find((x) => x.id === id);
@@ -584,9 +586,10 @@
       if (h1) h1.textContent = c.listing_title;
       box.innerHTML = consultFacts(c, view)
         + `<section aria-labelledby="sv-th-h"><h2 id="sv-th-h" class="nd-rq-h">Conversation</h2>`
-        + `<ol class="nd-rq-thread"><li class="${mine === "client" ? "is-mine" : ""}"><p class="nd-rq-who">${mine === "client" ? "You" : "Member"} · ${esc(day(c.created_at))}</p><p>${esc(c.about)}</p></li></ol>`
+        + (window.NDChat ? window.NDChat.picker() : "")
+        + `<ol class="nd-rq-thread"><li class="${mine === "client" ? "is-mine" : ""}"><p class="nd-rq-who">${mine === "client" ? esc(cw("chat.you", "You")) : "Member"} · ${esc(day(c.created_at))}</p><p>${esc(c.about)}</p></li></ol>`
         + (Array.isArray(msgs.body?.messages) ? thread(msgs.body.messages, mine) : `<p class="nd-fr-hint">${esc(msgs.body?.error || "Could not load the messages.")}</p>`)
-        + (live ? `<form class="nd-fr-form" data-nd-sv-msg-form><div class="nd-fr-field"><label for="svMsg">Your message</label><textarea id="svMsg" name="body" rows="3" maxlength="1000" required></textarea></div><p class="nd-fr-saved" data-nd-sv-msg role="status" aria-live="polite"></p><button type="submit" class="nd-fr-btn">Send</button></form>` : `<p class="nd-fr-note">This consult is ${esc((CONSULT_STATUS[c.status] || c.status).toLowerCase())}. Ask again from the package if you still need help.</p>`)
+        + (live ? `<form class="nd-fr-form" data-nd-sv-msg-form><div class="nd-fr-field"><label for="svMsg">${esc(cw("chat.your_message", "Your message"))}</label><textarea id="svMsg" name="body" rows="3" maxlength="1000" required></textarea></div><p class="nd-fr-saved" data-nd-sv-msg role="status" aria-live="polite"></p><button type="submit" class="nd-fr-btn">${esc(cw("chat.send", "Send"))}</button></form>` : `<p class="nd-fr-note">This consult is ${esc((CONSULT_STATUS[c.status] || c.status).toLowerCase())}. Ask again from the package if you still need help.</p>`)
         + `</section>`
         + (live ? `<div class="nd-sv-thread-actions">${view === "inbox" && ["open", "talking"].includes(c.status) ? `<button type="button" class="nd-fr-btn nd-fr-btn-soft" data-nd-sv-status="agreed">We agreed to go ahead</button><button type="button" class="nd-fr-btn nd-fr-btn-soft" data-nd-sv-status="declined">Decline</button>` : ""}<button type="button" class="nd-fr-link" data-nd-sv-status="closed">${c.status === "agreed" ? "Mark the work as done and close" : "Close this consult"}</button></div>` : "")
         + `<p class="nd-fr-link-row"><a class="nd-fr-link" href="#/services/${encodeURIComponent(c.listing_id)}">See the package</a><a class="nd-fr-link" href="#/consults${view === "sent" ? "?view=sent" : ""}">All consults</a></p>`;

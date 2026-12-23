@@ -354,10 +354,12 @@
       + `<div data-nd-rq-quote-msg role="status" aria-live="polite"></div>`
       + `<div class="nd-fr-actions"><button type="submit" class="nd-fr-btn">${q ? "Save changes" : "Send quote"}</button>${q ? `<button type="button" class="nd-fr-btn nd-fr-btn-soft" data-nd-rq-withdraw="${esc(q.id)}">Withdraw quote</button>` : ""}</div></form>`;
   };
+  // Chat words and Translate (FLAME PH Chat, Phase 6, public/chat-language.js): the other side's messages get a Translate button.
+  const cw = (key, en) => (window.NDChat ? window.NDChat.t(key) : en);
   const thread = (msgs, mine) => (msgs.length
-    ? `<ol class="nd-rq-thread">${msgs.map((m) => `<li class="${m.author_side === mine ? "is-mine" : ""}"><p class="nd-rq-who">${m.author_side === mine ? "You" : m.author_side === "buyer" ? "Buyer" : "Supplier"} · ${esc(day(m.created_at))}</p><p>${esc(m.body)}</p>${m.author_side === mine ? "" : (window.NDScam ? window.NDScam.note(m.body) : "")}</li>`).join("")}</ol>`
+    ? `<ol class="nd-rq-thread">${msgs.map((m) => `<li class="${m.author_side === mine ? "is-mine" : ""}"><p class="nd-rq-who">${m.author_side === mine ? esc(cw("chat.you", "You")) : m.author_side === "buyer" ? "Buyer" : "Supplier"} · ${esc(day(m.created_at))}</p><p>${esc(m.body)}</p>${m.author_side === mine ? "" : (window.NDScam ? window.NDScam.note(m.body) : "") + (window.NDChat ? window.NDChat.translateButton("quote", m.id) : "")}</li>`).join("")}</ol>`
     : `<p class="nd-fr-hint">No questions yet.</p>`);
-  const askForm = (quoteId, idp) => `<form class="nd-fr-form" data-nd-rq-ask-form="${esc(quoteId)}"><div class="nd-fr-field"><label for="${idp}">Your message</label><p class="nd-fr-hint" id="${idp}-hint">Never share passwords or bank log-ins.</p><textarea id="${idp}" name="body" rows="3" maxlength="1000" aria-describedby="${idp}-hint"></textarea></div><p class="nd-fr-saved" data-nd-rq-ask-msg role="status" aria-live="polite"></p><button type="submit" class="nd-fr-btn nd-fr-btn-soft">Send</button></form>`;
+  const askForm = (quoteId, idp) => `<form class="nd-fr-form" data-nd-rq-ask-form="${esc(quoteId)}"><div class="nd-fr-field"><label for="${idp}">${esc(cw("chat.your_message", "Your message"))}</label><p class="nd-fr-hint" id="${idp}-hint">Never share passwords or bank log-ins.</p><textarea id="${idp}" name="body" rows="3" maxlength="1000" aria-describedby="${idp}-hint"></textarea></div><p class="nd-fr-saved" data-nd-rq-ask-msg role="status" aria-live="polite"></p><button type="submit" class="nd-fr-btn nd-fr-btn-soft">${esc(cw("chat.send", "Send"))}</button></form>`;
 
   const supplierView = () => {
     const { req, quotes } = cur;
