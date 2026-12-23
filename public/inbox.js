@@ -222,6 +222,7 @@
       + `<p class="nd-fr-hint">Messages, quotes and offers are read and answered on the conversation's own page.</p>`
       + `<div class="nd-fr-actions nd-ib-actions"><a class="nd-fr-btn" href="${conversationHref(t)}">Open the conversation</a>${link && lLabel ? `<a class="nd-fr-link" href="${link}">${lLabel}</a>` : ""}</div>`
       + prefButtons(t)
+      + (window.NDChat ? window.NDChat.picker() : "") // Chat language for conversations and Translate (Phase 6)
       + `<p class="nd-fr-advice">Payments happen directly between members. Get the price, scope and terms in writing, and get independent advice before you pay.</p>`;
   };
 

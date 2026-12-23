@@ -1,0 +1,20 @@
+/* FLAME PH Chat, Phase 6: chat language picker and Translate (public/chat-language.js). Phone first: 48px targets. */
+.nd-tr{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;margin-top:4px}
+.nd-tr-note{margin:0;font-size:13px;color:var(--muted,#536a85)}
+.nd-tr-note:empty{display:none}
+.nd-tr-btn{display:inline-flex;align-items:center;gap:4px;min-height:48px;padding:0 8px;border:0;background:none;color:var(--green,#003289);font:700 14px "DM Sans",sans-serif;text-decoration:underline;cursor:pointer}
+.nd-tr-btn:disabled{opacity:.7;text-decoration:none}
+.nd-tr-box{display:grid;gap:8px;width:100%;max-width:26rem;margin-top:4px;padding:12px;border:1px solid var(--line,#dce7f0);border-radius:14px;background:#fff;white-space:normal}
+.nd-tr-box h3{margin:0;font-size:16px}
+.nd-tr-box p{margin:0}
+.nd-tr-box .nd-fr-btn,.nd-tr-box .nd-fr-link{min-height:48px;width:100%}
+.nd-tr-from{font-size:12px;font-weight:700;color:var(--muted,#536a85)}
+.nd-tr-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.nd-chat-lang{margin:12px 0;padding:0 12px;border:1px solid var(--line,#dce7f0);border-radius:14px;background:#fff}
+.nd-chat-lang summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;font-weight:700;cursor:pointer;list-style:none}
+.nd-chat-lang summary::-webkit-details-marker{display:none}
+.nd-chat-lang-row{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:12px;background:var(--green2,#eef3fc)}
+.nd-chat-lang-row button{min-height:48px;border:0;border-radius:10px;background:none;color:var(--ink,#082f69);font:700 15px "DM Sans",sans-serif;cursor:pointer}
+.nd-chat-lang-row button[aria-pressed="true"]{background:var(--green,#003289);color:#fff}
+.nd-chat-lang .nd-fr-hint{margin:8px 0}
+.nd-chat-lang[open]{padding-bottom:4px}
