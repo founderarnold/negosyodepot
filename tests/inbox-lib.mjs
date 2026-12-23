@@ -97,3 +97,18 @@ console.log("inbox-lib: all checks passed");
   assert.match(server, /hubCall\("\/api\/ecosystem\/chat-threads", "chat-thread", \{ threads: addChatRows\(delivered\) \}/);
 }
 console.log("one inbox rows: ok");
+
+// Replying counts as reading (owner, 23 Dec 2026): the member's own action clears their unread here and on FLAME PH.
+{
+  const server = readFileSync(new URL("../lib/inbox-server.ts", import.meta.url), "utf8");
+  const alerts = server.slice(server.indexOf("export async function sendInboxAlerts"), server.indexOf("type Own ="));
+  assert.match(alerts, /await syncOwnChats\(cfg, sub\);/, "after this member acts, their own exact counts go to FLAME PH");
+  assert.ok(alerts.indexOf("if (!rows.length) return;") < alerts.indexOf("await syncOwnChats(cfg, sub);"), "only when they really did something");
+  const sql = readFileSync(new URL("../supabase/migrations/20261227000001_inbox_reply_counts_read.sql", import.meta.url), "utf8").replace(/--.*$/gm, "");
+  assert.match(sql, /create or replace view public\.my_inbox\s+with \(security_invoker = true\)/);
+  assert.match(sql, /greatest\(coalesce\(r\.read_at, '-infinity'::timestamptz\),\s+coalesce\(m\.mine_at, '-infinity'::timestamptz\)\)/);
+  assert.doesNotMatch(sql, /disable row level security|drop |grant |revoke |delete from|alter table/i);
+  const back = readFileSync(new URL("../supabase/rollbacks/20261227000001_inbox_reply_counts_read.rollback.sql", import.meta.url), "utf8");
+  assert.doesNotMatch(back, /mine_at/);
+}
+console.log("replying counts as reading: ok");

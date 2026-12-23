@@ -1,4 +1,4 @@
-// Runs the listings, franchise, business sale, supplier profile, buying requirement, service package, inbox, points and franchise payback migrations, their row level security tests and their rollbacks against a throwaway PostgreSQL database.
+// Runs the listings, franchise, business sale, supplier profile, buying requirement, service package, inbox, points, franchise payback and inbox reply-counts-read migrations, their row level security tests and their rollbacks against a throwaway PostgreSQL database.
 // Needs `psql` and LISTINGS_TEST_DATABASE_URL: an admin connection to a disposable server (never a real project).
 // Example: LISTINGS_TEST_DATABASE_URL=postgres://postgres@localhost:5432/postgres npm run test:db
 import { spawnSync } from "node:child_process";
@@ -27,8 +27,13 @@ const psql = (url, args) => {
 };
 
 let failed = false;
-const step = (label, url, args, expect) => {
+const step = (label, url, args, expect, shouldFail = false) => {
   const r = psql(url, args);
+  if (shouldFail) {
+    if (r.ok) { failed = true; console.error(`listings-db: ${label}: expected a failure\n${r.out}`); return false; }
+    console.log(`listings-db: ${label} ok`);
+    return true;
+  }
   if (!r.ok || (expect && !r.out.includes(expect))) {
     failed = true;
     console.error(`listings-db: ${label} failed\n${r.out}`);
@@ -82,7 +87,15 @@ try {
     && step("apply franchise payback migration", dbUrl, ["-f", "supabase/migrations/20261226000001_franchise_payback.sql"])
     && step("franchise payback tests", dbUrl, ["-f", "supabase/tests/franchise_payback.sql"], "All payback tests passed")
     && step("franchise payback rollback", dbUrl, ["-f", "supabase/rollbacks/20261226000001_franchise_payback.rollback.sql"])
-    && step("re-apply franchise payback after rollback", dbUrl, ["-f", "supabase/migrations/20261226000001_franchise_payback.sql"]);
+    && step("re-apply franchise payback after rollback", dbUrl, ["-f", "supabase/migrations/20261226000001_franchise_payback.sql"])
+    // Replying counts as reading (23 Dec 2026). The test must fail before the migration (it proves the old bug).
+    && step("inbox reply test fails before the fix", dbUrl, ["-f", "supabase/tests/inbox_reply_read.sql"], "", true)
+    && step("apply inbox reply-counts-read migration", dbUrl, ["-f", "supabase/migrations/20261227000001_inbox_reply_counts_read.sql"])
+    && step("inbox reply tests", dbUrl, ["-f", "supabase/tests/inbox_reply_read.sql"], "All inbox reply tests passed")
+    && step("inbox row level security tests still pass", dbUrl, ["-f", "supabase/tests/inbox_rls.sql"], "All inbox RLS tests passed")
+    && step("inbox reply-counts-read rollback", dbUrl, ["-f", "supabase/rollbacks/20261227000001_inbox_reply_counts_read.rollback.sql"])
+    && step("inbox row level security tests after rollback", dbUrl, ["-f", "supabase/tests/inbox_rls.sql"], "All inbox RLS tests passed")
+    && step("re-apply inbox reply-counts-read after rollback", dbUrl, ["-f", "supabase/migrations/20261227000001_inbox_reply_counts_read.sql"]);
 } finally {
   psql(admin, ["-c", `drop database if exists ${name}`]);
 }
