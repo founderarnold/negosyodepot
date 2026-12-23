@@ -31,6 +31,10 @@ export async function sendInboxAlerts(cfg: DbConfig, sub: string | undefined): P
     // One inbox: the conversations these alerts are about move to the top of each member's FLAME PH Messages.
     const delivered = rows.filter((r) => sent.includes(r.id));
     if (delivered.length) await hubCall("/api/ecosystem/chat-threads", "chat-thread", { threads: addChatRows(delivered) }, 6000);
+    // This member just did something (a reply, a quote, an offer): that counts as reading the conversation
+    // (20261227000001), so send their own exact counts too and their FLAME PH "All chats" number goes down at once
+    // (owner, 23 Dec 2026: "users have replied already but the unread messages are still up").
+    await syncOwnChats(cfg, sub);
   } catch {
     // The rows stay 'sending' and are picked up again after 5 minutes.
   }
