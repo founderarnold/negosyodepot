@@ -84,7 +84,13 @@
     ".fsv-foot{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:8px 10px max(10px,env(safe-area-inset-bottom))}",
     ".fsv-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}",
     ".fsv-chips::-webkit-scrollbar{display:none}",
-    ".fsv-chip{flex:none;display:inline-flex;align-items:center;text-decoration:none;min-height:40px;padding:8px 14px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(0,0,0,.45);color:#fff;font:inherit;font-weight:700;cursor:pointer;backdrop-filter:blur(8px)}",
+    ".fsv-chip:active{transform:scale(.96);background:rgba(255,255,255,.22)}",
+    ".fsv-chip.is-sending{background:rgba(255,176,0,.35);border-color:#ffb000}",
+    ".fsv-chip.is-sent{background:#fff;color:#0b1b3a;border-color:#fff}",
+    ".fsv .fsv-chip.is-sent{color:#0b1b3a}",
+    ".fsv-chip[aria-disabled=true]{cursor:default}",
+    ".fsv-react,.fsv-send,.fsv-btn,.fsv-tap{touch-action:manipulation}",
+    ".fsv-chip{flex:none;display:inline-flex;align-items:center;gap:6px;text-decoration:none;min-height:48px;padding:8px 16px;touch-action:manipulation;user-select:none;-webkit-user-select:none;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(0,0,0,.45);color:#fff;font:inherit;font-weight:700;cursor:pointer;backdrop-filter:blur(8px)}",
     ".fsv-row{display:flex;align-items:center;gap:8px}",
     ".fsv-say{flex:1;min-width:0;display:flex;align-items:center;min-height:46px;border:1.5px solid rgba(255,255,255,.55);border-radius:999px;background:rgba(0,0,0,.35);padding:0 6px 0 16px}",
     ".fsv-say input{flex:1;min-width:0;height:44px;border:0;background:transparent;color:#fff;font:inherit;font-size:16px;outline:none}",
@@ -104,7 +110,7 @@
     ".fsv-fly{position:absolute;z-index:7;font-size:34px;pointer-events:none;animation:fsv-fly 1.1s ease-out forwards}",
     "@keyframes fsv-fly{0%{transform:translate(0,0) scale(.6);opacity:1}100%{transform:translate(var(--dx),-260px) scale(1.4);opacity:0}}",
     ".fsv-paused{position:absolute;left:50%;top:50%;z-index:5;transform:translate(-50%,-50%);display:none;width:72px;height:72px;border-radius:50%;background:rgba(0,0,0,.5);place-items:center}",
-    ".fsv.is-paused:not(.is-typing) .fsv-paused{display:grid}",
+    ".fsv.is-paused:not(.is-typing):not(.is-sending) .fsv-paused{display:grid}",
     ".fsv-arrow{display:none;width:48px;height:48px;border:0;border-radius:50%;background:rgba(255,255,255,.9);color:#0b1b3a;cursor:pointer;place-items:center;flex:none}",
     "@media (min-width:640px){.fsv-arrow{display:grid}.fsv-arrow[hidden]{visibility:hidden;display:grid}.fsv-close-out{position:absolute;right:18px;top:18px;z-index:9}}",
     ".fsv-close-out{display:none}@media (min-width:640px){.fsv-close-out{display:grid}.fsv-head .fsv-x{display:none}}",
@@ -183,12 +189,13 @@
   function group() { return S.groups[S.g]; }
   function item() { return group().items[S.i]; }
 
-  function toast(text) {
+  function toast(text, stay) {
     var t = q(".fsv-toast");
     t.textContent = text;
     t.classList.add("on");
     clearTimeout(S.toastT);
-    S.toastT = setTimeout(function () { t.classList.remove("on"); }, 2200);
+    // "Sending…" stays up until the answer comes back; the answer shows for a little over 2 seconds.
+    if (!stay) S.toastT = setTimeout(function () { t.classList.remove("on"); }, 2200);
   }
 
   function fly(emoji, from) {
@@ -279,6 +286,17 @@
 
   function drawFoot() {
     var g = group(), foot = q(".fsv-foot"), o = S.opts;
+    var label = "Reply to " + firstName(g.name) + "\u2026";
+    // The bar stays the same element from one member to the next (only the name changes), so a tap that lands
+    // just as the viewer moves on is not lost on a button that was taken away (owner, 22 Dec 2026: "not clickable").
+    var kind = g.own ? "own" : "other";
+    var box0 = foot.querySelector(".fsv-say input");
+    if (kind === "other" && S.footKind === "other" && !S.sending && box0 && !box0.value) {
+      { box0.placeholder = label; box0.setAttribute("aria-label", label + (handsOver(o) ? " (opens FLAME PH)" : "")); }
+      resetChips();
+      return;
+    }
+    S.footKind = kind;
     foot.innerHTML = "";
     if (g.own) {
       var own = el("div", "fsv-own");
@@ -299,7 +317,6 @@
     foot.appendChild(chips);
     var row = el("div", "fsv-row");
     var say = el("form", "fsv-say");
-    var label = "Reply to " + firstName(g.name) + "\u2026";
     if (over) {
       var inp0 = el("input"); inp0.type = "text"; inp0.maxLength = 500; inp0.placeholder = label; inp0.setAttribute("aria-label", label + " (opens FLAME PH)"); inp0.autocomplete = "off"; inp0.enterKeyHint = "send";
       say.appendChild(inp0);
@@ -422,27 +439,53 @@
     }, function () { it.mine = before; if (S) { drawReactions(); toast("Not saved. Please check your connection."); } });
   }
 
-  function reply(text, input) {
+  function resetChips() {
+    var cs = S.d.querySelectorAll(".fsv-chip");
+    for (var k = 0; k < cs.length; k++) {
+      cs[k].classList.remove("is-sending", "is-sent"); cs[k].removeAttribute("aria-disabled");
+      var t0 = cs[k].getAttribute("data-quick") || cs[k].getAttribute("data-handoff"); if (t0) cs[k].textContent = t0;
+    }
+  }
+
+  function reply(text, input, chip) {
     text = String(text || "").trim().slice(0, 500);
     if (!text) return;
     var it = item(), g = group();
     if (handsOver(S.opts)) { root.location.href = handoff(it, text); return; }
     var fn = S.opts.reply;
     if (typeof fn !== "function") return;
+    if (S.sending) return; // one reply at a time; a second tap while sending does nothing twice
+    // The member sees the tap at once: the chip lights up and the story waits on this screen until the reply is sent.
+    S.sending = true;
+    S.d.classList.add("is-sending");
+    setPaused("sending", true);
+    if (chip) { chip.classList.add("is-sending"); chip.setAttribute("aria-disabled", "true"); chip.textContent = "Sending\u2026"; }
+    var done = function (ok) {
+      if (!S) return;
+      S.sending = false;
+      if (chip && chip.isConnected) {
+        chip.classList.remove("is-sending");
+        if (ok) { chip.classList.add("is-sent"); chip.textContent = "\u2713 Sent"; }
+        else { chip.removeAttribute("aria-disabled"); chip.textContent = text; }
+      }
+      // A moment to see "Sent", then the story plays on.
+      setTimeout(function () { if (S && !S.sending) { setPaused("sending", false); S.d.classList.remove("is-sending"); } }, ok ? 900 : 0);
+    };
     if (input) {
       input.value = ""; input.closest(".fsv-say").classList.remove("typing"); input.blur();
       S.d.classList.remove("is-typing");
       var nb = S.d.querySelector("[data-next]"); if (nb) nb.focus({ preventScroll: true });
     }
-    toast("Sending\u2026");
+    toast("Sending to " + firstName(g.name) + "\u2026", true);
     Promise.resolve(fn(it, text)).then(function (ok) {
       if (!S) return;
+      done(ok === true);
       if (ok === true) {
         var sent = typeof S.opts.sentLabel === "function" ? S.opts.sentLabel(firstName(g.name)) : null;
         toast(typeof sent === "string" && sent ? sent : "Sent to " + firstName(g.name) + " in Messages"); setPaused("typing", false);
       }
       else { toast(typeof ok === "string" && ok ? ok : "Not sent. Please try again."); if (input) input.value = text; }
-    }, function () { if (S) { toast("Not sent. Please try again."); if (input) input.value = text; } });
+    }, function () { if (S) { done(false); toast("Not sent. Please try again."); if (input) input.value = text; } });
   }
 
   // ---------- events ----------
@@ -488,7 +531,7 @@
       if (t.closest("[data-pause]")) return setPaused("user", !S.hold.user);
       if (t.closest("[data-mute]")) return setMuted(!S.muted);
       var r = t.closest("button[data-react]"); if (r) return react(r.getAttribute("data-react"), r);
-      var qk = t.closest("[data-quick]"); if (qk) return reply(qk.getAttribute("data-quick"));
+      var qk = t.closest("[data-quick]"); if (qk) { e.preventDefault(); if (qk.getAttribute("aria-disabled") !== "true") reply(qk.getAttribute("data-quick"), null, qk); return; }
     });
     d.addEventListener("submit", function (e) {
       e.preventDefault();

@@ -3,7 +3,7 @@ const SHELL = [
   "/",
   "/index.html",
   "/bundles/site.css?v=9fadefc11d",
-  "/bundles/site.js?v=163f381a15",
+  "/bundles/site.js?v=b66d1774aa",
   "/manifest.webmanifest",
   "/assets/app-icon-192.png",
   "/assets/app-icon-512.png",
