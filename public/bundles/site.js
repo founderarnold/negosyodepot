@@ -4861,8 +4861,16 @@ window.NDPsgc = (() => {
 
   // ---- Data ----
   let data = { configured: true, threads: [], loaded: false, error: "" };
+  // FLAME PH Phase 7 Step 10: "Message on FLAME PH" / "Call on FLAME PH" (only when FLAME PH switched them on).
+  let flame = null;
+  const flameHref = (t, call) => `${flame.hub}/messages/link/negosyodepot/${encodeURIComponent(`${t.thread_kind}:${t.thread_id}`)}${call ? "?call=1" : ""}`;
+  const flameLinks = (t) => (!flame || flame.links === "off" ? "" : `<div class="nd-ib-flame-links" data-nd-flame-links><p class="nd-ib-h3">Also on FLAME PH</p><div class="nd-fr-actions">`
+    + `<a class="nd-fr-btn nd-fr-btn-soft" data-nd-flame-message href="${esc(flameHref(t, false))}" rel="noopener"><span aria-hidden="true">💬</span> Message on FLAME PH</a>`
+    + (flame.calls !== "off" ? `<a class="nd-fr-btn" data-nd-flame-call href="${esc(flameHref(t, true))}" rel="noopener"><span aria-hidden="true">📞</span> Call on FLAME PH</a>` : "")
+    + `</div><p class="nd-fr-hint">Opens your FLAME PH chat with the same person. Offers, quotes and deals stay here on NegosyoDepot.</p></div>`);
   const load = async () => {
     const { status, body } = await api("/api/inbox");
+    flame = body?.flame && /^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(String(body.flame.hub || "")) ? body.flame : null;
     data = { configured: body?.configured !== false, threads: Array.isArray(body?.threads) ? body.threads : [], loaded: true, error: status === 200 || body?.configured === false ? "" : body?.error || "The Inbox could not be loaded. Please try again." };
     if (status === 200) { loudUnread = loudCount(data.threads); setCount(body.unread); }
     return data;
@@ -4924,6 +4932,7 @@ window.NDPsgc = (() => {
       + (events === null ? `<p class="nd-fr-hint">Loading…</p>` : `<ol class="nd-ib-timeline">${(events.length ? events : [{ event: t.last_event, by_me: t.last_by_me, created_at: t.last_at }]).map((e) => `<li><span class="nd-ib-who">${e.by_me ? "You" : t.side === "selling" ? "The buyer" : "The other side"}</span><span>${esc(eventLabel(e.event))}</span><time datetime="${esc(e.created_at)}">${esc(when(e.created_at))}</time></li>`).join("")}</ol>`)
       + `<p class="nd-fr-hint">Messages, quotes and offers are read and answered on the conversation's own page.</p>`
       + `<div class="nd-fr-actions nd-ib-actions"><a class="nd-fr-btn" href="${conversationHref(t)}">Open the conversation</a>${link && lLabel ? `<a class="nd-fr-link" href="${link}">${lLabel}</a>` : ""}</div>`
+      + flameLinks(t)
       + prefButtons(t)
       + (window.NDChat ? window.NDChat.picker() : "") // Chat language for conversations and Translate (Phase 6)
       + `<p class="nd-fr-advice">Payments happen directly between members. Get the price, scope and terms in writing, and get independent advice before you pay.</p>`;
