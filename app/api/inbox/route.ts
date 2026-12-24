@@ -1,3 +1,5 @@
+import { flameLinkSwitch } from "@/lib/flame-chat-links";
+import { HUB_URL } from "@/lib/sso";
 import { after, type NextRequest } from "next/server";
 import { dbCall } from "@/lib/listings-db";
 import { context, isAnswer, json } from "@/lib/franchise-server";
@@ -36,8 +38,9 @@ export async function GET(req: NextRequest) {
   const r = await dbCall<Row[]>(ctx.cfg, "/my_inbox?select=*&order=last_at.desc&limit=200", { subject: ctx.sub });
   if (!r.ok) return json({ configured: true, error: "The Inbox could not be loaded. Please try again.", threads: [], unread: 0 }, 503);
   const threads = r.data ?? [];
+  const flame = await flameLinkSwitch(HUB_URL); // FLAME PH Message/Call links (Phase 7 Step 10); off when unknown
   after(() => syncOwnChats(ctx.cfg, ctx.sub, threads as Parameters<typeof syncOwnChats>[2])); // one inbox on FLAME PH
-  return json({ configured: true, threads, unread: threads.reduce((n, x) => n + (Number(x.unread) || 0), 0) });
+  return json({ configured: true, threads, unread: threads.reduce((n, x) => n + (Number(x.unread) || 0), 0), flame: { hub: HUB_URL, ...flame } });
 }
 
 export async function POST(req: NextRequest) {
