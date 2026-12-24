@@ -94,7 +94,9 @@ console.log("inbox-lib: all checks passed");
   const route = readFileSync(new URL("../app/api/inbox/route.ts", import.meta.url), "utf8");
   assert.match(route, /after\(\(\) => syncOwnChats\(ctx\.cfg, ctx\.sub\)\)/, "marking read updates FLAME PH");
   const server = readFileSync(new URL("../lib/inbox-server.ts", import.meta.url), "utf8");
-  assert.match(server, /hubCall\("\/api\/ecosystem\/chat-threads", "chat-thread", \{ threads: addChatRows\(delivered\) \}/);
+  // 24 Dec 2026: chat reports go through sendChatRows, which also logs any that did not arrive.
+  assert.match(server, /sendChatRows\(addChatRows\(delivered\)\)/);
+  assert.match(server, /hubCall<[^\n]*>\("\/api\/ecosystem\/chat-threads", "chat-thread", \{ threads: rows \}/);
 }
 console.log("one inbox rows: ok");
 
