@@ -30,7 +30,7 @@ export async function sendInboxAlerts(cfg: DbConfig, sub: string | undefined): P
     await dbCall(cfg, "/rpc/finish_inbox_alerts", { subject: sub, method: "POST", body: { p_sent: sent, p_failed: failed, p_skipped: skipped } });
     // One inbox: the conversations these alerts are about move to the top of each member's FLAME PH Messages.
     const delivered = rows.filter((r) => sent.includes(r.id));
-    if (delivered.length) await hubCall("/api/ecosystem/chat-threads", "chat-thread", { threads: addChatRows(delivered) }, 6000);
+    if (delivered.length) await sendChatRows(addChatRows(delivered));
     // This member just did something (a reply, a quote, an offer): that counts as reading the conversation
     // (20261227000001), so send their own exact counts too and their FLAME PH "All chats" number goes down at once
     // (owner, 23 Dec 2026: "users have replied already but the unread messages are still up").
@@ -56,8 +56,26 @@ export async function syncOwnChats(cfg: DbConfig, sub: string | undefined, threa
       list = r.ok && Array.isArray(r.data) ? r.data : [];
     }
     const rows = ownChatRows(list, sub);
-    if (rows.length) await hubCall("/api/ecosystem/chat-threads", "chat-thread", { threads: rows }, 6000);
+    if (rows.length) await sendChatRows(rows);
   } catch {
     /* FLAME PH is a nice-to-have here */
   }
+}
+
+/**
+ * Sends chat rows to FLAME PH's one inbox and writes one server log line when any of them did not arrive (owner, 24 Dec
+ * 2026: "write down every chat report that fails, and why"). The line has only the chat ids and FLAME PH's answer:
+ * never names, titles or message text. Never throws.
+ */
+export async function sendChatRows(rows: { ref: string }[]): Promise<void> {
+  const res = await hubCall<{ results?: { ref?: string; result?: string }[] }>("/api/ecosystem/chat-threads", "chat-thread", { threads: rows }, 6000);
+  const problem = chatReportProblem(rows.map((r) => r.ref), res);
+  if (problem) console.error(problem);
+}
+
+/** The log line for a chat report that did not fully arrive, or null when every chat was saved (or already up to date). */
+export function chatReportProblem(refs: string[], res: { results?: { ref?: string; result?: string }[] } | null): string | null {
+  if (!res) return `FLAME PH chat report failed: no answer (key missing, FLAME PH unreachable or refused) for ${refs.length} chat(s): ${refs.slice(0, 5).join(" ")}`;
+  const bad = (res.results ?? []).filter((x) => x.result !== "saved" && x.result !== "unchanged");
+  return bad.length ? `FLAME PH chat report not saved: ${bad.slice(0, 5).map((x) => `${x.ref}=${x.result}`).join(" ")}` : null;
 }
